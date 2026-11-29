@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Footer } from "@/components/Footer";
+import { Nav } from "@/components/Nav";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
+
+export default function NotFound() {
+  return (
+    <>
+      <Nav />
+      <main
+        id="main"
+        tabIndex={-1}
+        className="relative isolate flex min-h-[80svh] items-center justify-center overflow-hidden px-6 pb-24 pt-36 text-center outline-none"
+      >
+        <div className="grid-lines absolute inset-0 -z-10 opacity-50" />
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">Error 404</p>
+          <h1 className="mt-6 font-serif text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] tracking-tight text-balance">
+            This page <em className="text-duo whitespace-nowrap pr-[0.08em]">out-thiinked</em> us.
+          </h1>
+          <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-fog text-pretty">
+            It doesn&apos;t exist, or it moved. Today&apos;s puzzle is still waiting, though.
+          </p>
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href="/#daily"
+              className="bg-duo rounded-full px-6 py-3 font-medium text-ink transition hover:brightness-110"
+            >
+              Play today&apos;s puzzle
+            </Link>
+            <Link
+              href="/"
+              className="rounded-full border border-white/15 px-6 py-3 font-medium transition hover:border-white/35 hover:bg-white/[0.05]"
+            >
+              Back to home
+            </Link>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
