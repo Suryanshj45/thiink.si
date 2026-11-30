@@ -1,0 +1,183 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useId, useState, type FormEvent } from "react";
+import {
+  AuthCard,
+  Field,
+  Loading,
+  Notice,
+  PasswordInput,
+  PrimaryButton,
+  SecondaryButton,
+  inputClass,
+} from "@/components/arena/form";
+import { safeNext, withNext } from "@/lib/arena";
+import { useLeaveWhenSignedIn } from "@/lib/session";
+import { authErrorMessage, authRedirectUrl, supabase, supabaseConfigured } from "@/lib/supabase";
+
+type Mode = "signin" | "reset";
+
+export function SignInForm() {
+  const id = useId();
+  const next = safeNext(useSearchParams().get("next"));
+  const session = useLeaveWhenSignedIn(next);
+  const [mode, setMode] = useState<Mode>("signin");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [confirmationSent, setConfirmationSent] = useState(false);
+
+  function switchMode(to: Mode) {
+    setMode(to);
+    setError(null);
+    setUnconfirmed(false);
+    setResetSent(false);
+    setConfirmationSent(false);
+  }
+
+  async function onSignIn(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const password = String(new FormData(e.currentTarget).get("password") ?? "");
+    setError(null);
+    setUnconfirmed(false);
+    setBusy(true);
+    const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
+    if (!error) return;
+    setBusy(false);
+    setUnconfirmed(error.code === "email_not_confirmed");
+    setError(authErrorMessage(error));
+  }
+
+  async function onResendConfirmation() {
+    setBusy(true);
+    const { error } = await supabase().auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: authRedirectUrl(withNext("/onboarding/", next)) },
+    });
+    setBusy(false);
+    setUnconfirmed(false);
+    setError(error ? authErrorMessage(error) : null);
+    setConfirmationSent(!error);
+  }
+
+  async function onReset(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: authRedirectUrl("/auth/reset/"),
+    });
+    setBusy(false);
+    if (error) setError(authErrorMessage(error));
+    else setResetSent(true);
+  }
+
+  if (session.status === "signed_in") {
+    return (
+      <AuthCard title="Welcome back">
+        <Loading label="Signed in. Taking you on…" />
+      </AuthCard>
+    );
+  }
+
+  const emailField = (
+    <Field id={`${id}-email`} label="Email">
+      <input
+        id={`${id}-email`}
+        name="email"
+        type="email"
+        required
+        maxLength={254}
+        autoComplete="email"
+        inputMode="email"
+        placeholder="you@domain.com"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        className={inputClass}
+      />
+    </Field>
+  );
+
+  if (mode === "reset") {
+    return (
+      <AuthCard
+        title="Reset your password"
+        lead="We'll email you a link to choose a new one."
+        footer={
+          <button type="button" onClick={() => switchMode("signin")} className="text-snow underline underline-offset-4">
+            Back to sign in
+          </button>
+        }
+      >
+        {resetSent ? (
+          <Notice tone="success">
+            If an account exists for <span className="break-all">{email.trim()}</span>, a reset link is on its way. Open
+            it in this browser.
+          </Notice>
+        ) : (
+          <form onSubmit={onReset} className="space-y-5">
+            {emailField}
+            {error && <Notice tone="error">{error}</Notice>}
+            <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
+              {busy ? "Sending…" : "Send reset link"}
+            </PrimaryButton>
+          </form>
+        )}
+      </AuthCard>
+    );
+  }
+
+  return (
+    <AuthCard
+      title="Welcome back"
+      footer={
+        <>
+          New here?{" "}
+          <Link href={withNext("/signup/", next)} className="text-snow underline underline-offset-4">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSignIn} className="space-y-5">
+        {emailField}
+        <div className="space-y-2">
+          <Field id={`${id}-password`} label="Password">
+            <PasswordInput
+              id={`${id}-password`}
+              name="password"
+              required
+              maxLength={72}
+              autoComplete="current-password"
+            />
+          </Field>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => switchMode("reset")}
+              className="text-sm text-fog underline-offset-4 hover:text-snow hover:underline"
+            >
+              Forgot your password?
+            </button>
+          </div>
+        </div>
+        {session.status === "error" && <Notice tone="error">{session.message}</Notice>}
+        {error && <Notice tone="error">{error}</Notice>}
+        {unconfirmed && (
+          <SecondaryButton type="button" onClick={onResendConfirmation} disabled={busy}>
+            Resend the confirmation email
+          </SecondaryButton>
+        )}
+        {confirmationSent && <Notice tone="success">Confirmation email sent. Open the link in this browser.</Notice>}
+        <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
+          {busy ? "Signing in…" : "Sign in"}
+        </PrimaryButton>
+      </form>
+    </AuthCard>
+  );
+}

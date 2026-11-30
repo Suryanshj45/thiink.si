@@ -1,0 +1,184 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useId, useState, type FormEvent } from "react";
+import {
+  AuthCard,
+  Field,
+  Loading,
+  Notice,
+  PasswordInput,
+  PrimaryButton,
+  SecondaryButton,
+  describedBy,
+  inputClass,
+} from "@/components/arena/form";
+import { safeNext, withNext } from "@/lib/arena";
+import { useLeaveWhenSignedIn } from "@/lib/session";
+import { authErrorMessage, authRedirectUrl, supabase, supabaseConfigured } from "@/lib/supabase";
+
+const PASSWORD_HINT = "At least 8 characters.";
+
+export function SignUpForm() {
+  const id = useId();
+  const next = safeNext(useSearchParams().get("next"));
+  const session = useLeaveWhenSignedIn(next);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const afterConfirm = withNext("/onboarding/", next);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get("email") ?? "").trim();
+    const password = String(form.get("password") ?? "");
+    if (password.length < 8) {
+      setPasswordError("Use at least 8 characters.");
+      return;
+    }
+    setPasswordError(null);
+    setError(null);
+    setBusy(true);
+    const { data, error } = await supabase().auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: authRedirectUrl(afterConfirm) },
+    });
+    if (error) {
+      setBusy(false);
+      if (error.code === "weak_password") setPasswordError(authErrorMessage(error));
+      else setError(authErrorMessage(error));
+      return;
+    }
+    // With email confirmation off, Supabase signs the user in straight away and the session hook redirects.
+    if (!data.session) {
+      setBusy(false);
+      setSentTo(email);
+    }
+  }
+
+  if (sentTo) {
+    return <CheckInbox email={sentTo} afterConfirm={afterConfirm} onRestart={() => setSentTo(null)} />;
+  }
+
+  if (session.status === "signed_in") {
+    return (
+      <AuthCard title="Join the arena">
+        <Loading label="You're signed in. Taking you on…" />
+      </AuthCard>
+    );
+  }
+
+  return (
+    <AuthCard
+      title="Join the arena"
+      lead="Set problems that beat AI. Solve the ones that beat everyone else."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link href={withNext("/signin/", next)} className="text-snow underline underline-offset-4">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} className="space-y-5">
+        <Field id={`${id}-email`} label="Email">
+          <input
+            id={`${id}-email`}
+            name="email"
+            type="email"
+            required
+            maxLength={254}
+            autoComplete="email"
+            inputMode="email"
+            placeholder="you@domain.com"
+            className={inputClass}
+          />
+        </Field>
+        <Field id={`${id}-password`} label="Password" hint={PASSWORD_HINT} error={passwordError}>
+          <PasswordInput
+            id={`${id}-password`}
+            name="password"
+            required
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            aria-invalid={passwordError ? true : undefined}
+            aria-describedby={describedBy(`${id}-password`, passwordError, PASSWORD_HINT)}
+          />
+        </Field>
+        <label className="flex items-start gap-3 text-sm leading-relaxed text-fog">
+          <input name="fair" type="checkbox" required className="mt-1 size-4 shrink-0 accent-[var(--color-machine)]" />
+          <span>
+            I&apos;ll play fair: no AI tools and no outside help while solving or checking problems, and only original
+            problems when setting.
+          </span>
+        </label>
+        {error && <Notice tone="error">{error}</Notice>}
+        <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
+          {busy ? "Creating account…" : "Create account"}
+        </PrimaryButton>
+      </form>
+    </AuthCard>
+  );
+}
+
+function CheckInbox({
+  email,
+  afterConfirm,
+  onRestart,
+}: {
+  email: string;
+  afterConfirm: string;
+  onRestart: () => void;
+}) {
+  const [resend, setResend] = useState<{ state: "idle" | "busy" | "sent" } | { state: "error"; message: string }>({
+    state: "idle",
+  });
+
+  async function onResend() {
+    setResend({ state: "busy" });
+    const { error } = await supabase().auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: authRedirectUrl(afterConfirm) },
+    });
+    setResend(error ? { state: "error", message: authErrorMessage(error) } : { state: "sent" });
+  }
+
+  return (
+    <AuthCard
+      title="Check your inbox"
+      lead={
+        <>
+          We sent a confirmation link to <span className="break-all text-snow">{email}</span>.
+        </>
+      }
+      footer={
+        <>
+          Wrong address?{" "}
+          <button type="button" onClick={onRestart} className="text-snow underline underline-offset-4">
+            Start over
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        <p className="leading-relaxed text-fog">
+          Open the link in this browser, then pick your handle. It expires in an hour. Not there? Check spam.
+        </p>
+        {resend.state === "sent" && (
+          <Notice tone="success">Sent again. Use the newest email: links in older ones stop working.</Notice>
+        )}
+        {resend.state === "error" && <Notice tone="error">{resend.message}</Notice>}
+        <SecondaryButton type="button" onClick={onResend} disabled={resend.state === "busy"}>
+          {resend.state === "busy" ? "Sending…" : "Resend the email"}
+        </SecondaryButton>
+      </div>
+    </AuthCard>
+  );
+}
