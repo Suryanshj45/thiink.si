@@ -1,0 +1,204 @@
+{
+  "task": "Build the thiink.si contest platform (humans vs AI, Codeforces-style) on Supabase + the existing static Next.js site, ordered so round zero runs on milestone 1",
+  "estimated_files_touched": 45,
+  "decisions": [
+    "Backend: Supabase (Auth + Postgres + row-level security + SQL functions). Site stays a static export on Cloudflare Pages; all data access is client-side through the Supabase JS client.",
+    "Secrets never reach the browser: answers live in problem_secrets, readable only by the setter and admins. Judging happens inside SECURITY DEFINER SQL functions that also enforce round timing.",
+    "Static export cannot serve unknown dynamic routes, so pages use query strings: /round/?id=12, /profile/?h=aryabhata.",
+    "Model gauntlet is manual for now: admins log each model try in the admin console. Automation is a later session.",
+    "Database tests run locally against the Supabase CLI stack in Docker (Rancher Desktop)."
+  ],
+  "milestones": [
+    { "name": "M1: round zero runs on the platform", "sessions": ["contract", "auth-shell", "contestant-flows", "admin-console"] },
+    { "name": "M2: public rated rounds", "sessions": ["solve-and-standings", "ratings-profiles-home", "launch-hardening"] }
+  ],
+  "sessions": [
+    {
+      "id": "contract",
+      "goal": "Define the database contract every screen depends on: tables, enums, row-level security, and the SQL functions (RPCs) for registration, problem submission, gauntlet logging, checking, judging, standings and the round-zero summary",
+      "inputs": [
+        "round-zero/README.md and round-zero/3-model-gauntlet.md, 4-human-check.md, 5-decision.md (rules and thresholds)",
+        "_bmad-output/forge/thiink-si-next-level/forged-idea.md (locked product decisions)",
+        "canvases/thiink-si-contest-platform.canvas.tsx (screens and fields)",
+        "Supabase docs: auth.uid(), RLS policies, SECURITY DEFINER functions"
+      ],
+      "deliverable": "supabase/migrations/0001_core.sql, supabase/tests/0001_core.test.sql, supabase/config.toml, supabase/README.md (every RPC: arguments, return shape, error codes), site/src/lib/db-types.ts",
+      "acceptance": [
+        "supabase db reset applies 0001_core.sql to an empty local stack with zero errors",
+        "SQL test: anonymous users and solvers cannot select from problem_secrets; a setter can read only their own rows",
+        "SQL test: submit_answer judges integer, exact fraction and decimal-with-tolerance answers correctly, and raises before solve_starts_at and after solve_ends_at",
+        "SQL test: a setter cannot submit an answer to their own problem, and unregistered users are rejected",
+        "SQL test: submit_problem rejects a 4th problem from the same setter in one round",
+        "SQL test: checker_submit rejects an answer later than started_at + 2 hours",
+        "SQL test: round_zero_summary returns go for 5 validated survivors from 3 setters, rerun for 3-4, kill for 2 or fewer",
+        "supabase/README.md documents every RPC with arguments, return shape and error codes"
+      ],
+      "files": [
+        "supabase/migrations/0001_core.sql",
+        "supabase/tests/0001_core.test.sql",
+        "supabase/config.toml",
+        "supabase/README.md",
+        "site/src/lib/db-types.ts"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "auth-shell",
+      "goal": "Add the Supabase client, sign-up, sign-in, email confirmation callback, handle onboarding, and the contest-area layout with an account menu",
+      "inputs": [
+        "contract output: supabase/README.md and site/src/lib/db-types.ts",
+        "existing site: src/components/Nav.tsx, src/app/layout.tsx, src/app/globals.css design tokens",
+        "mockup screens 1 and 2 (contests home header, sign up)"
+      ],
+      "deliverable": "site/src/lib/supabase.ts, site/src/lib/session.tsx, pages /signup/, /signin/, /auth/callback/, /onboarding/, components ArenaNav and ArenaShell",
+      "acceptance": [
+        "npm run lint and npm run build pass with output: export",
+        "Against local Supabase: a new user signs up with email and password, confirms through the email link, claims a unique handle, and sees it in the nav",
+        "Claiming a taken handle shows the inline error returned by claim_handle",
+        "Signing out clears the session; signed-out visits to protected pages redirect to /signin/ with a return URL",
+        "Browser check: sign-up and sign-in pages render without overflow at 320px and 1280px widths"
+      ],
+      "files": [
+        "site/package.json",
+        "site/package-lock.json",
+        "site/.env.example",
+        "site/src/lib/supabase.ts",
+        "site/src/lib/session.tsx",
+        "site/src/app/signup/**",
+        "site/src/app/signin/**",
+        "site/src/app/auth/**",
+        "site/src/app/onboarding/**",
+        "site/src/components/arena/ArenaNav.tsx",
+        "site/src/components/arena/ArenaShell.tsx"
+      ],
+      "depends_on": ["contract"]
+    },
+    {
+      "id": "contestant-flows",
+      "goal": "Build the round page with timeline and registration, the setter's problem submission page, and the checker's server-timed 2-hour attempt page",
+      "inputs": [
+        "contract output: supabase/README.md, site/src/lib/db-types.ts",
+        "auth-shell output: site/src/lib/supabase.ts, site/src/lib/session.tsx, ArenaShell",
+        "round-zero/1-setter-guide.md, 2-problem-template.md, 4-human-check.md",
+        "mockup screens 3 and 4 (register, submit a problem)"
+      ],
+      "deliverable": "pages /round/?id= (timeline, register as solver and/or setter), /round/set/?id= (problem form, my submissions, my gauntlet report), /check/ (assigned problems with server-timed attempts); components RoundTimeline, ProblemForm, CheckerTimer",
+      "acceptance": [
+        "npm run lint and npm run build pass",
+        "A registered setter can submit 3 problems; the 4th is rejected and the RPC error is shown",
+        "The problem form blocks submission until statement, answer, answer format, reference solution and the originality box are filled",
+        "A checker sees only the statement and answer format, never the answer; the timer counts from the server's started_at; a late submission is rejected",
+        "Logged in as two different setters, neither can see the other's problems"
+      ],
+      "files": [
+        "site/src/app/round/page.tsx",
+        "site/src/app/round/set/**",
+        "site/src/app/check/**",
+        "site/src/components/arena/RoundTimeline.tsx",
+        "site/src/components/arena/ProblemForm.tsx",
+        "site/src/components/arena/CheckerTimer.tsx"
+      ],
+      "depends_on": ["contract", "auth-shell"]
+    },
+    {
+      "id": "admin-console",
+      "goal": "Build the organizer console to run round zero: create rounds, move phases, review problems, log gauntlet tries, assign checkers, and show the go/rerun/kill summary",
+      "inputs": [
+        "contract output: supabase/README.md, site/src/lib/db-types.ts",
+        "auth-shell output: site/src/lib/supabase.ts, site/src/lib/session.tsx, ArenaShell",
+        "round-zero/3-model-gauntlet.md and 5-decision.md"
+      ],
+      "deliverable": "pages /admin/ (rounds list, create round) and /admin/round/?id= (phase control, problem table, gauntlet logger per model and try, mark invalid, auto-assign checkers, round-zero summary)",
+      "acceptance": [
+        "npm run lint and npm run build pass",
+        "A non-admin user gets 'not authorised' from every admin RPC, and the admin pages render no problem data",
+        "Logging 3 models x 3 tries all wrong marks a problem survivor; exactly one correct marks a near miss; two or more marks it dropped",
+        "Auto-assign gives each survivor 3 checkers, never its setter, and at most 3 problems per checker",
+        "On a seeded round, the summary panel shows the same counts and decision as round_zero_summary"
+      ],
+      "files": [
+        "site/src/app/admin/page.tsx",
+        "site/src/app/admin/round/**",
+        "site/src/components/arena/admin/**"
+      ],
+      "depends_on": ["contract", "auth-shell"]
+    },
+    {
+      "id": "solve-and-standings",
+      "goal": "Build the live 2-hour solve room with judge verdicts and fair-play event logging, and the live standings page with the machine baseline row",
+      "inputs": [
+        "contract output: supabase/README.md, site/src/lib/db-types.ts (submit_answer, get_standings, log_fairplay_event)",
+        "auth-shell output: site/src/lib/supabase.ts, site/src/lib/session.tsx, ArenaShell",
+        "mockup screens 5 and 6 (live solve round, standings)"
+      ],
+      "deliverable": "pages /round/solve/?id= (problem list, statement, answer box, verdict history, server-synced countdown, paste and tab-hide logging) and /round/standings/?id= (ranking, penalty, machine baseline, setter credit); components SolveRoom, StandingsTable; site/src/lib/fairplay.ts",
+      "acceptance": [
+        "npm run lint and npm run build pass",
+        "Submitting before the start or after the end shows the RPC error; the countdown corrects for client clock drift using server time",
+        "A correct answer shows Accepted and a wrong one shows Wrong answer; penalty adds 10 minutes per wrong try before the first accept",
+        "Pasting into the answer box and hiding the tab each create a fairplay_events row for that user",
+        "During a round, standings refresh at least every 30 seconds and match get_standings"
+      ],
+      "files": [
+        "site/src/app/round/solve/**",
+        "site/src/app/round/standings/**",
+        "site/src/components/arena/SolveRoom.tsx",
+        "site/src/components/arena/StandingsTable.tsx",
+        "site/src/lib/fairplay.ts"
+      ],
+      "depends_on": ["contract", "auth-shell"]
+    },
+    {
+      "id": "ratings-profiles-home",
+      "goal": "Add the rating system and finalize step, public profiles with rating history, and the contests home with SI Clock data from real rounds",
+      "inputs": [
+        "contract output: supabase/README.md, site/src/lib/db-types.ts",
+        "solve-and-standings output: how get_standings is consumed, StandingsTable",
+        "mockup screens 1 and 7 (contests home, profile and rank ladder)"
+      ],
+      "deliverable": "supabase/migrations/0002_ratings.sql (rating_changes table, finalize_round RPC: Elo-style solver update plus setter credit), supabase/tests/0002_ratings.test.sql, pages /contests/, /profile/?h=, /admin/finalize/?id=; RatingChart component; site/src/lib/ranks.ts",
+      "acceptance": [
+        "0002_ratings.sql applies on top of 0001 and its SQL tests pass",
+        "finalize_round is admin-only and idempotent: a second call changes nothing",
+        "Across one round, the sum of solver rating changes is within plus or minus the number of participants (Elo conservation, allowing for rounding)",
+        "Setter rating rises only for problems at least one human solved",
+        "Rank titles and thresholds match the mockup ladder (Spark through Superthinker)",
+        "npm run lint and npm run build pass"
+      ],
+      "files": [
+        "supabase/migrations/0002_ratings.sql",
+        "supabase/tests/0002_ratings.test.sql",
+        "site/src/app/contests/**",
+        "site/src/app/profile/**",
+        "site/src/app/admin/finalize/**",
+        "site/src/components/arena/RatingChart.tsx",
+        "site/src/lib/ranks.ts"
+      ],
+      "depends_on": ["contract", "solve-and-standings"]
+    },
+    {
+      "id": "launch-hardening",
+      "goal": "Connect the contest area to the main site, update the privacy page and README, configure production, and run a full end-to-end rehearsal",
+      "inputs": [
+        "outputs of every prior session",
+        "existing src/components/Nav.tsx, src/content/site.ts, src/app/privacy/page.tsx, README.md",
+        "Cloudflare Pages project thiink-si (root_dir site, output out)"
+      ],
+      "deliverable": "nav and homepage links to /contests/, privacy page covering accounts and submissions, README with Supabase and Cloudflare setup steps, rehearsal checklist with results",
+      "acceptance": [
+        "npm run lint and npm run build pass; the Cloudflare Pages deploy succeeds with NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY set",
+        "The privacy page lists every stored field (email, handle, country, fields, problems, submissions, fair-play events) and how to request deletion",
+        "Production rehearsal with 3 test accounts passes every step: sign up, register, submit a problem, log the gauntlet, check, solve, standings, finalize, profile",
+        "Searching the built out/ folder for 'service_role' finds nothing"
+      ],
+      "files": [
+        "site/src/components/Nav.tsx",
+        "site/src/content/site.ts",
+        "site/src/app/privacy/page.tsx",
+        "site/src/app/sitemap.ts",
+        "site/README.md"
+      ],
+      "depends_on": ["contestant-flows", "admin-console", "ratings-profiles-home"]
+    }
+  ]
+}
