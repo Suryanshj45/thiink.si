@@ -41,6 +41,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/manifesto/" className="text-fog transition hover:text-snow">
+                Manifesto
+              </Link>
+            </li>
+            <li>
               <a href={`mailto:${site.contact}`} className="text-fog transition hover:text-snow">
                 Contact
               </a>
