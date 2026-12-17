@@ -251,7 +251,7 @@ isOneToOne: false
             }[]
                            },
 "admin_create_round":
-{ Args: { "p_check_minutes"?: number,"p_kind": string,"p_max_problems_per_setter"?: number,"p_setting_closes_at": string,"p_solve_ends_at"?: string,"p_solve_starts_at"?: string,"p_title": string }; Returns: {
+{ Args: { "p_ai_allowed"?: boolean,"p_check_minutes"?: number,"p_kind": string,"p_max_problems_per_setter"?: number,"p_setting_closes_at": string,"p_solve_ends_at"?: string,"p_solve_starts_at"?: string,"p_title": string }; Returns: {
               "check_minutes": number,
 "created_at": string,
 "id": number,
@@ -304,7 +304,7 @@ isOneToOne: false
 { Args: { "p_letter": string,"p_points"?: number,"p_problem_id": string }; Returns: undefined
                            },
 "admin_update_round":
-{ Args: { "p_check_minutes": number,"p_max_problems_per_setter": number,"p_round_id": number,"p_setting_closes_at": string,"p_solve_ends_at": string,"p_solve_starts_at": string,"p_title": string }; Returns: {
+{ Args: { "p_ai_allowed"?: boolean,"p_check_minutes": number,"p_max_problems_per_setter": number,"p_round_id": number,"p_setting_closes_at": string,"p_solve_ends_at": string,"p_solve_starts_at": string,"p_title": string }; Returns: {
               "check_minutes": number,
 "created_at": string,
 "id": number,
@@ -378,7 +378,7 @@ isOneToOne: false
                            },
 "list_rounds":
 { Args: Record<PropertyKey, never>; Returns: {
-              "id": number,"kind": string,"phase": string,"problems_submitted": number,"setters": number,"setting_closes_at": string,"solve_ends_at": string,"solve_starts_at": string,"solvers": number,"survivors": number,"title": string
+              "ai_allowed": boolean,"id": number,"kind": string,"phase": string,"problems_submitted": number,"setters": number,"setting_closes_at": string,"solve_ends_at": string,"solve_starts_at": string,"solvers": number,"survivors": number,"title": string
             }[]
                            },
 "log_fairplay_event":

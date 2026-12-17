@@ -147,7 +147,7 @@ function Room({
               readable; answers open only while the round is live.
             </Notice>
           ) : (
-            <FairPlayNotice />
+            <FairPlayNotice aiAllowed={round.ai_allowed} />
           )}
           <Problems round={round} live={live} session={session} />
           <section aria-labelledby="standings-heading" className="space-y-4">
@@ -226,7 +226,18 @@ function NotStarted({
   );
 }
 
-function FairPlayNotice() {
+function FairPlayNotice({ aiAllowed }: { aiAllowed: boolean }) {
+  if (aiAllowed) {
+    return (
+      <Notice tone="info">
+        AI-allowed research round: AI tools are allowed — declare the models and tools you used in your decision log
+        (required for top-10 eligibility). You are scored against a published AI-only baseline. The in-platform
+        verdict and standings are provisional: almost every submission shows &ldquo;wrong&rdquo; here, and final
+        scoring is by the published checker after the window closes. Your last submission per problem counts.
+        Paste, copy and tab-switch events are recorded as process evidence.
+      </Notice>
+    );
+  }
   return (
     <Notice tone="info">
       Fair play: solve with your own mind — no AI tools, no searching for answers. Paste, copy and tab-switch events in
@@ -299,7 +310,7 @@ function Problems({ round, live, session }: { round: RoundOverview; live: boolea
           Problems
         </h2>
         <p className="text-sm text-fog">
-          You&apos;ve solved {solved} of {state.data.length}
+          {round.ai_allowed ? `${state.data.length} tasks · offline scoring` : `You've solved ${solved} of ${state.data.length}`}
         </p>
       </div>
       {state.data.map((problem) => (
@@ -449,9 +460,15 @@ function ProblemCard({
                 {busy ? "Checking…" : "Submit answer"}
               </PrimaryButton>
             </div>
-            {justSent === "wrong" && (
-              <Notice tone="error">Wrong answer — that try costs 10 penalty minutes. Think again; you can retry.</Notice>
-            )}
+            {justSent === "wrong" &&
+              (round.ai_allowed ? (
+                <Notice tone="info">
+                  Submission recorded. That verdict is provisional — final scoring is offline by the published checker,
+                  and your last submission counts. You can revise and resubmit.
+                </Notice>
+              ) : (
+                <Notice tone="error">Wrong answer — that try costs 10 penalty minutes. Think again; you can retry.</Notice>
+              ))}
             {error && <Notice tone="error">{error}</Notice>}
           </form>
         )}

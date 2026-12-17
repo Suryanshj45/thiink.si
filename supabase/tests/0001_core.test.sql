@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(65);
+select plan(68);
 
 -- ---------------------------------------------------------------------------
 -- Helpers (rolled back with the transaction)
@@ -342,6 +342,14 @@ reset role;
 select tests.login('a0000000-0000-0000-0000-000000000021');
 select throws_ok($$ select public.submit_answer(tests.id('Rated A'), '1') $$, 'P0001', 'round_over', 'answers after the end are rejected');
 reset role;
+
+-- AI-allowed rounds (migration 0004): default off, admin can flag, overview exposes it.
+select is((select ai_allowed from public.rounds where id = 9003), false, 'rounds default to classic no-AI');
+select tests.login('a0000000-0000-0000-0000-000000000001');
+select public.admin_update_round(9003, 'Rated test', now() - interval '3 hours', now() - interval '2 hours', now() - interval '1 minute', 3, 120, true);
+reset role;
+select is((select (public.get_round_overview(9003) ->> 'ai_allowed')::boolean), true, 'overview exposes ai_allowed after admin flags the round');
+select is((select ai_allowed from public.list_rounds() where id = 9003), true, 'list_rounds exposes ai_allowed');
 
 select * from finish();
 rollback;

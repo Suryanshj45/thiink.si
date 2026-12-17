@@ -6,8 +6,8 @@ import { Nav } from "@/components/Nav";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
-  title: "Arena rules — Round Zero",
-  description: "How Round Zero works: setter and checker duties, confidentiality, and fair play.",
+  title: "Arena rules",
+  description: "How thiink.si Arena rounds work: classic no-AI rounds, AI-allowed research rounds, confidentiality, and fair play.",
   alternates: { canonical: `${site.url}/rules/` },
 };
 
@@ -27,15 +27,37 @@ export default function RulesPage() {
     <>
       <Nav />
       <main id="main" tabIndex={-1} className="mx-auto max-w-2xl px-6 pb-24 pt-36 outline-none sm:pt-44">
-        <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">Round Zero · Invite-only</p>
+        <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">thiink.si Arena</p>
         <h1 className="mt-5 font-serif text-6xl leading-[1.02] tracking-tight sm:text-7xl">Arena rules</h1>
         <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
-          thiink.si is where human and machine minds meet. Round Zero is our first, invite-only test of one question:
-          do problems still exist that every top AI model fails, but a skilled human can solve in 2 hours?
+          thiink.si is where human and machine minds meet. The Arena trains the human intelligence AI can&apos;t
+          fake. Rounds come in two kinds, and each round states which kind it is before you register.
         </p>
 
         <div className="mt-12">
-          <Block title="Who can take part">
+          <Block title="Two kinds of rounds">
+            <ul className="space-y-2">
+              <li>
+                <strong>Classic rounds (no AI).</strong> Solve with your own mind: no AI assistants, no outside help,
+                no searching for answers. Instant verdicts; wrong tries cost penalty minutes. Round Zero, described
+                below, is a classic round.
+              </li>
+              <li>
+                <strong>AI-allowed research rounds.</strong> AI tools are allowed — the skill being trained is human
+                judgment with AI, measured against a published AI-only baseline. Declare the models and tools you
+                used in a decision log (required for top-10 eligibility). Submissions are scored offline by a
+                published checker after the window closes, so in-platform verdicts and standings are provisional and
+                your last submission per problem counts. Top finishers may be asked to explain and adapt a submission
+                in a live defence.
+              </li>
+            </ul>
+            <p>
+              In both kinds: one account per person, no colluding or copying another participant&apos;s work, and no
+              leaking problems or secret scoring material before results are published.
+            </p>
+          </Block>
+
+          <Block title="Round Zero: who can take part">
             <p>
               Round Zero is invite-only, for people aged 18 or over. You need an invitation from the organiser and a
               thiink.si arena account with a claimed handle. Please use personal accounts and devices only, and check
