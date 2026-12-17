@@ -81,6 +81,7 @@ html {
 }
 
 body {
+  overflow-x: clip;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -99,6 +100,11 @@ body::after {
 ::selection {
   background: rgb(94 231 255 / 0.3);
   color: white;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: 6.5rem;
 }
 
 :focus-visible {

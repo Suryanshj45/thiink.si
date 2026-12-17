@@ -7,15 +7,14 @@ export const site = {
   displayUrl: url.replace(/^https?:\/\//, ""),
   tagline: "Two minds. One future.",
   description:
-    "The field guide to the age of superintelligence. A weekly brief, a daily human-vs-AI puzzle, the SI Clock, and letters to the minds we're building.",
+    "Train the human intelligence AI can't fake. Weekly Arena rounds measured against a published AI baseline, plus a brief, daily puzzle and the SI Clock.",
   handle: "@thiinksi",
   contact: "hello@thiink.si",
   nav: [
     { label: "Arena", href: "/arena/" },
     { label: "Manifesto", href: "/manifesto/" },
-    { label: "SI Clock", href: "/#clock" },
+    { label: "Rules", href: "/rules/" },
     { label: "Daily", href: "/#daily" },
-    { label: "Letters", href: "/#letters" },
     { label: "The Brief", href: "/#brief" },
   ],
   socials: [

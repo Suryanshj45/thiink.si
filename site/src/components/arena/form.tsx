@@ -87,10 +87,10 @@ export function SecondaryButton({ className = "", ...props }: ButtonHTMLAttribut
 }
 
 export const primaryLinkClass =
-  "inline-flex items-center justify-center rounded-full bg-snow px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-white";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-snow px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-white";
 
 export const secondaryLinkClass =
-  "inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-2.5 text-sm text-snow transition hover:border-white/35";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 py-2.5 text-sm text-snow transition hover:border-white/35";
 
 export function Panel({ title, lead, children }: { title?: ReactNode; lead?: ReactNode; children: ReactNode }) {
   return (

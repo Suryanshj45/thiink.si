@@ -75,7 +75,7 @@ export function SignUpForm() {
   return (
     <AuthCard
       title="Join the arena"
-      lead="Set problems that beat AI. Solve the ones that beat everyone else."
+      lead="Your account is for Arena rounds: register, solve, log decisions and build a human-judgment profile."
       footer={
         <>
           Already have an account?{" "}
@@ -85,7 +85,12 @@ export function SignUpForm() {
         </>
       }
     >
-      <form onSubmit={onSubmit} className="space-y-5">
+      <ol className="mb-6 grid gap-2 text-sm text-fog sm:grid-cols-3">
+        {["1. Confirm email", "2. Pick a handle", "3. Register for Round 1"].map((step) => (
+          <li key={step} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">{step}</li>
+        ))}
+      </ol>
+      <form onSubmit={onSubmit} className="space-y-5" aria-describedby={error ? `${id}-form-error` : undefined}>
         <Field id={`${id}-email`} label="Email">
           <input
             id={`${id}-email`}
@@ -112,7 +117,7 @@ export function SignUpForm() {
           />
         </Field>
         <label className="flex items-start gap-3 text-sm leading-relaxed text-fog">
-          <input name="fair" type="checkbox" required className="mt-1 size-4 shrink-0 accent-[var(--color-machine)]" />
+          <input name="fair" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-[var(--color-machine)]" />
           <span>
             I&apos;ll play fair: follow each round&apos;s rules — no AI tools or outside help in classic rounds,
             declared tools and a decision log in AI-allowed rounds — and only original problems when setting.
@@ -129,9 +134,9 @@ export function SignUpForm() {
           </Link>
           .
         </p>
-        {error && <Notice tone="error">{error}</Notice>}
+        {error && <div id={`${id}-form-error`}><Notice tone="error">{error}</Notice></div>}
         <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
-          {busy ? "Creating account…" : "Create account"}
+          {busy ? "Creating account…" : "Create account for Round 1"}
         </PrimaryButton>
       </form>
     </AuthCard>

@@ -1,3 +1,4 @@
+import { ArenaPromo } from "@/components/ArenaPromo";
 import { DailyPuzzle } from "@/components/DailyPuzzle";
 import { FinalCta } from "@/components/FinalCta";
 import { Footer } from "@/components/Footer";
@@ -45,13 +46,14 @@ export default function Home() {
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <Ticker />
+        <ArenaPromo />
         <Meaning />
+        <Ticker />
         <SIClock />
 
         <Section
           id="daily"
-          index="03"
+          index="05"
           label="Daily game"
           title={
             <>

@@ -1,32 +1,98 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { Wordmark } from "./Wordmark";
 
+const linkClass =
+  "inline-flex min-h-11 items-center rounded-full px-3 text-sm text-fog transition-colors hover:text-snow";
+
 export function Nav() {
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/10 bg-ink/60 py-2.5 pl-5 pr-2.5 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.6)] backdrop-blur-xl"
+        className="mx-auto max-w-6xl rounded-[1.75rem] border border-white/10 bg-ink/70 px-3 py-2 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.6)] backdrop-blur-xl sm:rounded-full sm:pl-5 sm:pr-2.5"
       >
-        <Link href="/" className="text-xl">
-          <Wordmark />
-        </Link>
-        <ul className="hidden items-center gap-8 text-sm text-fog md:flex">
-          {site.nav.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} className="transition-colors hover:text-snow">
-                {item.label}
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/" className="inline-flex min-h-11 items-center px-2 text-xl" aria-label="thiink.si home">
+            <Wordmark />
+          </Link>
+          <ul className="hidden items-center lg:flex">
+            {site.nav.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="flex shrink-0 items-center gap-1">
+            <Link href="/signin/?next=%2Farena%2F" className={`${linkClass} hidden sm:inline-flex`}>
+              Sign in
+            </Link>
+            <Link
+              href="/signup/?next=%2Farena%2F"
+              className="inline-flex min-h-11 items-center rounded-full bg-snow px-4 text-sm font-medium text-ink transition hover:bg-white"
+            >
+              Join free
+            </Link>
+            <button
+              ref={buttonRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls={menuId}
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((o) => !o)}
+              className="inline-flex size-11 items-center justify-center rounded-full text-fog transition hover:bg-white/[0.06] hover:text-snow lg:hidden"
+            >
+              <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current [stroke-width:1.7] [stroke-linecap:round]" aria-hidden="true">
+                {open ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
+          </div>
+        </div>
+        {open && (
+          <ul id={menuId} className="border-t border-white/10 px-2 pb-2 pt-2 lg:hidden">
+            {site.nav.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-11 items-center rounded-xl px-3 text-base text-snow transition hover:bg-white/[0.06]"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/signin/?next=%2Farena%2F"
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 items-center rounded-xl px-3 text-base text-snow transition hover:bg-white/[0.06] sm:hidden"
+              >
+                Sign in
               </Link>
             </li>
-          ))}
-        </ul>
-        <Link
-          href="/#join"
-          className="rounded-full bg-snow px-4 py-2 text-sm font-medium text-ink transition hover:bg-white"
-        >
-          Join free
-        </Link>
+          </ul>
+        )}
       </nav>
     </header>
   );

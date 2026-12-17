@@ -22,11 +22,14 @@ export function ArenaNav() {
           </Link>
           <Link
             href="/arena/"
-            className="rounded-full border border-white/12 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-fog transition hover:border-white/35 hover:text-snow"
+            className="inline-flex min-h-11 items-center rounded-full border border-white/12 px-3 font-mono text-[11px] uppercase tracking-wider text-fog transition hover:border-white/35 hover:text-snow"
           >
             Arena
           </Link>
-          <Link href="/rules/" className="hidden text-sm text-fog transition hover:text-snow sm:inline">
+          <Link href="/manifesto/" className="hidden min-h-11 items-center text-sm text-fog transition hover:text-snow md:inline-flex">
+            Manifesto
+          </Link>
+          <Link href="/rules/" className="hidden min-h-11 items-center text-sm text-fog transition hover:text-snow sm:inline-flex">
             Rules
           </Link>
         </div>
@@ -62,13 +65,13 @@ function Account() {
       <div className="flex shrink-0 items-center gap-1">
         <Link
           href={withNext("/signin/", next)}
-          className="rounded-full px-3 py-2 text-sm text-fog transition hover:text-snow"
+          className="inline-flex min-h-11 items-center rounded-full px-3 text-sm text-fog transition hover:text-snow"
         >
           Sign in
         </Link>
         <Link
           href={withNext("/signup/", next)}
-          className="rounded-full bg-snow px-4 py-2 text-sm font-medium text-ink transition hover:bg-white"
+          className="inline-flex min-h-11 items-center rounded-full bg-snow px-4 text-sm font-medium text-ink transition hover:bg-white"
         >
           Sign up
         </Link>

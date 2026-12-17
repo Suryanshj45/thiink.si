@@ -32,8 +32,8 @@ const formats: { title: string; cadence: string; status: string; body: string; i
   },
   {
     title: "The SI Clock",
-    cadence: "Weekly",
-    status: "Live",
+    cadence: "Editorial snapshot",
+    status: "29 Nov 2026",
     body: "Five signals, one honest number. The fastest way to know whether this week actually mattered.",
     accent: "text-human-2",
     icon: (
@@ -62,7 +62,7 @@ export function Formats() {
   return (
     <Section
       id="brief"
-      index="05"
+      index="06"
       label="The Brief"
       title="Everything you need to stay ahead of the curve."
       intro="No doom, no hype. Clear thinking about the biggest shift in human history, in formats that fit a busy life."
