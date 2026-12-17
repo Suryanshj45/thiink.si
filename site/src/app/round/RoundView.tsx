@@ -25,6 +25,8 @@ import {
   roundPath,
   serverTime,
   setterPath,
+  solvePath,
+  standingsPath,
   unwrap,
   useLoad,
   useNow,
@@ -109,6 +111,22 @@ function RoundDetails({
         </p>
         {round.phase === "setting" && now <= closes && (
           <p className="text-sm text-machine">Problem setting closes {formatRelative(closes - now)}.</p>
+        )}
+        {!isZero && round.phase !== "draft" && (
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link
+              href={solvePath(round.id)}
+              className={round.phase === "solving" ? primaryLinkClass : secondaryLinkClass}
+            >
+              {round.phase === "solving" ? "Enter the solve room" : "Solve room"}
+            </Link>
+            <Link href={standingsPath(round.id)} className={secondaryLinkClass}>
+              Standings
+            </Link>
+            <Link href="/arena/" className={secondaryLinkClass}>
+              All rounds
+            </Link>
+          </div>
         )}
       </header>
 

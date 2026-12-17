@@ -11,6 +11,7 @@ export const site = {
   handle: "@thiinksi",
   contact: "hello@thiink.si",
   nav: [
+    { label: "Arena", href: "/arena/" },
     { label: "SI Clock", href: "/#clock" },
     { label: "Daily", href: "/#daily" },
     { label: "Letters", href: "/#letters" },

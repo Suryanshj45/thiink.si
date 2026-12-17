@@ -129,6 +129,12 @@ export function ProblemReview({
         </section>
       )}
 
+      {kind === "rated" && !invalid && (
+        <div className="mt-5 border-t border-white/8 pt-4">
+          <RoundSlotControl problem={problem} onChanged={onChanged} />
+        </div>
+      )}
+
       <div className="mt-5 border-t border-white/8 pt-4">
         <InvalidControl problem={problem} onChanged={onChanged} />
       </div>
@@ -330,6 +336,98 @@ function InvalidControl({ problem, onChanged }: { problem: AdminProblem; onChang
           Mark invalid (ambiguous, or the reference answer is wrong)
         </button>
       )}
+      {error && <Notice tone="error">{error}</Notice>}
+    </div>
+  );
+}
+
+/**
+ * Puts a gauntlet survivor into the solve round (letter + points), or takes it
+ * out. Only lettered problems appear in the solve room, so a rated round needs
+ * this done for every problem before the solve phase opens.
+ */
+function RoundSlotControl({ problem, onChanged }: { problem: AdminProblem; onChanged: () => void }) {
+  const id = useId();
+  const [letter, setLetter] = useState(problem.letter ?? "");
+  const [points, setPoints] = useState(problem.points !== null ? String(problem.points) : "500");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const survivor = problem.gauntlet === "survivor";
+
+  async function save(nextLetter: string | null) {
+    setBusy(true);
+    setError(null);
+    try {
+      await unwrap(
+        supabase().rpc("admin_set_round_problem", {
+          p_problem_id: problem.id,
+          p_letter: nextLetter as string, // null removes the slot; generated types miss the null case
+          ...(nextLetter ? { p_points: Number(points) } : {}),
+        }),
+      );
+      onChanged();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!survivor && !problem.letter) {
+    return (
+      <p className="text-sm text-fog">
+        Solve-round slot: only gauntlet survivors can be lettered into the round.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-snow">
+        Solve-round slot{" "}
+        <span className="text-fog">
+          {problem.letter ? `— currently ${problem.letter} · ${problem.points} pts` : "— not in the round yet"}
+        </span>
+      </p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1">
+          <label htmlFor={`${id}-letter`} className="block text-xs text-fog">
+            Letter
+          </label>
+          <input
+            id={`${id}-letter`}
+            value={letter}
+            onChange={(e) => setLetter(e.target.value.toUpperCase().slice(0, 1))}
+            maxLength={1}
+            placeholder="A"
+            className={`${inputClass} w-20 text-center font-mono uppercase`}
+          />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor={`${id}-points`} className="block text-xs text-fog">
+            Points
+          </label>
+          <input
+            id={`${id}-points`}
+            value={points}
+            onChange={(e) => setPoints(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
+            inputMode="numeric"
+            className={`${inputClass} w-28`}
+          />
+        </div>
+        <SecondaryButton
+          type="button"
+          onClick={() => save(letter || null)}
+          disabled={busy || !letter || !points || Number(points) <= 0}
+        >
+          {busy ? "Saving…" : problem.letter ? "Update slot" : "Add to round"}
+        </SecondaryButton>
+        {problem.letter && (
+          <SecondaryButton type="button" onClick={() => save(null)} disabled={busy}>
+            Remove from round
+          </SecondaryButton>
+        )}
+      </div>
       {error && <Notice tone="error">{error}</Notice>}
     </div>
   );

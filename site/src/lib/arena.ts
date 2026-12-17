@@ -1,5 +1,5 @@
 /** Where signed-in users land when no return URL was given. */
-export const ARENA_HOME = "/";
+export const ARENA_HOME = "/arena/";
 
 const NOT_A_DESTINATION = ["/auth/callback", "/signin", "/signup", "/onboarding"];
 
