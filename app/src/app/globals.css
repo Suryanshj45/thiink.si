@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Design tokens reused from site/src/app/globals.css */
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+}
+
+@theme {
+  --color-ink: #05060a;
+  --color-ink-2: #0a0c13;
+  --color-snow: #eef0f6;
+  --color-fog: #a3a9ba;
+  --color-human: #ffb547;
+  --color-human-2: #ff7a45;
+  --color-bloom: #ff6fa3;
+  --color-machine: #5ee7ff;
+  --color-machine-2: #7c6cff;
+}
+
+@utility text-duo {
+  background-image: linear-gradient(100deg, var(--color-human) 0%, var(--color-bloom) 48%, var(--color-machine) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-duo {
+  background-image: linear-gradient(100deg, var(--color-human) 0%, var(--color-bloom) 48%, var(--color-machine) 100%);
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-snow);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-machine);
+  outline-offset: 3px;
+}
