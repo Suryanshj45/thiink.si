@@ -1,0 +1,14 @@
+{
+  // Cloudflare Pages/Workers config for app.thiink.si — SCAFFOLD ONLY.
+  // Do not deploy until Suryansh approves (see ../docs and repo report).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thiink-app",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": ".next",
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://app.thiink.si"
+  }
+  // Secrets (SUPABASE_SERVICE_ROLE_KEY, LLM_API_KEY, SEARCH_API_KEY,
+  // INVITE_CODES) are set via `wrangler secret put`, never committed.
+}
