@@ -12,6 +12,7 @@ export const site = {
   contact: "hello@thiink.si",
   nav: [
     { label: "Arena", href: "/arena/" },
+    { label: "Manifesto", href: "/manifesto/" },
     { label: "SI Clock", href: "/#clock" },
     { label: "Daily", href: "/#daily" },
     { label: "Letters", href: "/#letters" },
