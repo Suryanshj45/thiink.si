@@ -118,6 +118,17 @@ export function SignUpForm() {
             problems when setting.
           </span>
         </label>
+        <p className="text-sm leading-relaxed text-fog">
+          By creating an account you agree to the{" "}
+          <Link href="/rules/" className="text-snow underline underline-offset-4">
+            arena rules
+          </Link>{" "}
+          and our{" "}
+          <Link href="/privacy/" className="text-snow underline underline-offset-4">
+            privacy policy
+          </Link>
+          .
+        </p>
         {error && <Notice tone="error">{error}</Notice>}
         <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
           {busy ? "Creating account…" : "Create account"}

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(61);
+select plan(62);
 
 -- ---------------------------------------------------------------------------
 -- Helpers (rolled back with the transaction)
@@ -20,12 +20,13 @@ grant select on tests.ids to anon, authenticated;
 create function tests.id(p text) returns uuid language sql stable as $$ select v from tests.ids where k = p $$;
 grant execute on function tests.id(text) to anon, authenticated;
 
--- admin ...01, setters ...11/12/13, solver ...21, outsider ...22
+-- admin ...01, setters ...11/12/13, setter-only ...14, solver ...21, outsider ...22
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-000000000001', 'admin@test.dev'),
   ('a0000000-0000-0000-0000-000000000011', 's1@test.dev'),
   ('a0000000-0000-0000-0000-000000000012', 's2@test.dev'),
   ('a0000000-0000-0000-0000-000000000013', 's3@test.dev'),
+  ('a0000000-0000-0000-0000-000000000014', 's4@test.dev'),
   ('a0000000-0000-0000-0000-000000000021', 'u1@test.dev'),
   ('a0000000-0000-0000-0000-000000000022', 'u2@test.dev');
 
@@ -44,6 +45,9 @@ select public.claim_handle('setter_two');
 reset role;
 select tests.login('a0000000-0000-0000-0000-000000000013');
 select public.claim_handle('setter_three');
+reset role;
+select tests.login('a0000000-0000-0000-0000-000000000014');
+select public.claim_handle('setter_only');
 reset role;
 select tests.login('a0000000-0000-0000-0000-000000000021');
 select public.claim_handle('solver_one');
@@ -76,13 +80,16 @@ insert into public.rounds (id, title, kind, phase, setting_closes_at, solve_star
   (9003, 'Rated test', 'rated', 'setting', now() + interval '1 hour', now() + interval '2 hours', now() + interval '4 hours');
 
 select tests.login('a0000000-0000-0000-0000-000000000011');
-select public.register_for_round(9001, false, true);
+select public.register_for_round(9001, true, true);
 select public.register_for_round(9003, true, true);
 reset role;
 select tests.login('a0000000-0000-0000-0000-000000000012');
-select public.register_for_round(9001, false, true);
+select public.register_for_round(9001, true, true);
 reset role;
 select tests.login('a0000000-0000-0000-0000-000000000013');
+select public.register_for_round(9001, true, true);
+reset role;
+select tests.login('a0000000-0000-0000-0000-000000000014');
 select public.register_for_round(9001, false, true);
 reset role;
 select tests.login('a0000000-0000-0000-0000-000000000021');
@@ -183,6 +190,9 @@ reset role;
 
 select is((select count(*) from public.checker_assignments ca join public.problems p on p.id = ca.problem_id
             where p.setter_id = ca.checker_id)::int, 0, 'no one checks their own problem');
+select is((select count(*) from public.checker_assignments
+            where checker_id = 'a0000000-0000-0000-0000-000000000014')::int, 0,
+  'setter-only registrants are never assigned checks');
 select ok((select max(c) from (select count(*) c from public.checker_assignments group by checker_id) x) <= 3,
   'no checker gets more than 3 problems');
 
