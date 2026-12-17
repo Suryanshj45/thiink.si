@@ -14,14 +14,14 @@ export function SIClock() {
   return (
     <Section
       id="clock"
-      index="02"
+      index="03"
       label="The SI Clock"
       title={
         <>
           How close is <em className="text-duo pr-[0.1em]">superintelligence?</em>
         </>
       }
-      intro="Every Sunday we score five signals of AI progress and set the clock. Midnight is the moment machines out-think us at everything that matters."
+      intro="Five signals of AI progress, scored editorially. Midnight is the moment machines out-think us at everything that matters. Last scored 29 November 2026 — treat it as a dated snapshot, not a live feed."
     >
       <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <Reveal>
@@ -35,7 +35,7 @@ export function SIClock() {
               <span className="ml-2 font-mono text-2xl text-fog">PM</span>
             </p>
             <p className="mt-3 text-lg text-snow">{clock.minutesToMidnight} minutes to midnight</p>
-            <p className="mt-1 font-mono text-xs text-white/40">Editorial estimate · Updated {updated}</p>
+            <p className="mt-1 font-mono text-xs text-white/55">Editorial estimate · Updated {updated}</p>
           </div>
         </Reveal>
 
@@ -57,9 +57,9 @@ export function SIClock() {
           <div className="mt-10 rounded-2xl border border-white/8 bg-white/[0.02] p-6 text-sm leading-relaxed text-fog">
             <strong className="font-medium text-snow">How the hands move.</strong> Capability jumps push them
             forward. Safety breakthroughs and real-world setbacks push them back. Not a scientific forecast:
-            an honest weekly read you can argue with.
+            an honest dated read you can argue with.
             <a href="#join" className="mt-4 block font-medium text-snow underline-offset-4 hover:underline">
-              Get the Sunday clock update →
+              Get the next clock update →
             </a>
           </div>
         </Reveal>

@@ -12,15 +12,31 @@ export function FinalCta() {
           <div className="grid-lines absolute inset-0 -z-10 opacity-50" />
 
           <h2 className="mx-auto max-w-3xl font-serif text-5xl leading-[1.02] tracking-tight text-balance sm:text-7xl">
-            Superintelligence is a <em className="text-duo">when</em>, not an if.
+            Be ready before <em className="text-duo">Round 1</em> opens.
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-fog text-pretty">
-            Get the Sunday brief. Be the person in the room who actually understands what&apos;s coming.
+            Create your Arena account now, or get the Sunday brief and hear when registration opens
+            on 7 January 2027.
           </p>
-          <div className="mx-auto mt-10 max-w-xl">
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href="/signup/?next=%2Farena%2F"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-snow px-7 py-3 font-medium text-ink transition hover:bg-white sm:w-auto"
+            >
+              Create Arena account
+            </Link>
+            <Link
+              href="/manifesto/"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-white/20 px-7 py-3 font-medium text-snow transition hover:border-white/40 sm:w-auto"
+            >
+              Why thiink.si exists
+            </Link>
+          </div>
+          <div className="mx-auto mt-10 max-w-xl border-t border-white/10 pt-8">
+            <p className="mb-4 text-sm text-fog">Prefer email first? Get the Sunday brief.</p>
             <WaitlistForm cta="Join free" />
           </div>
-          <p className="font-mono text-xs tracking-wide text-white/40">
+          <p className="font-mono text-xs tracking-wide text-white/55">
             No spam · Unsubscribe anytime ·{" "}
             <Link href="/privacy/" className="underline underline-offset-2 transition hover:text-fog">
               Privacy

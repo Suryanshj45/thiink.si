@@ -37,6 +37,7 @@ export function ArenaHome() {
           is measured against a published AI-only baseline, alongside classic no-AI rounds. A board that means more
           as the machines get smarter.
         </p>
+        <FeaturedRound signedOut={session.status === "signed_out"} />
         <div className="flex flex-wrap gap-3 pt-1">
           {session.status === "signed_out" && (
             <>
@@ -76,16 +77,16 @@ export function ArenaHome() {
         <ol className="grid gap-3 sm:grid-cols-3">
           {[
             {
-              title: "1. The gauntlet",
-              text: "We publish an AI-only baseline for every task, so your score measures human uplift over the machine.",
+              title: "1. Register and see the baseline",
+              text: "We publish the AI-only score before solving opens, so you know exactly what the machine achieved alone.",
             },
             {
-              title: "2. The solve round",
-              text: "AI-allowed research rounds declare their tools and log decisions; classic rounds are no-AI. Each round states its rules.",
+              title: "2. Solve and log decisions",
+              text: "AI-allowed rounds declare tools and require a decision log; classic rounds are no-AI. Each round states its rules up front.",
             },
             {
-              title: "3. The board",
-              text: "Per-task profiles and final standings land with an editorial showing exactly where the AI baseline fell short.",
+              title: "3. Defend, then read the editorial",
+              text: "Top finishers defend live. Final standings and an editorial show where humans matched, beat or fell short of the baseline.",
             },
           ].map((step) => (
             <li key={step.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
@@ -95,7 +96,57 @@ export function ArenaHome() {
           ))}
         </ol>
       </section>
+
+      <section aria-labelledby="scoring-heading" className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+        <h2 id="scoring-heading" className="font-serif text-3xl text-snow">How scoring stays honest</h2>
+        <div className="mt-4 grid gap-4 text-sm leading-relaxed text-fog sm:grid-cols-3">
+          <p><strong className="text-snow">Tasks — 7,500.</strong> Five Round 1 tasks, checked offline against sealed criteria. In-platform verdicts are provisional.</p>
+          <p><strong className="text-snow">Decision log — 1,000.</strong> Required for top-10 eligibility. We score judgment and verification, not just the final artefact.</p>
+          <p><strong className="text-snow">Live defence — 1,000.</strong> Top finishers explain and adapt. Speed-to-baseline is a badge and tiebreak, not the whole game.</p>
+        </div>
+      </section>
     </div>
+  );
+}
+
+function FeaturedRound({ signedOut }: { signedOut: boolean }) {
+  return (
+    <section aria-labelledby="round1-heading" className="overflow-hidden rounded-3xl border border-machine/30 bg-machine/[0.05] p-6 sm:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-machine">Round 1 · Calibration round</p>
+          <h2 id="round1-heading" className="mt-2 font-serif text-4xl leading-tight text-snow">Break the AI</h2>
+        </div>
+        <span className="rounded-full border border-machine/50 px-3 py-1 text-xs text-machine">AI allowed</span>
+      </div>
+      <p className="mt-3 max-w-2xl leading-relaxed text-fog">
+        Registration opens <strong className="text-snow">7 January 2027</strong>. Solving runs{" "}
+        <strong className="text-snow">9 January 10:00 IST → 11 January 10:00 IST</strong>. The AI-only
+        baseline is <strong className="text-snow">6,257 / 7,500 (83%)</strong> — published before you start,
+        not hidden until after.
+      </p>
+      <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+        {[
+          ["5 tasks", "Counterexample to failure classification"],
+          ["~4 hours", "Of focused work inside a 48-hour window"],
+          ["9,500 total", "Tasks + decision log + live defence"],
+        ].map(([value, label]) => (
+          <div key={value} className="rounded-2xl border border-white/10 bg-ink/50 p-4">
+            <dt className="sr-only">{label}</dt>
+            <dd className="font-serif text-3xl text-snow">{value}</dd>
+            <dd className="mt-1 text-fog">{label}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-6 flex flex-wrap gap-3">
+        {signedOut ? (
+          <Link href="/signup/?next=%2Farena%2F" className={primaryLinkClass}>Create account for Round 1</Link>
+        ) : (
+          <Link href="/manifesto/" className={primaryLinkClass}>Why Round 1 is calibrated this way</Link>
+        )}
+        <Link href="/rules/" className={secondaryLinkClass}>Read the rules</Link>
+      </div>
+    </section>
   );
 }
 
@@ -103,10 +154,10 @@ function RoundSections({ rounds, now }: { rounds: RoundListItem[]; now: number }
   if (rounds.length === 0) {
     return (
       <section className="max-w-2xl space-y-3 rounded-3xl border border-white/10 bg-ink-2/80 p-6 sm:p-8">
-        <h2 className="font-serif text-3xl text-snow">The first round is being prepared</h2>
+        <h2 className="font-serif text-3xl text-snow">Registration opens 7 January</h2>
         <p className="text-fog">
-          Problems are facing the model gauntlet now. Create an account and you&apos;ll be ready the moment registration
-          opens.
+          Round 1 tasks and the AI baseline are ready. Create an account now so registration is one tap
+          when it opens; solving starts 9 January at 10:00 IST.
         </p>
       </section>
     );

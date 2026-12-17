@@ -5,7 +5,7 @@ import { ArenaHome } from "./ArenaHome";
 export const metadata: Metadata = {
   title: "Arena",
   description:
-    "thiink.si Arena: weekly human-vs-machine thinking rounds. Every problem already beat every AI model in the gauntlet — can you solve it?",
+    "thiink.si Arena: research-style rounds training human judgment, scored against a published AI-only baseline. Round 1: Break the AI, 9–11 January 2027.",
 };
 
 export default function ArenaPage() {
