@@ -14,7 +14,7 @@ Supabase (Postgres, Auth, row-level security) backend for the contest platform. 
 Needs Docker and Node. From the repo root (`thiink-si/`):
 
 ```bash
-npx -y supabase@3.4.0 start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npx -y supabase@3.4.0 start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 npx -y supabase@3.4.0 db reset      # rebuild the database from migrations/
 npx -y supabase@3.4.0 test db       # run tests/ with pgTAP
 npx -y supabase@3.4.0 gen types typescript --local > site/src/lib/db-types.ts
@@ -101,7 +101,7 @@ Every signed-in function except `claim_handle` also raises `not_authenticated` (
 
 | Function | Arguments | Returns | Errors |
 |---|---|---|---|
-| `submit_problem` | `p_round_id bigint`, `p_title text` (3–120), `p_field_tag text` (`math`, `code`, `physics`, `puzzle`, `engineering`, `finance`, `other`), `p_statement text` (20–20000), `p_answer_format text` (3–200, shown to solvers, e.g. "an integer"), `p_answer_kind text`, `p_answer text`, `p_tolerance numeric` (required for `decimal`, else null), `p_reference_solution text` (10–20000), `p_original boolean` (must be true) | Problem `uuid` | `round_not_found`, `not_registered_as_setter`, `setting_closed`, `originality_required`, `title_invalid`, `field_invalid`, `statement_invalid`, `answer_format_invalid`, `answer_kind_invalid`, `answer_invalid`, `solution_required`, `problem_limit_reached` |
+| `submit_problem` | `p_round_id bigint`, `p_title text` (3–120), `p_field_tag text` (`math`, `code`, `physics`, `puzzle`, `engineering`, `finance`, `other`), `p_statement text` (20–20000), `p_answer_format text` (3–200, shown to solvers, e.g. "an integer"), `p_answer_kind text`, `p_answer text`, `p_tolerance numeric` (required for `decimal`, else null), `p_reference_solution text` (10–20000), `p_original boolean` (must be true), `p_image_path text` + `p_image_alt text` (optional, together; path inside the caller's `problem-images` storage folder) | Problem `uuid` | `round_not_found`, `not_registered_as_setter`, `setting_closed`, `originality_required`, `title_invalid`, `field_invalid`, `statement_invalid`, `answer_format_invalid`, `answer_kind_invalid`, `answer_invalid`, `solution_required`, `image_invalid`, `problem_limit_reached` |
 | `withdraw_problem` | `p_problem_id uuid` | — | `problem_not_found` (not yours or missing), `setting_closed` |
 
 Setters read their own problems, answers and gauntlet reports straight from the `problems`, `problem_secrets` and `gauntlet_attempts` tables.
@@ -129,14 +129,14 @@ Admins also read every table directly (row-level security lets them see all rows
 |---|---|---|---|
 | `get_my_checks` | — | Rows of `problem_id, round_id, round_title, phase, title, field_tag, answer_format, check_minutes, started_at, deadline, submitted_at` | — |
 | `checker_start` | `p_problem_id uuid` | Deadline `timestamptz`. Starts the clock the first time; later calls return the same deadline | `not_assigned`, `already_submitted`, `checking_closed` |
-| `get_checker_problem` | `p_problem_id uuid` | One row of `title, field_tag, statement, answer_format, started_at, deadline, submitted_at` | `not_assigned`, `not_started` |
+| `get_checker_problem` | `p_problem_id uuid` | One row of `title, field_tag, statement, answer_format, image_path, image_alt, started_at, deadline, submitted_at` | `not_assigned`, `not_started` |
 | `checker_submit` | `p_problem_id uuid`, `p_answer text` | — (never says whether it was right) | `not_assigned`, `checking_closed`, `not_started`, `already_submitted`, `time_up` |
 
 ### Solve round
 
 | Function | Arguments | Returns | Errors |
 |---|---|---|---|
-| `get_round_problems` (anon) | `p_round_id bigint` | Rows of `problem_id, letter, title, field_tag, points, statement, answer_format, solved_count, my_verdict` (`accepted`, `wrong` or null) | `round_not_found`, `round_not_started` (admins exempt) |
+| `get_round_problems` (anon) | `p_round_id bigint` | Rows of `problem_id, letter, title, field_tag, points, statement, answer_format, image_path, image_alt, solved_count, my_verdict` (`accepted`, `wrong` or null) | `round_not_found`, `round_not_started` (admins exempt) |
 | `submit_answer` | `p_problem_id uuid`, `p_answer text` | `accepted` or `wrong` | `problem_not_found`, `round_not_running`, `round_not_started`, `round_over`, `not_registered_as_solver`, `own_problem`, `answer_required`, `already_accepted`, `too_many_submissions` (one per 5 seconds per round) |
 | `get_standings` (anon) | `p_round_id bigint` | Rows of `rank, user_id, handle, solver_rating, division, solved, penalty_minutes, last_accept_at`. Ranked by solved, then penalty: minutes from start to each first accept, plus 10 per earlier wrong try | `round_not_found`, `round_not_started` (admins exempt) |
 | `get_problem_stats` (anon) | `p_round_id bigint` | Rows of `problem_id, letter, title, field_tag, points, setter_handle, humans_solved` | `round_not_found`, `not_available_yet` (until `finished`; admins exempt) |
@@ -147,3 +147,15 @@ Admins also read every table directly (row-level security lets them see all rows
 - Supabase grants `EXECUTE` on every new `public` function to `anon` and `authenticated` by default. End each migration by revoking from `public` and `anon`, then grant `anon` only the read functions meant to be public, as `0001_core.sql` does.
 - New functions: `security definer`, `set search_path = ''`, schema-qualified names, `raise exception '<snake_case_code>'` for errors, and add the codes to this file.
 - Add pgTAP tests under `tests/` and keep `supabase test db` green.
+
+## Problem images
+
+A problem may carry one image. The file lives in the private `problem-images`
+storage bucket (migration `0003`); the row stores only `image_path` and
+`image_alt`. Setters upload from the setter desk into their own
+`<user-id>/` folder (PNG/JPEG/WebP/GIF, 5 MB max). Browsers render through
+short-lived signed URLs, and storage policies allow reading only for the
+setter, admins, a checker who has started, and everyone once the problem is
+lettered and the solve window has opened — so images cannot be discovered
+before the round starts. Alt text is required; keep it brief so it does not
+hand a text model the problem.

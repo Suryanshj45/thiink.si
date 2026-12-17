@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ProblemImage } from "@/components/arena/ProblemImage";
 import { StandingsTable } from "@/components/arena/StandingsTable";
 import {
   AuthCard,
@@ -396,6 +397,7 @@ function ProblemCard({
       </div>
 
       <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed text-snow/95">{problem.statement}</p>
+      <ProblemImage path={problem.image_path} alt={problem.image_alt} />
       <p className="mt-3 text-sm text-fog">
         Answer format: <span className="text-snow">{problem.answer_format}</span>
       </p>

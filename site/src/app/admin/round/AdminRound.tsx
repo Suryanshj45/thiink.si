@@ -39,7 +39,7 @@ async function loadRound(roundId: number) {
       db
         .from("problems")
         .select(
-          "id, title, field_tag, statement, answer_format, answer_kind, status, gauntlet, validation, admin_note, letter, points, created_at, setter_id, setter:profiles!problems_setter_id_fkey(handle)",
+          "id, title, field_tag, statement, image_path, image_alt, answer_format, answer_kind, status, gauntlet, validation, admin_note, letter, points, created_at, setter_id, setter:profiles!problems_setter_id_fkey(handle)",
         )
         .eq("round_id", roundId)
         .order("created_at"),

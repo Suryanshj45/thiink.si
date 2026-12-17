@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(62);
+select plan(65);
 
 -- ---------------------------------------------------------------------------
 -- Helpers (rolled back with the transaction)
@@ -123,6 +123,12 @@ select throws_ok($$ select public.submit_problem(9001, 'No tolerance', 'math', '
   'P0001', 'answer_invalid', 'decimal answers need a tolerance');
 select public.submit_problem(9001, 'S2 one', 'puzzle', 'Setter two statement long enough.', 'integer', 'integer', '7', null, 'Reference solution text.', true);
 select public.submit_problem(9001, 'S2 two', 'puzzle', 'Setter two second statement long.', 'integer', 'integer', '8', null, 'Reference solution text.', true);
+select throws_ok($$ select public.submit_problem(9001, 'S2 image no alt', 'puzzle', 'Setter two image statement long.', 'integer', 'integer', '9', null, 'Reference solution text.', true, 'a0000000-0000-0000-0000-000000000012/grid.png', null) $$,
+  'P0001', 'image_invalid', 'an image without alt text is rejected');
+select throws_ok($$ select public.submit_problem(9001, 'S2 image foreign', 'puzzle', 'Setter two image statement long.', 'integer', 'integer', '9', null, 'Reference solution text.', true, 'a0000000-0000-0000-0000-000000000011/grid.png', 'A grid of squares') $$,
+  'P0001', 'image_invalid', 'an image from another setter folder is rejected');
+select lives_ok($$ select public.submit_problem(9001, 'S2 image', 'puzzle', 'Setter two image statement long.', 'integer', 'integer', '9', null, 'Reference solution text.', true, 'a0000000-0000-0000-0000-000000000012/grid.png', 'A grid of squares') $$,
+  'setter submits a problem with an image from their own folder');
 reset role;
 
 insert into tests.ids select title, id from public.problems where round_id = 9001;

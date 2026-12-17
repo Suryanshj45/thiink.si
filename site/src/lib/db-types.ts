@@ -129,14 +129,14 @@ isOneToOne: true
                   ]
                 },"problems": {
                   Row: {
-                    "admin_note": string | null,"answer_format": string,"answer_kind": string,"created_at": string,"field_tag": string,"gauntlet": string,"id": string,"letter": string | null,"points": number | null,"round_id": number,"setter_id": string,"statement": string,"status": string,"title": string,"validation": string
+                    "admin_note": string | null,"answer_format": string,"answer_kind": string,"created_at": string,"field_tag": string,"gauntlet": string,"id": string,"image_alt": string | null,"image_path": string | null,"letter": string | null,"points": number | null,"round_id": number,"setter_id": string,"statement": string,"status": string,"title": string,"validation": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_note"?: string | null,"answer_format": string,"answer_kind": string,"created_at"?: string,"field_tag": string,"gauntlet"?: string,"id"?: string,"letter"?: string | null,"points"?: number | null,"round_id": number,"setter_id": string,"statement": string,"status"?: string,"title": string,"validation"?: string
+                    "admin_note"?: string | null,"answer_format": string,"answer_kind": string,"created_at"?: string,"field_tag": string,"gauntlet"?: string,"id"?: string,"image_alt"?: string | null,"image_path"?: string | null,"letter"?: string | null,"points"?: number | null,"round_id": number,"setter_id": string,"statement": string,"status"?: string,"title": string,"validation"?: string
                   }
                   Update: {
-                    "admin_note"?: string | null,"answer_format"?: string,"answer_kind"?: string,"created_at"?: string,"field_tag"?: string,"gauntlet"?: string,"id"?: string,"letter"?: string | null,"points"?: number | null,"round_id"?: number,"setter_id"?: string,"statement"?: string,"status"?: string,"title"?: string,"validation"?: string
+                    "admin_note"?: string | null,"answer_format"?: string,"answer_kind"?: string,"created_at"?: string,"field_tag"?: string,"gauntlet"?: string,"id"?: string,"image_alt"?: string | null,"image_path"?: string | null,"letter"?: string | null,"points"?: number | null,"round_id"?: number,"setter_id"?: string,"statement"?: string,"status"?: string,"title"?: string,"validation"?: string
                   }
                   Relationships: [
                     {
@@ -347,7 +347,7 @@ isOneToOne: false
       } },
 "get_checker_problem":
 { Args: { "p_problem_id": string }; Returns: {
-              "answer_format": string,"deadline": string,"field_tag": string,"started_at": string,"statement": string,"submitted_at": string,"title": string
+              "answer_format": string,"deadline": string,"field_tag": string,"image_alt": string | null,"image_path": string | null,"started_at": string,"statement": string,"submitted_at": string,"title": string
             }[]
                            },
 "get_my_checks":
@@ -365,7 +365,7 @@ isOneToOne: false
                            },
 "get_round_problems":
 { Args: { "p_round_id": number }; Returns: {
-              "answer_format": string,"field_tag": string,"letter": string,"my_verdict": string,"points": number,"problem_id": string,"solved_count": number,"statement": string,"title": string
+              "answer_format": string,"field_tag": string,"image_alt": string | null,"image_path": string | null,"letter": string,"my_verdict": string,"points": number,"problem_id": string,"solved_count": number,"statement": string,"title": string
             }[]
                            },
 "get_standings":
@@ -409,7 +409,7 @@ isOneToOne: false
 { Args: { "p_answer": string,"p_problem_id": string }; Returns: string
                            },
 "submit_problem":
-{ Args: { "p_answer": string,"p_answer_format": string,"p_answer_kind": string,"p_field_tag": string,"p_original": boolean,"p_reference_solution": string,"p_round_id": number,"p_statement": string,"p_title": string,"p_tolerance": number }; Returns: string
+{ Args: { "p_answer": string,"p_answer_format": string,"p_answer_kind": string,"p_field_tag": string,"p_image_alt"?: string | null,"p_image_path"?: string | null,"p_original": boolean,"p_reference_solution": string,"p_round_id": number,"p_statement": string,"p_title": string,"p_tolerance": number }; Returns: string
                            },
 "unregister_from_round":
 { Args: { "p_round_id": number }; Returns: undefined
