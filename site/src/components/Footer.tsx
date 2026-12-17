@@ -36,6 +36,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/rules/" className="text-fog transition hover:text-snow">
+                Arena rules
+              </Link>
+            </li>
+            <li>
               <a href={`mailto:${site.contact}`} className="text-fog transition hover:text-snow">
                 Contact
               </a>
