@@ -36,7 +36,60 @@ export function parseRoundId(raw: string | null): number | null {
 
 export const roundPath = (id: number) => `/round/?id=${id}`;
 export const setterPath = (id: number) => `/round/set/?id=${id}`;
+export const solvePath = (id: number) => `/round/solve/?id=${id}`;
+export const standingsPath = (id: number) => `/round/standings/?id=${id}`;
 export const adminRoundPath = (id: number) => `/admin/round/?id=${id}`;
+
+/** Shape of one `list_rounds` row. */
+export type RoundListItem = {
+  id: number;
+  title: string;
+  kind: RoundKind;
+  phase: Phase;
+  setting_closes_at: string;
+  solve_starts_at: string | null;
+  solve_ends_at: string | null;
+  solvers: number;
+  setters: number;
+  problems_submitted: number;
+  survivors: number;
+};
+
+/** Shape of one `get_round_problems` row. Never carries the answer. */
+export type SolveProblem = {
+  problem_id: string;
+  letter: string;
+  title: string;
+  field_tag: string;
+  points: number | null;
+  statement: string;
+  answer_format: string;
+  solved_count: number;
+  my_verdict: "accepted" | "wrong" | null;
+};
+
+/** Shape of one `get_standings` row. */
+export type Standing = {
+  rank: number;
+  user_id: string;
+  handle: string;
+  solver_rating: number | null;
+  division: number | null;
+  solved: number;
+  penalty_minutes: number;
+  last_accept_at: string | null;
+};
+
+/** Shape of one `get_problem_stats` row, available once a round is finished. */
+export type ProblemStat = {
+  problem_id: string;
+  letter: string;
+  title: string;
+  field_tag: string;
+  points: number | null;
+  setter_handle: string;
+  humans_solved: number;
+};
 
 export const PHASE_LABELS: Record<Phase, string> = {
   draft: "Draft",
@@ -83,6 +136,19 @@ const messages: Record<string, string> = {
   result_required: "Mark the try correct or wrong.",
   attempt_not_found: "That try was already removed.",
   assignment_not_removable: "That checker already answered, so they can't be removed.",
+  round_not_running: "The solve round isn't running right now.",
+  round_not_started: "The solve round hasn't started yet.",
+  round_over: "The solve round is over, so answers aren't accepted any more.",
+  not_registered_as_solver: "Register as a solver for this round first.",
+  own_problem: "You set this problem, so you can't solve it in the round.",
+  answer_required: "Write an answer first (up to 200 characters).",
+  already_accepted: "You've already solved this problem.",
+  too_many_submissions: "One answer every few seconds. Breathe, then try again.",
+  not_available_yet: "That isn't available until the round finishes.",
+  letter_invalid: "Use a single capital letter, A to Z.",
+  letter_taken: "Another problem already has that letter in this round.",
+  not_a_survivor: "Only active problems that survived the model gauntlet can join the solve round.",
+  points_invalid: "Give the problem a positive number of points.",
 };
 
 /** A failed database call: `code` is the function's error code (see supabase/README.md), when there is one. */

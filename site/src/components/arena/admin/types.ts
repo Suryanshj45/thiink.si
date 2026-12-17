@@ -29,6 +29,8 @@ export type AdminProblem = Pick<
   | "gauntlet"
   | "validation"
   | "admin_note"
+  | "letter"
+  | "points"
   | "created_at"
   | "setter_id"
 > & {

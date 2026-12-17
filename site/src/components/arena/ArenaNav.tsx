@@ -20,9 +20,15 @@ export function ArenaNav() {
           <Link href="/" className="text-xl">
             <Wordmark />
           </Link>
-          <span className="hidden rounded-full border border-white/12 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-fog sm:inline">
+          <Link
+            href="/arena/"
+            className="rounded-full border border-white/12 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-fog transition hover:border-white/35 hover:text-snow"
+          >
             Arena
-          </span>
+          </Link>
+          <Link href="/rules/" className="hidden text-sm text-fog transition hover:text-snow sm:inline">
+            Rules
+          </Link>
         </div>
         <Suspense fallback={<AccountPlaceholder />}>
           <Account />
