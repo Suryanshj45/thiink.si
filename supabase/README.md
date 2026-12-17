@@ -117,7 +117,7 @@ Setters read their own problems, answers and gauntlet reports straight from the 
 | `admin_delete_gauntlet_attempt` | `p_attempt_id bigint` | New gauntlet outcome | `attempt_not_found` |
 | `admin_set_problem_invalid` | `p_problem_id uuid`, `p_invalid boolean`, `p_note text = null` | — | `problem_not_found` |
 | `admin_set_round_problem` | `p_problem_id uuid`, `p_letter text` (`A`–`Z`, or null to unrelease), `p_points int = null` | — | `problem_not_found`, `letter_invalid`, `not_a_survivor`, `points_invalid`, `letter_taken` |
-| `admin_assign_checkers` | `p_round_id bigint`, `p_per_problem = 3`, `p_max_per_checker = 3` | Rows of `problem_id, title, assigned, missing`. Safe to run again; only fills gaps | `round_not_found` |
+| `admin_assign_checkers` | `p_round_id bigint`, `p_per_problem = 3`, `p_max_per_checker = 3` | Rows of `problem_id, title, assigned, missing`. Only registrants who opted in as checkers (`as_solver`) are assigned, never the problem's setter. Safe to run again; only fills gaps | `round_not_found` |
 | `admin_remove_checker` | `p_problem_id uuid`, `p_checker_id uuid` | — | `assignment_not_removable` (missing or already submitted) |
 | `round_zero_summary` | `p_round_id bigint` | `jsonb`: `submitted, invalid, untested, survivors, near_misses, dropped, validated, validated_setters, open_checks, decision` | `round_not_found` |
 
