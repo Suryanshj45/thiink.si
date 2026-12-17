@@ -23,6 +23,8 @@ export type AdminProblem = Pick<
   | "title"
   | "field_tag"
   | "statement"
+  | "image_path"
+  | "image_alt"
   | "answer_format"
   | "answer_kind"
   | "status"

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ANSWER_KINDS, ProblemForm } from "@/components/arena/ProblemForm";
+import { ProblemImage } from "@/components/arena/ProblemImage";
 import { AuthCard, Loading, Notice, Panel, SecondaryButton, primaryLinkClass } from "@/components/arena/form";
 import { ARENA_HOME } from "@/lib/arena";
 import type { Database } from "@/lib/db-types";
@@ -39,7 +40,7 @@ async function loadDesk(roundId: number, userId: string) {
     unwrap(
       db
         .from("problems")
-        .select("id, title, field_tag, statement, answer_format, answer_kind, status, gauntlet, validation, admin_note, created_at")
+        .select("id, title, field_tag, statement, image_path, image_alt, answer_format, answer_kind, status, gauntlet, validation, admin_note, created_at")
         .eq("round_id", roundId)
         .eq("setter_id", userId)
         .order("created_at"),
@@ -330,6 +331,7 @@ function ProblemCard({
           <div>
             <dt className="text-fog">Statement</dt>
             <dd className="mt-1 whitespace-pre-wrap break-words text-snow">{problem.statement}</dd>
+            <ProblemImage path={problem.image_path} alt={problem.image_alt} />
           </div>
           <div>
             <dt className="text-fog">Answer format</dt>

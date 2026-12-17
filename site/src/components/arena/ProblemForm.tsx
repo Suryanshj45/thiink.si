@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { FIELD_TAGS } from "@/lib/arena";
 import { RpcError, errorMessage, unwrap } from "@/lib/rounds";
 import { supabase } from "@/lib/supabase";
@@ -35,10 +35,18 @@ export const ANSWER_KINDS = [
 
 export type AnswerKind = (typeof ANSWER_KINDS)[number]["id"];
 
-type FieldName = "title" | "field" | "kind" | "format" | "statement" | "answer" | "tolerance" | "solution" | "original";
+type FieldName = "title" | "field" | "kind" | "format" | "statement" | "image" | "imageAlt" | "answer" | "tolerance" | "solution" | "original";
 type Errors = Partial<Record<FieldName, string>>;
 
-const FIELD_ORDER: FieldName[] = ["title", "field", "kind", "format", "statement", "answer", "tolerance", "solution", "original"];
+const FIELD_ORDER: FieldName[] = ["title", "field", "kind", "format", "statement", "image", "imageAlt", "answer", "tolerance", "solution", "original"];
+
+const IMAGE_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 const SERVER_FIELDS: Record<string, FieldName> = {
   title_invalid: "title",
@@ -46,6 +54,7 @@ const SERVER_FIELDS: Record<string, FieldName> = {
   answer_kind_invalid: "kind",
   answer_format_invalid: "format",
   statement_invalid: "statement",
+  image_invalid: "image",
   answer_invalid: "answer",
   solution_required: "solution",
   originality_required: "original",
@@ -108,6 +117,14 @@ export function ProblemForm({
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const imagePreview = useMemo(() => (imageFile ? URL.createObjectURL(imageFile) : null), [imageFile]);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
   const kindInfo = ANSWER_KINDS.find((k) => k.id === kind) ?? ANSWER_KINDS[0];
 
   const fid = (name: FieldName) => `${id}-${name}`;
@@ -137,6 +154,7 @@ export function ProblemForm({
       answer: text("answer"),
       tolerance: text("tolerance"),
       solution: text("solution"),
+      imageAlt: text("imageAlt"),
       original: data.get("original") === "on" && data.get("unpublished") === "on",
     };
 
@@ -153,6 +171,19 @@ export function ProblemForm({
       const t = parseNumber(values.tolerance);
       set("tolerance", t !== null && t >= 0 ? null : "Enter how far off an answer can be, like 0.05.");
     }
+    if (imageFile) {
+      set(
+        "image",
+        !IMAGE_TYPES[imageFile.type]
+          ? "Use a PNG, JPEG, WebP or GIF image."
+          : imageFile.size > IMAGE_MAX_BYTES
+            ? "Keep the image under 5 MB."
+            : null,
+      );
+      set("imageAlt", lengthError(values.imageAlt, 3, 500, "Describe the image briefly for screen readers (3–500 characters)."));
+    } else if (values.imageAlt) {
+      set("image", "Choose an image, or clear the image description.");
+    }
     set("solution", lengthError(values.solution, 10, 20000, "Show how to reach the answer: at least 10 characters."));
     set("original", values.original ? null : "Confirm both statements to submit.");
 
@@ -166,6 +197,20 @@ export function ProblemForm({
 
     setBusy(true);
     try {
+      let imagePath: string | null = null;
+      if (imageFile) {
+        const { data: userData, error: userError } = await supabase().auth.getUser();
+        if (userError || !userData.user) throw new RpcError("not_authenticated", "Your session expired. Sign in again.");
+        imagePath = `${userData.user.id}/${crypto.randomUUID()}.${IMAGE_TYPES[imageFile.type]}`;
+        const { error: uploadError } = await supabase()
+          .storage.from("problem-images")
+          .upload(imagePath, imageFile, { contentType: imageFile.type, upsert: false });
+        if (uploadError) {
+          setErrors({ image: "The image upload failed. Check your connection and try again." });
+          document.getElementById(fid("image"))?.focus();
+          return;
+        }
+      }
       await unwrap(
         supabase().rpc("submit_problem", {
           p_round_id: roundId,
@@ -179,9 +224,12 @@ export function ProblemForm({
           p_tolerance: (kind === "decimal" ? parseNumber(values.tolerance) : null) as number,
           p_reference_solution: values.solution,
           p_original: values.original,
+          p_image_path: imagePath,
+          p_image_alt: imageFile ? values.imageAlt : null,
         }),
       );
       form.reset();
+      setImageFile(null);
       setKind("integer");
       setFormat(ANSWER_KINDS[0].format);
       setFormatEdited(false);
@@ -203,7 +251,9 @@ export function ProblemForm({
 
   const titleHint = "Shown on the problem list once the round starts.";
   const formatHint = "Exactly what solvers should enter, e.g. \u201ca single integer\u201d or \u201ca decimal to 3 significant figures\u201d.";
-  const statementHint = "Exactly what solvers see. Self-contained: no hints, links or images. Line breaks are kept.";
+  const statementHint = "Exactly what solvers see, with the optional image below. Self-contained: no hints or links. Line breaks are kept.";
+  const imageHint = "Optional. PNG, JPEG, WebP or GIF, up to 5 MB. It stays private until the round opens.";
+  const imageAltHint = "Brief description for screen readers. Describe what the image shows without giving away the answer.";
   const toleranceHint = "The largest difference from your answer that still counts, e.g. 0.05.";
   const solutionHint = "Full working, so organizers can verify the answer. Add a short program if one confirms it.";
 
@@ -273,6 +323,39 @@ export function ProblemForm({
           className={`${inputClass} min-h-40 resize-y leading-relaxed`}
         />
       </Field>
+
+      <Field id={fid("image")} label="Image (optional)" hint={imageHint} error={errors.image}>
+        <input
+          {...aria("image", imageHint)}
+          name="image"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          onChange={(e) => {
+            setImageFile(e.target.files?.[0] ?? null);
+            clear("image");
+          }}
+          className={`${inputClass} file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-1 file:text-sm file:text-snow`}
+        />
+        {imagePreview && (
+          // Local preview of the chosen file, before upload.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imagePreview} alt="" className="mt-3 max-h-64 w-auto max-w-full rounded-2xl border border-white/10 object-contain" />
+        )}
+      </Field>
+
+      {imageFile && (
+        <Field id={fid("imageAlt")} label="Image description (alt text)" hint={imageAltHint} error={errors.imageAlt}>
+          <input
+            {...aria("imageAlt", imageAltHint)}
+            name="imageAlt"
+            maxLength={500}
+            autoComplete="off"
+            placeholder="A 4×4 grid of coloured squares"
+            onChange={() => clear("imageAlt")}
+            className={inputClass}
+          />
+        </Field>
+      )}
 
       <div className={`grid gap-6 ${kind === "decimal" ? "sm:grid-cols-2" : ""}`}>
         <Field

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { errorMessage, fieldLabel, formatClock, formatWhen, serverTime, unwrap, useNow, type RoundKind } from "@/lib/rounds";
 import { supabase } from "@/lib/supabase";
 import { ANSWER_KINDS } from "../ProblemForm";
+import { ProblemImage } from "../ProblemImage";
 import { inputClass, Notice, SecondaryButton } from "../form";
 import { GauntletLogger, OUTCOME_LABELS, TRIES_PER_MODEL } from "./GauntletLogger";
 import type { AdminProblem, CheckerAssignment, GauntletModel } from "./types";
@@ -77,6 +78,7 @@ export function ProblemReview({
           <div>
             <dt className="text-fog">Statement</dt>
             <dd className="mt-1 whitespace-pre-wrap break-words text-snow">{problem.statement}</dd>
+            <ProblemImage path={problem.image_path} alt={problem.image_alt} />
           </div>
           <div>
             <dt className="text-fog">Answer format</dt>

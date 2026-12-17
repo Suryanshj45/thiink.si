@@ -64,6 +64,8 @@ export type SolveProblem = {
   points: number | null;
   statement: string;
   answer_format: string;
+  image_path: string | null;
+  image_alt: string | null;
   solved_count: number;
   my_verdict: "accepted" | "wrong" | null;
 };
@@ -121,6 +123,7 @@ const messages: Record<string, string> = {
   answer_kind_invalid: "Pick an answer type from the list.",
   answer_invalid: "That answer doesn't fit the answer type.",
   solution_required: "Explain how to reach the answer: at least 10 characters.",
+  image_invalid: "The image needs alt text (3–500 characters) and must be a PNG, JPEG, WebP or GIF you uploaded.",
   not_assigned: "This problem isn't assigned to you.",
   not_started: "Start the clock first.",
   already_submitted: "You've already sent an answer for this problem.",

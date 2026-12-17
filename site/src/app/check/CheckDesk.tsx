@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CheckerTimer } from "@/components/arena/CheckerTimer";
+import { ProblemImage } from "@/components/arena/ProblemImage";
 import {
   AuthCard,
   Field,
@@ -406,9 +407,12 @@ function Worksheet({
               </SecondaryButton>
             </div>
           ) : (
-            <p className="whitespace-pre-wrap break-words text-lg leading-relaxed text-snow">
-              {problem.data?.statement ?? "This statement isn't available."}
-            </p>
+            <>
+              <p className="whitespace-pre-wrap break-words text-lg leading-relaxed text-snow">
+                {problem.data?.statement ?? "This statement isn't available."}
+              </p>
+              <ProblemImage path={problem.data?.image_path ?? null} alt={problem.data?.image_alt ?? null} />
+            </>
           )}
         </div>
         <p className="mt-8 border-t border-white/8 pt-5 text-sm text-fog">
