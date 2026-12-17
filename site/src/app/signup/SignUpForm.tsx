@@ -114,8 +114,8 @@ export function SignUpForm() {
         <label className="flex items-start gap-3 text-sm leading-relaxed text-fog">
           <input name="fair" type="checkbox" required className="mt-1 size-4 shrink-0 accent-[var(--color-machine)]" />
           <span>
-            I&apos;ll play fair: no AI tools and no outside help while solving or checking problems, and only original
-            problems when setting.
+            I&apos;ll play fair: follow each round&apos;s rules — no AI tools or outside help in classic rounds,
+            declared tools and a decision log in AI-allowed rounds — and only original problems when setting.
           </span>
         </label>
         <p className="text-sm leading-relaxed text-fog">

@@ -14,6 +14,8 @@ export type RoundOverview = {
   title: string;
   kind: RoundKind;
   phase: Phase;
+  /** AI-allowed research round: AI tools allowed, offline scoring vs an AI baseline. */
+  ai_allowed: boolean;
   setting_closes_at: string;
   solve_starts_at: string | null;
   solve_ends_at: string | null;
@@ -46,6 +48,7 @@ export type RoundListItem = {
   title: string;
   kind: RoundKind;
   phase: Phase;
+  ai_allowed: boolean;
   setting_closes_at: string;
   solve_starts_at: string | null;
   solve_ends_at: string | null;

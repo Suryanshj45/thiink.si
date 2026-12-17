@@ -292,7 +292,9 @@ function Registered({
               {round.solve_starts_at
                 ? `The solve round starts ${formatWhen(round.solve_starts_at)}.`
                 : "The solve round date is announced later."}{" "}
-              You never see your own problems in it.
+              {round.ai_allowed
+                ? "AI tools are allowed in this round; declare them in your decision log. Final scoring is offline against a published AI-only baseline."
+                : "You never see your own problems in it."}
             </li>
           ))}
       </ul>

@@ -33,9 +33,9 @@ export function ArenaHome() {
           Can you out-thiink <span className="bg-duo bg-clip-text text-transparent">the machine?</span>
         </h1>
         <p className="text-lg text-fog">
-          Weekly rounds of thinking problems — logic, strategy, estimation, lateral puzzles — that already beat every
-          AI model in our gauntlet. Humans only, against the clock, on a board that means more as the machines get
-          smarter.
+          Weekly rounds training the human intelligence AI can&apos;t fake: research-style problems where human + AI
+          is measured against a published AI-only baseline, alongside classic no-AI rounds. A board that means more
+          as the machines get smarter.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
           {session.status === "signed_out" && (
@@ -77,15 +77,15 @@ export function ArenaHome() {
           {[
             {
               title: "1. The gauntlet",
-              text: "Every problem faces 3+ AI models, 3 tries each. Only problems no model can solve reach the round.",
+              text: "We publish an AI-only baseline for every task, so your score measures human uplift over the machine.",
             },
             {
               title: "2. The solve round",
-              text: "Registered solvers race the clock with their own minds — no AI tools. Instant verdicts, fair-play logging.",
+              text: "AI-allowed research rounds declare their tools and log decisions; classic rounds are no-AI. Each round states its rules.",
             },
             {
               title: "3. The board",
-              text: "Ranked by problems solved, then penalty. Setter credit and the model report land when the round ends.",
+              text: "Per-task profiles and final standings land with an editorial showing exactly where the AI baseline fell short.",
             },
           ].map((step) => (
             <li key={step.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">

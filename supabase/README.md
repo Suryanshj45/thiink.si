@@ -159,3 +159,6 @@ setter, admins, a checker who has started, and everyone once the problem is
 lettered and the solve window has opened — so images cannot be discovered
 before the round starts. Alt text is required; keep it brief so it does not
 hand a text model the problem.
+
+
+Migration `0004` adds `rounds.ai_allowed` (default false): AI-allowed research rounds permit declared AI tools with offline scoring against a published AI-only baseline; classic rounds keep the no-AI rule. `list_rounds`/`get_round_overview` expose the flag; `admin_create_round`/`admin_update_round` accept `p_ai_allowed`.

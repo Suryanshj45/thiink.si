@@ -11,7 +11,7 @@ const FIELD_ORDER: FieldName[] = ["title", "kind", "closes", "solveStart", "solv
 
 export type EditableRound = Pick<
   RoundOverview,
-  "id" | "title" | "kind" | "setting_closes_at" | "solve_starts_at" | "solve_ends_at" | "max_problems_per_setter" | "check_minutes"
+  "id" | "title" | "kind" | "ai_allowed" | "setting_closes_at" | "solve_starts_at" | "solve_ends_at" | "max_problems_per_setter" | "check_minutes"
 >;
 
 /** "2026-12-03T18:17" in the browser's time zone, for <input type="datetime-local">. */
@@ -101,6 +101,7 @@ export function RoundForm({ round, onSaved }: { round?: EditableRound; onSaved: 
             p_solve_ends_at: solveEnd as string,
             p_max_problems_per_setter: max,
             p_check_minutes: minutes,
+            p_ai_allowed: data.get("aiAllowed") === "on",
           }),
         );
         onSaved(round.id);
@@ -113,6 +114,7 @@ export function RoundForm({ round, onSaved }: { round?: EditableRound; onSaved: 
             ...(solveStart && solveEnd ? { p_solve_starts_at: solveStart, p_solve_ends_at: solveEnd } : {}),
             p_max_problems_per_setter: max,
             p_check_minutes: minutes,
+            p_ai_allowed: data.get("aiAllowed") === "on",
           }),
         );
         onSaved(created.id);
@@ -232,6 +234,20 @@ export function RoundForm({ round, onSaved }: { round?: EditableRound; onSaved: 
           </Field>
         )}
       </div>
+
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-relaxed text-fog">
+        <input
+          type="checkbox"
+          name="aiAllowed"
+          defaultChecked={round?.ai_allowed ?? false}
+          className="mt-1 size-4 shrink-0 accent-[var(--color-machine)]"
+        />
+        <span>
+          <span className="text-snow">AI-allowed research round.</span> Participants may use AI tools, declare them
+          in a decision log, and are scored offline on uplift over a published AI-only baseline. Leave off for
+          classic no-AI rounds.
+        </span>
+      </label>
 
       {formError && <Notice tone="error">{formError}</Notice>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
