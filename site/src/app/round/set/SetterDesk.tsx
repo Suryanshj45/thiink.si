@@ -182,7 +182,7 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
         <Link href={roundPath(round.id)} className="text-sm text-fog transition hover:text-snow">
           ← {round.title}
         </Link>
-        <h1 className="font-serif text-4xl leading-tight text-snow sm:text-5xl">Your problems</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-snow sm:text-4xl">Your problems</h1>
         <p className="text-fog">
           {settingOpen
             ? `Setting closes ${formatWhen(round.setting_closes_at)} (${formatRelative(closes - now)}).`
@@ -205,7 +205,7 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
         </Panel>
 
         <section aria-labelledby="submitted-heading" className="space-y-4">
-          <h2 id="submitted-heading" className="font-serif text-3xl text-snow">
+          <h2 id="submitted-heading" className="text-2xl font-semibold tracking-tight text-snow">
             Submitted
           </h2>
           {problems.length === 0 ? (

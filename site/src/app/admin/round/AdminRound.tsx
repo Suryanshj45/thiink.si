@@ -215,7 +215,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">
           #{round.id} · {round.kind === "round_zero" ? "Round zero" : "Rated"}
         </p>
-        <h1 className="break-words font-serif text-4xl leading-tight text-snow sm:text-5xl">{round.title}</h1>
+        <h1 className="break-words text-3xl font-semibold tracking-tight text-snow sm:text-4xl">{round.title}</h1>
         <p className="text-fog">
           {plural(round.setters, "setter")} · {plural(round.solvers, "solver")} ·{" "}
           {plural(round.problems_submitted, "problem")} submitted
@@ -304,7 +304,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
 
       <section aria-labelledby="problems-heading" className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <h2 id="problems-heading" className="font-serif text-3xl text-snow">
+          <h2 id="problems-heading" className="text-2xl font-semibold tracking-tight text-snow">
             Problems
           </h2>
           {models.length > 0 && active.length > 0 && (

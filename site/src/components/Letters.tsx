@@ -52,7 +52,7 @@ export function Letters() {
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <form
         onSubmit={seal}
-        className="h-fit rounded-[2rem] border border-white/10 bg-ink-2 p-6 sm:p-8 lg:sticky lg:top-28"
+        className="h-fit card bg-ink-2 p-6 sm:p-8 lg:sticky lg:top-28"
       >
         <label htmlFor={`${id}-body`} className="font-serif text-3xl">
           Dear Superintelligence,
@@ -83,7 +83,7 @@ export function Letters() {
         <button
           type="submit"
           disabled={!canSeal}
-          className="bg-duo mt-6 w-full rounded-full px-6 py-3.5 font-medium text-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-primary mt-6 w-full px-6 py-3.5 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Seal the letter
         </button>
@@ -114,7 +114,7 @@ export function Letters() {
 function LetterCard({ letter, mine = false, onRemove }: { letter: Letter; mine?: boolean; onRemove?: () => void }) {
   return (
     <article
-      className={`group relative rounded-3xl border p-6 transition ${
+      className={`group relative card p-6 transition ${
         mine
           ? "border-transparent [background:linear-gradient(var(--color-ink-2),var(--color-ink-2))_padding-box,linear-gradient(120deg,var(--color-human),var(--color-bloom),var(--color-machine))_border-box]"
           : "border-white/8 bg-white/[0.02] hover:border-white/15"

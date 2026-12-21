@@ -53,7 +53,7 @@ export function StandingsView() {
         <p className="font-mono text-xs uppercase tracking-wider text-fog">
           {round.kind === "round_zero" ? "Round zero" : "Rated round"} · #{round.id} · {PHASE_LABELS[round.phase]}
         </p>
-        <h1 className="break-words font-serif text-4xl leading-tight text-snow sm:text-5xl">
+        <h1 className="break-words text-3xl font-semibold tracking-tight text-snow sm:text-4xl">
           {round.title} — standings
         </h1>
         <p className="text-fog">

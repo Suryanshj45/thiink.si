@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-white/8 py-8">
-      <h2 className="font-serif text-3xl tracking-tight">{title}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>
       <div className="mt-4 space-y-4 leading-relaxed text-fog [&_a]:text-snow [&_a]:underline [&_a]:underline-offset-4 [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-snow">
         {children}
       </div>
@@ -53,9 +53,9 @@ export default function ManifestoPage() {
   return (
     <>
       <Nav />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-2xl px-6 pb-24 pt-36 outline-none sm:pt-44">
-        <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">Manifesto</p>
-        <h1 className="mt-5 font-serif text-6xl leading-[1.02] tracking-tight sm:text-7xl">
+      <main id="main" tabIndex={-1} className="shell pb-24 pt-14 outline-none sm:pt-20">
+        <div className="prose-measure"><p className="eyebrow">Manifesto</p>
+        <h1 className="display-1 mt-5">
           Why thiink.si exists
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
@@ -156,7 +156,7 @@ export default function ManifestoPage() {
           </Block>
         </div>
 
-        <div className="mt-12 rounded-3xl border border-white/10 bg-white/[0.03] p-8">
+        <div className="card mt-12 p-8">
           <p className="font-serif text-3xl leading-tight tracking-tight">
             Two minds. One future.
             <br />
@@ -165,7 +165,7 @@ export default function ManifestoPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/arena/"
-              className="rounded-full bg-snow px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-white"
+              className="btn btn-primary text-sm"
             >
               Enter the Arena
             </Link>
@@ -177,6 +177,7 @@ export default function ManifestoPage() {
             </Link>
           </div>
           <p className="mt-8 font-serif text-xl italic text-fog">— Suryansh, founder</p>
+        </div>
         </div>
       </main>
       <Footer />

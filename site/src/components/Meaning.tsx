@@ -38,7 +38,7 @@ export function Meaning() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {pillars.map((p, i) => (
           <Reveal key={p.title} delay={i * 120}>
-            <article className="group relative h-full overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02] p-8 transition hover:border-white/15 hover:bg-white/[0.035]">
+            <article className="group relative h-full overflow-hidden card p-8 transition hover:border-white/15 hover:bg-white/[0.035]">
               <div aria-hidden="true">
                 <span className={`inline-block font-serif text-8xl leading-none ${p.glyphClass}`}>{p.glyph}</span>
               </div>

@@ -9,7 +9,7 @@ const proof = [
 
 export function Hero() {
   return (
-    <section id="top" className="relative isolate flex min-h-svh items-center overflow-hidden">
+    <section id="top" className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_28%_42%,rgb(255_181_71/0.13),transparent_70%),radial-gradient(55%_45%_at_72%_58%,rgb(94_231_255/0.11),transparent_70%)]" />
         <div className="grid-lines absolute inset-0 opacity-60" />
@@ -17,10 +17,10 @@ export function Hero() {
         <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-b from-transparent to-ink" />
       </div>
 
-      <div className="mx-auto w-full max-w-5xl px-6 pb-24 pt-36 text-center sm:pt-40">
+      <div className="shell pb-20 pt-16 sm:pb-24 sm:pt-24">
         <Link
           href="/arena/"
-          className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/15 bg-ink/60 py-2 pl-3 pr-4 font-mono text-xs text-fog backdrop-blur-md transition hover:border-white/30 hover:text-snow"
+          className="group inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-white/15 bg-ink/60 px-3 py-2 font-mono text-xs text-fog transition hover:border-white/30 hover:text-snow"
         >
           <span className="relative flex size-2" aria-hidden="true">
             <span className="absolute inset-0 animate-pulse-dot rounded-full bg-human-2" />
@@ -31,28 +31,28 @@ export function Hero() {
           </span>
         </Link>
 
-        <h1 className="mt-8 font-serif text-[clamp(3.2rem,10vw,8rem)] leading-[0.94] tracking-[-0.02em] text-balance">
+        <h1 className="display-1 mt-8 max-w-4xl">
           Train the intelligence
           <br />
           <em className="text-duo pr-[0.12em]">AI can’t fake.</em>
         </h1>
 
-        <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-fog text-pretty sm:text-xl">
+        <p className="lead mt-7 max-w-2xl">
           Codeforces trained us for problems machines couldn’t solve. AI solves most of those now.
           thiink.si Arena trains what’s next: research-style judgment, measured honestly against a
           published AI baseline.
         </p>
 
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
           <Link
             href="/signup/?next=%2Farena%2F"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-snow px-7 py-3 font-medium text-ink transition hover:bg-white sm:w-auto"
+            className="btn btn-primary min-h-12 px-7"
           >
             Create account for Round 1
           </Link>
           <Link
             href="/manifesto/"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-white/20 bg-ink/40 px-7 py-3 font-medium text-snow backdrop-blur transition hover:border-white/40 sm:w-auto"
+            className="btn btn-secondary min-h-12 px-7"
           >
             Read the manifesto
           </Link>
@@ -61,11 +61,11 @@ export function Hero() {
           Registration opens 7 Jan · Solve 9 Jan 10:00 IST → 11 Jan 10:00 IST · Free
         </p>
 
-        <dl className="mx-auto mt-14 grid max-w-4xl gap-3 text-left sm:grid-cols-3">
+        <dl className="mt-16 grid border-t border-white/10 sm:grid-cols-3">
           {proof.map((item) => (
-            <div key={item.value} className="rounded-2xl border border-white/10 bg-ink/55 p-5 backdrop-blur-md">
+            <div key={item.value} className="border-b border-white/10 py-6 pr-6 sm:border-b-0">
               <dt className="sr-only">{item.label}</dt>
-              <dd className="font-serif text-4xl leading-none text-snow">{item.value}</dd>
+              <dd className="text-3xl font-semibold tracking-tight text-snow">{item.value}</dd>
               <dd className="mt-2 text-sm leading-relaxed text-fog">{item.label}</dd>
             </div>
           ))}

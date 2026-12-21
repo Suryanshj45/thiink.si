@@ -12,14 +12,10 @@ const AUTH_PATHS = ["/signin", "/signup", "/auth"];
 export function ArenaNav({ variant = "pill" }: { variant?: "pill" | "bar" }) {
   const bar = variant === "bar";
   return (
-    <header className={bar ? "sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/92 backdrop-blur-md" : "fixed inset-x-0 top-0 z-50 px-4 pt-4"}>
+    <header className="sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/90 backdrop-blur-md">
       <nav
         aria-label="Arena"
-        className={
-          bar
-            ? "mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-5 xl:px-6"
-            : "mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-white/10 bg-ink/60 py-2 pl-5 pr-2 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.6)] backdrop-blur-xl"
-        }
+        className={`flex h-14 w-full items-center justify-between gap-3 ${bar ? "shell-wide" : "shell"}`}
       >
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/" className="text-xl">
@@ -27,7 +23,7 @@ export function ArenaNav({ variant = "pill" }: { variant?: "pill" | "bar" }) {
           </Link>
           <Link
             href="/arena/"
-            className="inline-flex min-h-11 items-center rounded-full border border-white/12 px-3 font-mono text-[11px] uppercase tracking-wider text-fog transition hover:border-white/35 hover:text-snow"
+            className="inline-flex min-h-11 items-center rounded-lg px-2 font-mono text-[11px] uppercase tracking-wider text-fog transition hover:bg-white/[0.05] hover:text-snow"
           >
             Arena
           </Link>
@@ -70,13 +66,13 @@ function Account() {
       <div className="flex shrink-0 items-center gap-1">
         <Link
           href={withNext("/signin/", next)}
-          className="inline-flex min-h-11 items-center rounded-full px-3 text-sm text-fog transition hover:text-snow"
+          className="btn btn-ghost px-3 text-sm"
         >
           Sign in
         </Link>
         <Link
           href={withNext("/signup/", next)}
-          className="inline-flex min-h-11 items-center rounded-full bg-snow px-4 text-sm font-medium text-ink transition hover:bg-white"
+          className="btn btn-primary px-4 text-sm"
         >
           Sign up
         </Link>
@@ -126,7 +122,7 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
     router.replace("/signin/");
   }
 
-  const item = "block w-full rounded-xl px-3 py-2 text-left text-sm text-snow transition hover:bg-white/[0.06]";
+  const item = "block w-full rounded-lg px-3 py-2.5 text-left text-sm text-snow transition hover:bg-white/[0.06]";
 
   return (
     <div ref={rootRef} className="relative min-w-0">
@@ -136,7 +132,7 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
-        className="flex max-w-44 items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] py-1.5 pl-1.5 pr-3 text-sm text-snow transition hover:border-white/30"
+        className="flex max-w-44 items-center gap-2 rounded-lg border border-white/15 bg-white/[0.03] py-1.5 pl-1.5 pr-3 text-sm text-snow transition hover:border-white/30"
       >
         <span
           aria-hidden="true"
@@ -149,7 +145,7 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
       {open && (
         <div
           id={menuId}
-          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/10 bg-ink-2 p-2 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.8)]"
+          className="card absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-ink-2 p-2 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.8)]"
         >
           <p className="truncate px-3 pb-2 pt-1 text-xs text-fog">Signed in as {session.user.email}</p>
           {session.status === "error" && <p className="px-3 pb-2 text-xs text-rose-300">{session.message}</p>}

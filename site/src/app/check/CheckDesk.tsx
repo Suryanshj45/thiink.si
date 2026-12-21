@@ -152,7 +152,7 @@ function CheckList({ data }: { data: Checks }) {
   return (
     <div className="space-y-10">
       <header className="max-w-2xl space-y-3">
-        <h1 className="font-serif text-4xl leading-tight text-snow sm:text-5xl">Your checks</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-snow sm:text-4xl">Your checks</h1>
         <p className="text-fog">
           Problems that beat every model, sent to you to confirm a human can solve them in time. You see the statement
           and answer format, never the answer, and you won&apos;t learn whether you were right until results are out.
@@ -169,7 +169,7 @@ function CheckList({ data }: { data: Checks }) {
       ) : (
         [...rounds.entries()].map(([roundId, group]) => (
           <section key={roundId} aria-labelledby={`round-${roundId}`} className="max-w-3xl space-y-4">
-            <h2 id={`round-${roundId}`} className="font-serif text-3xl text-snow">
+            <h2 id={`round-${roundId}`} className="text-2xl font-semibold tracking-tight text-snow">
               {group.title}
             </h2>
             <ul className="space-y-3">
@@ -392,7 +392,7 @@ function Worksheet({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <article className="min-w-0 rounded-3xl border border-white/10 bg-ink-2/80 p-6 sm:p-8">
+      <article className="min-w-0 card p-6 sm:p-8">
         <p className="font-mono text-xs uppercase tracking-wider text-fog">
           {fieldLabel(check.field_tag)} · {check.round_title}
         </p>

@@ -96,7 +96,7 @@ function PuzzleCard({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-ink-2 p-6 shadow-[0_40px_120px_-40px_rgb(94_231_255/0.25)] sm:p-10">
+    <div className="relative overflow-hidden card bg-ink-2 p-6 sm:p-10">
       <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-machine/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-human/10 blur-3xl" />
 
@@ -201,7 +201,7 @@ function PuzzleCard({
 
 function PuzzleSkeleton() {
   return (
-    <div className="rounded-[2rem] border border-white/10 bg-ink-2 p-6 sm:p-10" aria-busy="true">
+    <div className="card bg-ink-2 p-6 sm:p-10" aria-busy="true">
       <div className="h-6 w-28 animate-pulse rounded-full bg-white/8" />
       <div className="mt-8 h-10 w-full animate-pulse rounded-xl bg-white/6" />
       <div className="mt-3 h-10 w-2/3 animate-pulse rounded-xl bg-white/6" />

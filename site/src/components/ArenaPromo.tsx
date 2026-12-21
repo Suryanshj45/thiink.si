@@ -31,13 +31,13 @@ export function ArenaPromo() {
       intro="A calibration round for human intelligence: counterexamples, eval design, verifier gaming, spec audit and failure classification. Registration opens 7 January 2027; solving runs 9–11 January."
     >
       <Reveal>
-        <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-ink-2/80">
+        <div className="card overflow-hidden">
           <div className="grid gap-0 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="p-7 sm:p-10">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">
                 Calibration round · AI allowed · Free
               </p>
-              <h3 className="mt-4 font-serif text-4xl leading-tight text-balance sm:text-5xl">
+              <h3 className="display-2 mt-4">
                 Can you match the machine — and explain what it missed?
               </h3>
               <p className="mt-4 max-w-xl leading-relaxed text-fog">
@@ -47,13 +47,13 @@ export function ArenaPromo() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/signup/?next=%2Farena%2F"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-snow px-6 py-3 font-medium text-ink transition hover:bg-white"
+                  className="btn btn-primary min-h-12 px-6"
                 >
                   Create account
                 </Link>
                 <Link
                   href="/arena/"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 px-6 py-3 font-medium text-snow transition hover:border-white/40"
+                  className="btn btn-secondary min-h-12 px-6"
                 >
                   See how rounds work
                 </Link>

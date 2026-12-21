@@ -13,7 +13,8 @@
     "check:admin-preview": "node scripts/check-admin-preview.mjs",
     "check:workspace": "node scripts/check-contest-workspace.mjs",
     "check:ux-polish": "node scripts/check-contest-ux-polish.mjs",
-    "check:readability": "node scripts/check-contest-readability.mjs"
+    "check:readability": "node scripts/check-contest-readability.mjs",
+    "check:site-wide-ux": "node scripts/check-site-wide-ux.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-white/8 py-8">
-      <h2 className="font-serif text-3xl tracking-tight">{title}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>
       <div className="mt-4 space-y-4 leading-relaxed text-fog [&_a]:text-snow [&_a]:underline [&_a]:underline-offset-4 [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-snow">
         {children}
       </div>
@@ -26,9 +26,9 @@ export default function RulesPage() {
   return (
     <>
       <Nav />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-2xl px-6 pb-24 pt-36 outline-none sm:pt-44">
-        <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">thiink.si Arena</p>
-        <h1 className="mt-5 font-serif text-6xl leading-[1.02] tracking-tight sm:text-7xl">Arena rules</h1>
+      <main id="main" tabIndex={-1} className="shell pb-24 pt-14 outline-none sm:pt-20">
+        <div className="prose-measure"><p className="eyebrow">thiink.si Arena</p>
+        <h1 className="display-1 mt-5">Arena rules</h1>
         <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
           thiink.si is where human and machine minds meet. The Arena trains the human intelligence AI can&apos;t
           fake. Rounds come in two kinds, and each round states which kind it is before you register.
@@ -161,6 +161,7 @@ export default function RulesPage() {
             </p>
             <p>Two minds. One future. May the better mind win — fairly.</p>
           </Block>
+        </div>
         </div>
       </main>
       <Footer />
