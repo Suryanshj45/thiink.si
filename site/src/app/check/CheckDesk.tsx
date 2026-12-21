@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CheckerTimer } from "@/components/arena/CheckerTimer";
+import { ProblemStatement } from "@/components/arena/ProblemStatement";
 import { ProblemImage } from "@/components/arena/ProblemImage";
 import {
   AuthCard,
@@ -408,9 +409,11 @@ function Worksheet({
             </div>
           ) : (
             <>
-              <p className="whitespace-pre-wrap break-words text-lg leading-relaxed text-snow">
-                {problem.data?.statement ?? "This statement isn't available."}
-              </p>
+              {problem.data?.statement ? (
+                <ProblemStatement statement={problem.data.statement} />
+              ) : (
+                <p className="text-fog">This statement isn&apos;t available.</p>
+              )}
               <ProblemImage path={problem.data?.image_path ?? null} alt={problem.data?.image_alt ?? null} />
             </>
           )}

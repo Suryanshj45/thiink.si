@@ -5,6 +5,7 @@ import { errorMessage, fieldLabel, formatClock, formatWhen, serverTime, unwrap, 
 import { supabase } from "@/lib/supabase";
 import { ANSWER_KINDS } from "../ProblemForm";
 import { ProblemImage } from "../ProblemImage";
+import { ProblemStatement } from "../ProblemStatement";
 import { inputClass, Notice, SecondaryButton } from "../form";
 import { GauntletLogger, OUTCOME_LABELS, TRIES_PER_MODEL } from "./GauntletLogger";
 import type { AdminProblem, CheckerAssignment, GauntletModel } from "./types";
@@ -80,7 +81,7 @@ export function ProblemReview({
       <details open className="mt-4">
         <summary className="cursor-pointer text-sm text-snow">Problem statement</summary>
         <div className="mt-3 text-sm">
-          <p className="whitespace-pre-wrap break-words text-snow">{problem.statement}</p>
+          <ProblemStatement statement={problem.statement} title={problem.title} />
           <ProblemImage path={problem.image_path} alt={problem.image_alt} />
           <p className="mt-3 text-fog">
             Answer format: <span className="text-snow">{problem.answer_format}</span>

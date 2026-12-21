@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ANSWER_KINDS, ProblemForm } from "@/components/arena/ProblemForm";
+import { ProblemStatement } from "@/components/arena/ProblemStatement";
 import { ProblemImage } from "@/components/arena/ProblemImage";
 import { AuthCard, Loading, Notice, Panel, SecondaryButton, primaryLinkClass } from "@/components/arena/form";
 import { ARENA_HOME } from "@/lib/arena";
@@ -330,7 +331,7 @@ function ProblemCard({
         <dl className="mt-4 space-y-4 text-sm">
           <div>
             <dt className="text-fog">Statement</dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words text-snow">{problem.statement}</dd>
+            <dd className="mt-1"><ProblemStatement statement={problem.statement} title={problem.title} /></dd>
             <ProblemImage path={problem.image_path} alt={problem.image_alt} />
           </div>
           <div>
