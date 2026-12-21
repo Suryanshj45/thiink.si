@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Script from "next/script";
+import { SourceCapture } from "@/components/SourceCapture";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <SourceCapture />
         {children}
         {analyticsToken && (
           <Script

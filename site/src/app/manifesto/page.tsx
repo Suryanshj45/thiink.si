@@ -43,9 +43,9 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 const baseline: Array<[string, string, string]> = [
   ["A. Counterexample — The Helpful Refund Agent", "500", "475"],
-  ["B. Eval case design — Fifty Cases, Pick Eight", "1000", "951"],
+  ["B. Eval case design — Eighty Cases, Pick Twelve", "1000", "951"],
   ["C. Verifier gaming — Pass the Verifier, Break the Intent", "1500", "900*"],
-  ["D. Spec audit — Three Clauses Are Lying", "2000", "1430"],
+  ["D. Spec audit — Thirty-Two Clauses", "2000", "1430"],
   ["E. Failure classification — Name That Failure", "2500", "2500"],
 ];
 

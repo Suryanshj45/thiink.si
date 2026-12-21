@@ -169,14 +169,14 @@ isOneToOne: false
                   ]
                 },"registrations": {
                   Row: {
-                    "as_setter": boolean,"as_solver": boolean,"division": number,"registered_at": string,"round_id": number,"user_id": string
+                    "as_setter": boolean,"as_solver": boolean,"division": number,"registered_at": string,"round_id": number,"source": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "as_setter"?: boolean,"as_solver"?: boolean,"division"?: number,"registered_at"?: string,"round_id": number,"user_id": string
+                    "as_setter"?: boolean,"as_solver"?: boolean,"division"?: number,"registered_at"?: string,"round_id": number,"source"?: string | null,"user_id": string
                   }
                   Update: {
-                    "as_setter"?: boolean,"as_solver"?: boolean,"division"?: number,"registered_at"?: string,"round_id"?: number,"user_id"?: string
+                    "as_setter"?: boolean,"as_solver"?: boolean,"division"?: number,"registered_at"?: string,"round_id"?: number,"source"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -384,13 +384,20 @@ isOneToOne: false
 "log_fairplay_event":
 { Args: { "p_detail"?: string,"p_kind": string,"p_problem_id"?: string,"p_round_id": number }; Returns: undefined
                            },
+"admin_list_decision_logs":
+{ Args: { "p_round_id": number }; Returns: Array<{ "approach": string,"failures": string,"feedback": string,"handle": string,"hardest": string,"submitted_at": string,"tools": string,"updated_at": string,"user_id": string,"verification": string }> },
+"get_my_decision_log":
+{ Args: { "p_round_id": number }; Returns: { "approach": string,"failures": string,"feedback": string,"hardest": string,"round_id": number,"submitted_at": string,"tools": string,"updated_at": string,"user_id": string,"verification": string } },
+"upsert_decision_log":
+{ Args: { "p_approach"?: string,"p_failures"?: string,"p_feedback"?: string,"p_hardest"?: string,"p_round_id": number,"p_tools"?: string,"p_verification"?: string }; Returns: { "approach": string,"failures": string,"feedback": string,"hardest": string,"round_id": number,"submitted_at": string,"tools": string,"updated_at": string,"user_id": string,"verification": string } },
 "register_for_round":
-{ Args: { "p_as_setter": boolean,"p_as_solver": boolean,"p_round_id": number }; Returns: {
+{ Args: { "p_as_setter": boolean,"p_as_solver": boolean,"p_round_id": number,"p_source"?: string | null }; Returns: {
               "as_setter": boolean,
 "as_solver": boolean,
 "division": number,
 "registered_at": string,
 "round_id": number,
+"source": string | null,
 "user_id": string
             }
                           SetofOptions: {

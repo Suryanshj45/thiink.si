@@ -46,6 +46,7 @@ import {
   type SolveProblem,
 } from "@/lib/rounds";
 import { useSession, type Session } from "@/lib/session";
+import { storedSource } from "@/lib/source";
 import { supabase } from "@/lib/supabase";
 
 export function RoundView() {
@@ -546,7 +547,7 @@ function RoleForm({
     setError(null);
     try {
       const reg = await unwrap(
-        supabase().rpc("register_for_round", { p_round_id: round.id, p_as_solver: solver, p_as_setter: setter }),
+        supabase().rpc("register_for_round", { p_round_id: round.id, p_as_solver: solver, p_as_setter: setter, p_source: storedSource() }),
       );
       onSaved(reg);
     } catch (err) {

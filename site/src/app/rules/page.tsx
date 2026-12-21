@@ -7,7 +7,8 @@ import { site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Arena rules",
-  description: "How thiink.si Arena rounds work: classic no-AI rounds, AI-allowed research rounds, confidentiality, and fair play.",
+  description:
+    "thiink.si Arena rules: Round 1 Break the AI (AI-allowed calibration round), scoring, decision log, live defence, fair play and appeals.",
   alternates: { canonical: `${site.url}/rules/` },
 };
 
@@ -27,141 +28,79 @@ export default function RulesPage() {
     <>
       <Nav />
       <main id="main" tabIndex={-1} className="shell pb-24 pt-14 outline-none sm:pt-20">
-        <div className="prose-measure"><p className="eyebrow">thiink.si Arena</p>
-        <h1 className="display-1 mt-5">Arena rules</h1>
-        <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
-          thiink.si is where human and machine minds meet. The Arena trains the human intelligence AI can&apos;t
-          fake. Rounds come in two kinds, and each round states which kind it is before you register.
-        </p>
+        <div className="prose-measure">
+          <p className="eyebrow">thiink.si Arena</p>
+          <h1 className="display-1 mt-5">Arena rules</h1>
+          <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
+            The Arena trains the human intelligence AI can&apos;t fake. These rules cover the founding round,
+            <strong className="text-snow"> Round 1: Break the AI</strong>, and the two kinds of rounds we run.
+            Each round states its kind before you register; where a round page and these rules differ, the round
+            page wins for that round.
+          </p>
 
-        <div className="mt-12">
-          <Block title="Two kinds of rounds">
-            <ul className="space-y-2">
-              <li>
-                <strong>Classic rounds (no AI).</strong> Solve with your own mind: no AI assistants, no outside help,
-                no searching for answers. Instant verdicts; wrong tries cost penalty minutes. Round Zero, described
-                below, is a classic round.
-              </li>
-              <li>
-                <strong>AI-allowed research rounds.</strong> AI tools are allowed — the skill being trained is human
-                judgment with AI, measured against a published AI-only baseline. Declare the models and tools you
-                used in a decision log (required for top-10 eligibility). Submissions are scored offline by a
-                published checker after the window closes, so in-platform verdicts and standings are provisional and
-                your last submission per problem counts. Top finishers may be asked to explain and adapt a submission
-                in a live defence.
-              </li>
-            </ul>
-            <p>
-              In both kinds: one account per person, no colluding or copying another participant&apos;s work, and no
-              leaking problems or secret scoring material before results are published.
-            </p>
-          </Block>
+          <div className="mt-12">
+            <Block title="Round 1: Break the AI — the founding calibration round">
+              <ul className="space-y-2">
+                <li><strong>Registration</strong> opens Thursday 7 January 2027. You need a thiink.si account with a claimed handle, and you must be 18 or over.</li>
+                <li><strong>Solve window:</strong> Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST (48 hours, about four hours of focused work).</li>
+                <li><strong>AI tools are allowed and expected.</strong> The skill being trained is human judgment with AI. Declare the models and tools you used in your decision log.</li>
+                <li><strong>Five tasks, 7,500 points:</strong> counterexample, eval case design, verifier gaming, spec audit and failure classification.</li>
+                <li><strong>Published AI baseline: 6,257 / 7,500 (83%)</strong> — median of 3 blind tries per task, statements only, tools and code allowed, one model family. We do not claim the problems are AI-proof; most humans will not beat the baseline in Round 1. That is the point of calibration.</li>
+                <li>No entry fee and no cash prize. Recognition, per-task profile and editorial credit are the reward. This is not a job promise.</li>
+              </ul>
+            </Block>
 
-          <Block title="Round Zero: who can take part">
-            <p>
-              Round Zero is invite-only, for people aged 18 or over. You need an invitation from the organiser and a
-              thiink.si arena account with a claimed handle. Please use personal accounts and devices only, and check
-              your employer&apos;s moonlighting and IP policy before taking part — your problems must be yours to
-              share.
-            </p>
-          </Block>
+            <Block title="Scoring, decision log and live defence">
+              <ul className="space-y-2">
+                <li><strong>Tasks — 7,500.</strong> Scored offline after the window closes by sealed checkers and rubrics. In-platform verdicts and standings are <strong>provisional</strong>: almost every submission shows &ldquo;wrong&rdquo; in the solve room. Your <strong>best</strong> submission per task counts for final scoring.</li>
+                <li><strong>Decision log — 1,000, required for top-10 eligibility.</strong> Submitted in the solve room during the window and for 24 hours after it closes. Graded on problem formulation, AI-use transparency, verification and failure analysis (250 each).</li>
+                <li><strong>Live defence — 1,000, top 10 only.</strong> A 20-minute call: explain your approach, adapt to a variant twist live, answer verification questions. No-show after two slot offers scores zero for the defence.</li>
+                <li><strong>Speed-to-baseline</strong> is a badge and tiebreak only, never points.</li>
+                <li>Graders for Round 1 are named: Suryansh (founder) and Muse (CTO). Rubric components are graded blind to handle where feasible and blind to each other&apos;s scores until both are in; we say this plainly because we also set the round.</li>
+                <li>Final standings and an editorial are published after defences (target Friday 15 January 2027), with task-only standings, final standings and per-task profiles.</li>
+                <li><strong>Appeals:</strong> email <a href={`mailto:${site.contact}`}>{site.contact}</a> within 48 hours of final standings. Checker appeals are re-run on the frozen export; rubric appeals get a written reason unless a process error occurred.</li>
+              </ul>
+            </Block>
 
-          <Block title="How it works">
-            <p>
-              About 10 setters each write up to 3 original problems. The organiser tests every problem against at least
-              3 top AI models, 3 tries each. Problems that every model fails (&ldquo;survivors&rdquo;) go to 3 human
-              checkers each, who try to solve them within 2 hours, without AI. A survivor solved by at least one
-              checker is &ldquo;validated&rdquo;. We publish the results, with setter credit, whatever the outcome.
-            </p>
-          </Block>
+            <Block title="Fair play">
+              <ul className="space-y-2">
+                <li>One account per person. No colluding, no copying another participant&apos;s work, no sharing submissions or solutions before results are published.</li>
+                <li>AI use is allowed in AI-allowed rounds and must be declared in the decision log. Undisclosed human help is not allowed in any round.</li>
+                <li>Problems and secret scoring material stay confidential until results are published. If you believe something has leaked, tell us at <a href={`mailto:${site.contact}`}>{site.contact}</a> straight away.</li>
+                <li>Paste, copy and tab-switch events in the solve room are recorded as process evidence, as disclosed in the <Link href="/privacy/">privacy policy</Link>.</li>
+                <li>Breaking these rules can remove you from the round and from future rounds. The organiser may pause, extend or cancel a round if something breaks; participants will be told promptly.</li>
+              </ul>
+            </Block>
 
-          <Block title="Setter duties">
-            <ul className="space-y-2">
-              <li>
-                Problems must be <strong>original</strong> — not copied or lightly reworded from a book, contest, paper
-                or website — and not posted anywhere public.
-              </li>
-              <li>
-                One <strong>exact answer</strong>: an integer, exact fraction, closed-form expression, a number with a
-                stated tolerance, or the exact output of a short program.
-              </li>
-              <li>
-                <strong>Self-contained and unambiguous.</strong> Everything needed is in the statement; no internet
-                lookups, private data or images. Winning through ambiguity doesn&apos;t count.
-              </li>
-              <li>
-                <strong>Human-solvable in 2 hours</strong> with pen, paper, a calculator, and code written without AI
-                help. No trivia, opinions, recent events, trick wording, or anything harmful or unsafe.
-              </li>
-              <li>Include a full reference solution so the answer can be verified.</li>
-              <li>
-                You may test drafts on AI models while writing; turn off &ldquo;use my data to train models&rdquo; in
-                every AI app you use, or use API access where inputs aren&apos;t used for training.
-              </li>
-              <li>
-                Submit privately through the setter desk by the deadline. Keep problems confidential until results are
-                published. You keep credit for your problems.
-              </li>
-            </ul>
-          </Block>
+            <Block title="Two kinds of rounds">
+              <ul className="space-y-2">
+                <li>
+                  <strong>AI-allowed research rounds</strong> (like Round 1): AI tools allowed, decision log required,
+                  offline scoring against a published AI-only baseline, live defence for top finishers.
+                </li>
+                <li>
+                  <strong>Classic rounds (no AI):</strong> solve with your own mind — no AI assistants, no outside
+                  help, no searching for answers. Instant verdicts; wrong tries cost penalty minutes. A classic
+                  round states this clearly before registration.
+                </li>
+              </ul>
+              <p>The first 10 rounds are set by Suryansh and Muse. Community setting opens only once the community and the format have earned it.</p>
+            </Block>
 
-          <Block title="Checker duties">
-            <ul className="space-y-2">
-              <li>2 hours per problem, in one sitting, timed by the platform.</li>
-              <li>
-                <strong>Allowed:</strong> pen and paper, a calculator, and code you write yourself.
-              </li>
-              <li>
-                <strong>Not allowed:</strong> any AI assistant (chatbots, AI code completion), asking other people, or
-                searching for the problem online.
-              </li>
-              <li>
-                Submit your answer — or &ldquo;no answer&rdquo;, which is a useful result too — before time runs out.
-                Don&apos;t discuss problems with anyone until results are out.
-              </li>
-            </ul>
-          </Block>
-
-          <Block title="Confidentiality">
-            <p>
-              Problems, answers and solutions are secret until results are published. Answers are stored separately
-              and never shown to checkers or other setters. Don&apos;t share, post or hint at any problem you set or
-              check. If you believe a problem or answer has leaked, tell the organiser at{" "}
-              <a href={`mailto:${site.contact}`}>{site.contact}</a> straight away.
-            </p>
-          </Block>
-
-          <Block title="Fair play">
-            <p>
-              Round Zero runs on trust, backed by platform records (attempt timing and fair-play signals). Using AI
-              where the rules forbid it, colluding, or leaking problems will remove you from the round and from future
-              invitations. The organiser may ask a checker to screen-record a session.
-            </p>
-          </Block>
-
-          <Block title="Prizes and credit">
-            <p>
-              Round Zero has no prizes and no entry fee. Setters are credited by handle when results are published,
-              unless you ask us to use your name. Taking part doesn&apos;t create any employment or payment
-              relationship.
-            </p>
-          </Block>
-
-          <Block title="Organiser decisions">
-            <p>
-              The organiser decides whether a problem is valid, whether a model or human answer counts as correct
-              (generously, for models: right value in the wrong format still counts), and the final go / rerun / kill
-              call against thresholds fixed before the round. Decisions are final for Round Zero, but if we got
-              something wrong, email <a href={`mailto:${site.contact}`}>{site.contact}</a> and we&apos;ll look again.
-              The organiser may pause, extend or cancel the round if something breaks; participants will be told
-              promptly.
-            </p>
-            <p>
-              How we handle your data is covered by the <Link href="/privacy/">privacy policy</Link>.
-            </p>
-            <p>Two minds. One future. May the better mind win — fairly.</p>
-          </Block>
-        </div>
+            <Block title="Round Zero is retired">
+              <p>
+                An earlier plan — an invite-only &ldquo;Round Zero&rdquo; where community setters submitted classic
+                problems for a model gauntlet and human checking — was superseded on 17 December 2026 by the
+                founder-set first-10-rounds model above. Round Zero will not run, no invitations are outstanding,
+                and setter/checker duties from that plan do not apply to Round 1. It is mentioned here only so old
+                links and messages make sense.
+              </p>
+              <p>
+                How we handle your data is covered by the <Link href="/privacy/">privacy policy</Link>.
+              </p>
+              <p>Two minds. One future. May the better mind win — fairly.</p>
+            </Block>
+          </div>
         </div>
       </main>
       <Footer />
