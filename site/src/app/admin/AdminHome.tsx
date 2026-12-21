@@ -49,6 +49,8 @@ function Console() {
                 <div className="min-w-0">
                   <p className="font-mono text-xs text-fog">
                     #{r.id} · {r.kind === "round_zero" ? "Round zero" : "Rated"}
+                    {r.ai_allowed ? " · AI allowed" : ""}
+                    {r.phase === "draft" ? " · hidden from everyone but organizers" : ""}
                   </p>
                   <h3 className="mt-1 break-words font-medium text-snow">{r.title}</h3>
                 </div>
@@ -61,9 +63,18 @@ function Console() {
                 </span>
               </div>
               <p className="mt-3 text-sm text-fog">
-                Setting closes {formatWhen(r.setting_closes_at)} · {plural(r.setters, "setter")} ·{" "}
+                Setting closes {formatWhen(r.setting_closes_at)}
+                {r.solve_starts_at && r.solve_ends_at
+                  ? ` · Solve ${formatWhen(r.solve_starts_at)} → ${formatWhen(r.solve_ends_at)}`
+                  : " · No solve window set"}{" "}
+                · {plural(r.setters, "setter")} · {plural(r.solvers, "solver")} ·{" "}
                 {plural(r.problems_submitted, "problem")} · {plural(r.survivors, "survivor")}
               </p>
+              {r.problems_submitted === 0 && (
+                <p className="mt-2 text-sm text-human">
+                  No problem statements yet — open the round to see why and what happens next.
+                </p>
+              )}
             </Link>
           </li>
         ))}
@@ -78,6 +89,8 @@ function Console() {
         <h1 className="font-serif text-4xl leading-tight text-snow sm:text-5xl">Rounds</h1>
         <p className="max-w-2xl text-fog">
           Create a round, move it through its phases, log the model gauntlet and assign human checkers.
+          Draft rounds are listed here for organizers only — contestants cannot see them until you move
+          them out of draft.
         </p>
       </header>
 

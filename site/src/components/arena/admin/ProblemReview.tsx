@@ -64,26 +64,33 @@ export function ProblemReview({
     <article id={`problem-${problem.id}`} className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h3 className="break-words font-medium text-snow">{problem.title}</h3>
+          <h3 className="break-words font-medium text-snow">
+            {problem.letter ? `${problem.letter}. ` : ""}
+            {problem.title}
+            {problem.points !== null && <span className="text-fog"> · {problem.points} pts</span>}
+          </h3>
           <p className="text-sm text-fog">
             @{problem.setter?.handle ?? "unknown"} · {fieldLabel(problem.field_tag)} · {formatWhen(problem.created_at)}
+            {problem.letter ? "" : " · not lettered for the solve round yet"}
           </p>
         </div>
         {outcomePill(problem, kind, problem.attempts.length >= models.length * TRIES_PER_MODEL)}
       </div>
 
-      <details className="mt-4">
-        <summary className="cursor-pointer text-sm text-snow">Show the problem and answer</summary>
+      <details open className="mt-4">
+        <summary className="cursor-pointer text-sm text-snow">Problem statement</summary>
+        <div className="mt-3 text-sm">
+          <p className="whitespace-pre-wrap break-words text-snow">{problem.statement}</p>
+          <ProblemImage path={problem.image_path} alt={problem.image_alt} />
+          <p className="mt-3 text-fog">
+            Answer format: <span className="text-snow">{problem.answer_format}</span>
+          </p>
+        </div>
+      </details>
+
+      <details className="mt-3">
+        <summary className="cursor-pointer text-sm text-snow">Answer and reference solution (organizers only)</summary>
         <dl className="mt-4 space-y-4 text-sm">
-          <div>
-            <dt className="text-fog">Statement</dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words text-snow">{problem.statement}</dd>
-            <ProblemImage path={problem.image_path} alt={problem.image_alt} />
-          </div>
-          <div>
-            <dt className="text-fog">Answer format</dt>
-            <dd className="mt-1 break-words text-snow">{problem.answer_format}</dd>
-          </div>
           <div>
             <dt className="text-fog">Answer ({answerKind?.label ?? problem.answer_kind})</dt>
             <dd className="mt-1 break-words font-mono text-snow">
