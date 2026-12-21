@@ -7,7 +7,6 @@ import {
   formatClock,
   formatWhen,
   PHASE_LABELS,
-  plural,
   roundPath,
   solvePath,
   standingsPath,
@@ -16,85 +15,39 @@ import {
 } from "@/lib/rounds";
 
 /**
- * Contest workspace chrome: a wide, dense, three-column layout
+ * Contest workspace chrome: a wide, calm three-column layout
  * (problem nav | statement | submit + facts rail) at up to 1600px.
+ * Readability first: quiet rails, few borders, accent only for state.
  * The solve room and the organizer preview render through the same
  * components, so what the admin sees is exactly the solver workspace.
  */
 
 export type ProblemStatus = "accepted" | "wrong" | null | undefined;
 
-/** One status language everywhere: colour + icon + words, never colour alone. */
+/** One quiet status language: a small icon and a word, colour only as a hint. */
 export function statusMeta(status: ProblemStatus) {
   if (status === "accepted")
-    return { icon: "✓", label: "Solved", chip: "bg-emerald-400/15 text-emerald-200 ring-emerald-400/30", text: "text-emerald-300", bar: "bg-emerald-400" };
+    return { icon: "✓", label: "Solved", chip: "text-emerald-300/90", text: "text-emerald-300/90", bar: "bg-emerald-400/70" };
   if (status === "wrong")
-    return { icon: "!", label: "Tried", chip: "bg-amber-400/15 text-amber-200 ring-amber-400/30", text: "text-amber-300", bar: "bg-amber-400" };
-  return { icon: "○", label: "Not tried", chip: "bg-white/[0.05] text-fog ring-white/10", text: "text-fog", bar: "bg-white/20" };
+    return { icon: "!", label: "Tried", chip: "text-amber-200/90", text: "text-amber-200/90", bar: "bg-amber-400/70" };
+  return { icon: "○", label: "Not tried", chip: "text-fog/70", text: "text-fog/70", bar: "bg-white/20" };
 }
 
 export function StatusBadge({ status, className = "" }: { status: ProblemStatus; className?: string }) {
   const meta = statusMeta(status);
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-px font-mono text-[10px] font-medium uppercase tracking-wider ring-1 ring-inset ${meta.chip} ${className}`}
-    >
+    <span className={`inline-flex items-center gap-1 text-[12px] ${meta.text} ${className}`}>
       <span aria-hidden>{meta.icon}</span>
       {meta.label}
     </span>
   );
 }
 
-/** Compact A–E progress strip: attempted/solved at a glance, click to jump. */
-export function ProgressStrip({
-  problems,
-  selected,
-  verdicts,
-  onSelect,
-}: {
-  problems: SolveProblem[];
-  selected: string;
-  verdicts?: Record<string, "accepted" | "wrong" | null>;
-  onSelect: (letter: string) => void;
-}) {
-  const solved = problems.filter((p) => verdicts?.[p.problem_id] === "accepted").length;
-  const tried = problems.filter((p) => verdicts?.[p.problem_id] === "wrong").length;
-  return (
-    <div className="flex items-center gap-2" role="group" aria-label={`Progress: ${solved} solved, ${tried} tried, ${problems.length - solved - tried} not tried`}>
-      <div className="flex flex-1 gap-1">
-        {problems.map((p) => {
-          const meta = statusMeta(verdicts?.[p.problem_id]);
-          const active = p.letter === selected;
-          return (
-            <button
-              key={p.problem_id}
-              type="button"
-              onClick={() => onSelect(p.letter)}
-              aria-current={active ? "true" : undefined}
-              aria-label={`Problem ${p.letter}, ${meta.label}${p.points !== null ? `, ${p.points} points` : ""}`}
-              title={`${p.letter} · ${meta.label}`}
-              className={`group flex-1 rounded-sm px-1 py-1 text-center transition hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-machine ${active ? "bg-white/[0.06] ring-1 ring-inset ring-white/20" : ""}`}
-            >
-              <span className={`block font-mono text-[11px] font-semibold ${active ? "text-snow" : "text-fog group-hover:text-snow"}`}>
-                <span aria-hidden className={meta.text}>{meta.icon}</span> {p.letter}
-              </span>
-              <span aria-hidden className={`mt-1 block h-1 rounded-full ${meta.bar} ${active ? "" : "opacity-70"}`} />
-            </button>
-          );
-        })}
-      </div>
-      <span className="shrink-0 font-mono text-[11px] tabular-nums text-fog">
-        {solved}/{problems.length} solved
-      </span>
-    </div>
-  );
-}
-
 function clockTone(remainingMs: number, live: boolean): string {
-  if (!live) return "text-human";
+  if (!live) return "text-snow/85";
   if (remainingMs <= 60 * 60_000) return "text-rose-300";
   if (remainingMs <= 6 * 60 * 60_000) return "text-amber-300";
-  return "text-machine";
+  return "text-snow/85";
 }
 
 export function ContestHeader({
@@ -124,48 +77,32 @@ export function ContestHeader({
           : null;
 
   const link =
-    "rounded-sm px-2 py-1 text-[13px] text-fog transition hover:bg-white/[0.05] hover:text-snow focus-visible:outline-2 focus-visible:outline-machine";
-  const active = "bg-white/[0.06] text-snow";
+    "rounded-sm px-2.5 py-1.5 text-sm text-fog transition hover:text-snow focus-visible:outline-2 focus-visible:outline-machine";
+  const active = "text-snow underline decoration-machine/60 underline-offset-8";
 
   return (
-    <header className="sticky top-14 z-30 -mx-3 border-b border-white/10 bg-ink/92 px-3 backdrop-blur-md sm:-mx-5 sm:px-5 xl:-mx-6 xl:px-6">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
+    <header className="sticky top-14 z-30 -mx-3 border-b border-white/[0.07] bg-ink/95 px-3 backdrop-blur-md sm:-mx-5 sm:px-5 xl:-mx-6 xl:px-6">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <h1 className="min-w-0 truncate text-lg font-semibold leading-tight text-snow sm:text-xl">
             {round.title}
           </h1>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-fog">
-            {round.kind === "round_zero" ? "Round zero" : "Rated"} · #{round.id}
-          </span>
-          <span
-            className={`rounded-sm border px-1.5 py-px font-mono text-[11px] uppercase tracking-wider ${
-              live
-                ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200"
-                : adminPreview
-                  ? "border-human/40 bg-human/10 text-human"
-                  : "border-white/15 text-fog"
-            }`}
-          >
-            {live && <span aria-hidden className="mr-1 inline-block size-1.5 rounded-full bg-emerald-300 motion-safe:animate-pulse" />}
+          <span className="text-[13px] text-fog">
             {live ? "Live" : adminPreview ? "Organizer preview" : PHASE_LABELS[round.phase]}
-          </span>
-          <span className="rounded-sm border border-white/15 px-1.5 py-px font-mono text-[11px] uppercase tracking-wider text-fog">
+            {" · "}
             {round.ai_allowed ? "AI tools allowed" : "No AI tools"}
-          </span>
-          <span className="hidden text-[13px] text-fog md:inline">
-            {plural(round.solvers, "solver")} registered
           </span>
         </div>
         {clock && (
           <p role="timer" aria-label={`${clock.label} ${clock.value}`} className="flex items-baseline gap-2 text-right">
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-fog">{clock.label}</span>
-            <span className={`font-mono text-lg font-semibold tabular-nums ${clock.tone} ${clock.urgent ? "motion-safe:animate-pulse" : ""}`}>
+            <span className={`font-mono text-base font-medium tabular-nums ${clock.tone} ${clock.urgent ? "motion-safe:animate-pulse" : ""}`}>
               {clock.value}
             </span>
           </p>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-white/[0.06] py-1">
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 pb-2">
         <nav aria-label="Round" className="flex flex-wrap items-center">
           <Link href={roundPath(round.id)} aria-current={context === "overview" ? "page" : undefined} className={`${link} ${context === "overview" ? active : ""}`}>
             Overview
@@ -187,17 +124,11 @@ export function ContestHeader({
             Rules
           </Link>
           {isAdmin && (
-            <Link href={adminRoundPath(round.id)} className={`${link} text-human hover:text-human`}>
+            <Link href={adminRoundPath(round.id)} className={link}>
               Organizer console
             </Link>
           )}
         </nav>
-        <p className="ml-auto hidden font-mono text-[11px] text-fog lg:block">
-          {round.solve_starts_at && round.solve_ends_at
-            ? `${formatWhen(round.solve_starts_at)} → ${formatWhen(round.solve_ends_at)}`
-            : `Setting closes ${formatWhen(round.setting_closes_at)}`}
-          <span className="ml-3 text-white/35">Keys A–E / ← → switch problem</span>
-        </p>
       </div>
     </header>
   );
@@ -213,12 +144,12 @@ export function WorkspaceGrid({
   rail: ReactNode;
 }) {
   return (
-    <div className="grid items-start gap-5 pt-5 xl:grid-cols-[248px_minmax(0,1fr)_332px] 2xl:grid-cols-[264px_minmax(0,1fr)_348px]">
-      <div className="hidden xl:sticky xl:top-[9.5rem] xl:block xl:max-h-[calc(100dvh-10.5rem)] xl:overflow-y-auto contest-scroll pr-1">
+    <div className="grid items-start gap-8 pt-8 xl:grid-cols-[216px_minmax(0,880px)_288px] xl:justify-center xl:gap-10">
+      <div className="hidden xl:sticky xl:top-40 xl:block xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto contest-scroll pr-1">
         {nav}
       </div>
       <div className="min-w-0">{main}</div>
-      <aside className="min-w-0 space-y-4 xl:sticky xl:top-[9.5rem] xl:max-h-[calc(100dvh-10.5rem)] xl:overflow-y-auto contest-scroll xl:pb-2 xl:pr-1">
+      <aside className="min-w-0 space-y-8 xl:sticky xl:top-40 xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto contest-scroll xl:pb-4 xl:pr-1">
         {rail}
       </aside>
     </div>
@@ -237,12 +168,12 @@ export function RailPanel({
   className?: string;
 }) {
   return (
-    <section className={`rounded-md border border-white/10 bg-ink-2/70 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.9)] ${className}`}>
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 py-2">
-        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-fog">{title}</h2>
+    <section className={className}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-medium text-snow/85">{title}</h2>
         {action}
       </div>
-      <div className="px-3.5 py-3">{children}</div>
+      <div className="pt-3">{children}</div>
     </section>
   );
 }
@@ -258,46 +189,35 @@ export function ProblemNav({
   verdicts?: Record<string, "accepted" | "wrong" | null>;
   onSelect: (letter: string) => void;
 }) {
-  const total = problems.reduce((sum, p) => sum + (p.points ?? 0), 0);
   return (
-    <nav aria-label="Problems" className="overflow-hidden rounded-md border border-white/10 bg-ink-2/70">
-      <p className="flex items-baseline justify-between border-b border-white/[0.08] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-fog">
-        Problems
-        {total > 0 && <span className="normal-case tracking-normal tabular-nums">{total.toLocaleString()} pts</span>}
-      </p>
-      <div className="border-b border-white/[0.08] px-2.5 py-2">
-        <ProgressStrip problems={problems} selected={selected} verdicts={verdicts} onSelect={onSelect} />
-      </div>
-      <ul>
+    <nav aria-label="Problems">
+      <p className="px-2 text-sm font-medium text-snow/85">Problems</p>
+      <ul className="mt-3 space-y-1">
         {problems.map((p) => {
           const active = p.letter === selected;
           const verdict = verdicts?.[p.problem_id];
           const meta = statusMeta(verdict);
           return (
-            <li key={p.problem_id} className="border-t border-white/[0.05] first:border-t-0">
+            <li key={p.problem_id}>
               <button
                 type="button"
                 onClick={() => onSelect(p.letter)}
                 aria-current={active ? "true" : undefined}
                 aria-label={`Problem ${p.letter}: ${p.title}, ${meta.label}`}
-                className={`flex w-full items-start gap-2.5 border-l-2 px-3 py-2.5 text-left transition hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-machine ${
-                  active ? "border-machine bg-machine/[0.08]" : "border-transparent"
+                className={`flex w-full items-start gap-3 rounded-md px-2.5 py-2.5 text-left transition hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-machine ${
+                  active ? "bg-white/[0.045]" : ""
                 }`}
               >
-                <span
-                  aria-hidden
-                  className={`grid size-6 shrink-0 place-items-center rounded-sm font-mono text-[13px] font-semibold ring-1 ring-inset ${meta.chip} ${active ? "ring-machine/50" : ""}`}
-                >
+                <span aria-hidden className={`w-5 shrink-0 pt-px font-mono text-sm font-semibold ${active ? "text-machine" : "text-fog"}`}>
                   {p.letter}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-[13px] leading-snug ${active ? "font-medium text-snow" : "text-snow/85"}`}>
+                  <span className={`block text-sm leading-snug ${active ? "font-medium text-snow" : "text-snow/80"}`}>
                     {p.title}
                   </span>
-                  <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums text-fog">
-                    {p.points !== null && <span className="text-human">{p.points.toLocaleString()} pts</span>}
-                    <span>{p.solved_count} solved</span>
-                    <StatusBadge status={verdict} />
+                  <span className="mt-1 block text-[12px] tabular-nums text-fog">
+                    {p.points !== null ? `${p.points.toLocaleString()} pts` : ""}
+                    {verdict ? ` · ${meta.icon} ${meta.label}` : ""}
                   </span>
                 </span>
               </button>
@@ -305,9 +225,6 @@ export function ProblemNav({
           );
         })}
       </ul>
-      <p className="border-t border-white/[0.08] px-3.5 py-2 font-mono text-[11px] text-fog/80">
-        Press <kbd className="rounded-sm bg-white/[0.06] px-1">A</kbd>–<kbd className="rounded-sm bg-white/[0.06] px-1">E</kbd> or ← → to switch
-      </p>
     </nav>
   );
 }
@@ -352,7 +269,7 @@ export function RoundFacts({ round }: { round: RoundOverview }) {
   ];
   return (
     <RailPanel title="Round">
-      <dl className="space-y-1.5 text-[13px]">
+      <dl className="space-y-2.5 text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-baseline justify-between gap-3">
             <dt className="shrink-0 text-fog">{k}</dt>
@@ -361,25 +278,20 @@ export function RoundFacts({ round }: { round: RoundOverview }) {
         ))}
       </dl>
       {round.ai_allowed && (
-        <div className="mt-3 space-y-2 border-t border-white/[0.08] pt-3 text-[13px] leading-relaxed text-fog">
+        <details className="group mt-5 text-sm leading-6 text-fog"><summary className="cursor-pointer list-none text-snow/85 marker:hidden hover:text-snow focus-visible:outline-2 focus-visible:outline-machine">Scoring &amp; AI baseline <span aria-hidden className="text-fog group-open:hidden">+</span><span aria-hidden className="hidden text-fog group-open:inline">−</span></summary><div className="mt-3 space-y-3">
           {round.id === 2 ? (
             <div>
               <p className="flex items-baseline justify-between gap-2">
                 <span className="font-medium text-snow">AI baseline</span>
-                <span className="font-mono text-[12px] tabular-nums text-machine">6,257 / 7,500 · 83%</span>
+                <span className="font-mono text-[12px] tabular-nums text-fog">6,257 / 7,500 · 83%</span>
               </p>
               <div
                 role="img"
                 aria-label="AI-only baseline scored 6,257 of 7,500 task points, 83 percent. Published honestly; not AI-proof."
-                className="relative mt-2 h-2 overflow-hidden rounded-full bg-white/[0.07]"
+                className="relative mt-2 h-1 overflow-hidden rounded-full bg-white/[0.08]"
               >
-                <div className="h-full rounded-full bg-gradient-to-r from-human via-bloom to-machine" style={{ width: "83.4%" }} />
+                <div className="h-full rounded-full bg-snow/55" style={{ width: "83.4%" }} />
               </div>
-              <p className="mt-1.5 flex justify-between font-mono text-[10px] tabular-nums text-fog/80">
-                <span>0</span>
-                <span>AI alone ↑</span>
-                <span>7,500 tasks</span>
-              </p>
               <p className="mt-1.5">Published honestly — not AI-proof. Plus decision log 1,000 and live defence 1,000.</p>
             </div>
           ) : (
@@ -392,19 +304,20 @@ export function RoundFacts({ round }: { round: RoundOverview }) {
             In-platform verdicts are provisional; your last submission per problem counts.
           </p>
           <p>
-            <span className="font-medium text-human">Decision log</span> required for top-10 eligibility —
+            <span className="font-medium text-snow">Decision log</span> required for top-10 eligibility —
             declare the models and tools you used.
           </p>
-        </div>
+          </div>
+        </details>
       )}
-      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/[0.08] pt-3 text-[13px]">
-        <Link href={standingsPath(round.id)} className="text-machine underline-offset-4 hover:underline">
+      <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <Link href={standingsPath(round.id)} className="text-fog underline-offset-4 hover:text-snow hover:underline">
           Full standings
         </Link>
-        <Link href="/rules/" className="text-machine underline-offset-4 hover:underline">
+        <Link href="/rules/" className="text-fog underline-offset-4 hover:text-snow hover:underline">
           Arena rules
         </Link>
-        <Link href="/manifesto/" className="text-machine underline-offset-4 hover:underline">
+        <Link href="/manifesto/" className="text-fog underline-offset-4 hover:text-snow hover:underline">
           Manifesto
         </Link>
       </p>

@@ -6,8 +6,6 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import {
   ContestHeader,
   ProblemNav,
-  ProgressStrip,
-  StatusBadge,
   RailPanel,
   RoundFacts,
   useProblemKeys,
@@ -123,31 +121,31 @@ function Room({
         context="solve"
       />
       {adminPreview && (
-        <p className="mt-3 border-l-2 border-human/60 bg-human/[0.06] px-3.5 py-2 text-[13px] text-fog">
-          <span className="font-medium text-human">Organizer preview.</span> {round.phase} phase, hidden from
+        <p className="mt-4 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
+          <span className="font-medium text-snow">Organizer preview.</span> {round.phase} phase, hidden from
           contestants and the public — this is exactly the solver workspace. Answers are not accepted until the
           round is live; move the phase in the organizer console when ready.
         </p>
       )}
 
       {!started && !adminPreview ? (
-        <div className="grid items-start gap-5 pt-5 xl:grid-cols-[minmax(0,1fr)_332px]">
+        <div className="grid items-start gap-10 pt-8 xl:grid-cols-[minmax(0,880px)_288px] xl:justify-center">
           <NotStarted round={round} now={now} starts={starts} session={session} />
           <RoundFacts round={round} />
         </div>
       ) : (
         <>
           {round.phase === "finished" ? (
-            <p className="mt-3 border-l-2 border-white/25 bg-white/[0.03] px-3.5 py-2 text-[13px] text-fog">
+            <p className="mt-4 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
               This round is finished. Problems stay readable, with setter credit and how many humans solved each one.
             </p>
           ) : !live && !adminPreview ? (
-            <p className="mt-3 border-l-2 border-white/25 bg-white/[0.03] px-3.5 py-2 text-[13px] text-fog">
+            <p className="mt-4 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
               The solve window {ends !== null && now > ends ? "has closed" : "isn't running right now"}. Problems
               are readable; answers open only while the round is live.
             </p>
           ) : live ? (
-            <div className="mt-3 [&>div]:rounded-md [&>div]:px-3.5 [&>div]:py-2 [&>div]:text-[13px]">
+            <div className="mt-4 text-sm leading-6 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0">
               <FairPlayNotice aiAllowed={round.ai_allowed} />
             </div>
           ) : null}
@@ -313,7 +311,7 @@ function Problems({
 
   if (state.status === "loading")
     return (
-      <div className="grid items-start gap-5 pt-5 xl:grid-cols-[248px_minmax(0,1fr)_332px]" aria-busy="true">
+      <div className="grid items-start gap-10 pt-8 xl:grid-cols-[216px_minmax(0,880px)_288px] xl:justify-center" aria-busy="true">
         <div className="hidden xl:block"><Skeleton rows={6} label="Unsealing problems…" /></div>
         <Skeleton rows={8} label="Unsealing problems…" />
         <Skeleton rows={5} label="Loading submit panel…" />
@@ -350,11 +348,8 @@ function Problems({
         }
         main={
           <>
-            <div className="pb-2 xl:hidden">
-              <ProgressStrip problems={state.data} selected={current.letter} verdicts={verdictMap} onSelect={select} />
-            </div>
             <ProblemTabs problems={state.data} selected={current.letter} verdicts={verdictMap} onSelect={select} />
-            <div className="pt-4 xl:pt-0">
+            <div className="pt-5 xl:pt-0">
               <ProblemView key={current.problem_id} problem={current} status={verdictOf(current)} />
             </div>
           </>
@@ -370,16 +365,19 @@ function Problems({
               round={round}
               onVerdict={(v) => setVerdicts((prev) => ({ ...prev, [current.problem_id]: v }))}
             />
-            <RailPanel
-              title="Standings"
-              action={
-                <Link href={standingsPath(round.id)} className="text-[12px] text-machine underline-offset-4 hover:underline">
-                  Full table
+            <details className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-snow/85 marker:hidden hover:text-snow focus-visible:outline-2 focus-visible:outline-machine">
+                Standings
+                <span aria-hidden className="text-fog group-open:hidden">+</span>
+                <span aria-hidden className="hidden text-fog group-open:inline">−</span>
+              </summary>
+              <div className="pt-3">
+                <StandingsTable roundId={round.id} myUserId={myUserId} compact />
+                <Link href={standingsPath(round.id)} className="mt-3 inline-block text-sm text-fog underline-offset-4 hover:text-snow hover:underline">
+                  Full standings
                 </Link>
-              }
-            >
-              <StandingsTable roundId={round.id} myUserId={myUserId} compact />
-            </RailPanel>
+              </div>
+            </details>
             <RoundFacts round={round} />
           </>
         }
@@ -439,18 +437,13 @@ function SubmitPanel({
   return (
     <RailPanel
       title={`Submit · ${problem.letter}`}
-      action={<StatusBadge status={verdict} />}
-      className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 max-h-[70dvh] overflow-y-auto bg-ink-2 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.8)] contest-scroll xl:static xl:max-h-none xl:overflow-visible xl:shadow-none"
+      className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 max-h-[70dvh] overflow-y-auto rounded-lg bg-ink-2 p-4 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.85)] contest-scroll xl:static xl:max-h-none xl:overflow-visible xl:bg-transparent xl:p-0 xl:shadow-none"
     >
-      <p className="font-mono text-[12px] leading-relaxed text-fog">
+      <p className="text-sm leading-6 text-fog">
         Format: <span className="text-snow">{problem.answer_format}</span>
       </p>
-      {round.ai_allowed && (
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-sm bg-human/10 px-1.5 py-px font-mono text-[10px] font-medium uppercase tracking-wider text-human ring-1 ring-inset ring-human/30">
-          Provisional verdict · final scoring offline
-        </p>
-      )}
-      <div className="mt-3">
+      {round.ai_allowed && <p className="mt-1 text-[13px] text-fog">Provisional verdict — final scoring offline.</p>}
+      <div className="mt-4">
         {accepted ? (
           <div className="space-y-3">
             <Notice tone="success">✓ Accepted. You out-thought the machine on this one.</Notice>
@@ -487,7 +480,7 @@ function SubmitPanel({
             </Link>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-3" aria-busy={busy || undefined}>
+          <form onSubmit={onSubmit} className="space-y-4" aria-busy={busy || undefined}>
             <div className="flex items-baseline justify-between gap-2">
               <label htmlFor={`answer-${problem.problem_id}`} className="block text-[13px] font-medium text-snow">
                 Your answer
@@ -522,18 +515,13 @@ function SubmitPanel({
               {busy ? "Checking…" : verdict === "wrong" ? "Resubmit answer" : "Submit answer"}
             </PrimaryButton>
             {lastSent && (
-              <p className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-[12px] leading-relaxed text-fog">
+              <p className="border-t border-white/[0.07] pt-3 text-[13px] leading-6 text-fog">
                 <span className="font-medium text-snow">Last submission</span>{" "}
                 {lastSent.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })} ·{" "}
                 {lastSent.verdict === "accepted" ? "✓ accepted" : round.ai_allowed ? "! recorded, provisional" : "✗ wrong"}
                 <span className="mt-1 block truncate font-mono text-snow/80" title={lastSent.answer}>
                   {lastSent.answer}
                 </span>
-              </p>
-            )}
-            {round.ai_allowed && (
-              <p className="text-[12px] leading-relaxed text-fog">
-                Provisional verdict — final scoring is offline, last submission counts. Keep your decision log.
               </p>
             )}
             {justSent === "wrong" &&

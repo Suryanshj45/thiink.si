@@ -34,9 +34,8 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
   }
   if (state.data.length === 0) {
     return (
-      <div className="rounded-md border border-dashed border-white/12 px-3.5 py-4 text-center">
-        <p aria-hidden className="font-mono text-lg text-fog/70">○</p>
-        <p className={compact ? "mt-1 text-[13px] text-fog" : "mt-1 text-fog"}>
+      <div className="py-2">
+        <p className={compact ? "text-sm leading-6 text-fog" : "text-fog"}>
           {compact ? "No submissions yet — first answer takes the lead." : "No answers yet. The first accepted answer takes the lead — it could be yours."}
         </p>
       </div>
@@ -46,27 +45,27 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
   if (compact) {
     return (
       <div>
-        <table className="w-full text-left text-[13px]">
+        <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-fog">
-              <th scope="col" className="py-1.5 pr-2 font-medium">#</th>
-              <th scope="col" className="py-1.5 pr-2 font-medium">Solver</th>
-              <th scope="col" className="py-1.5 pr-2 text-right font-medium">Solved</th>
-              <th scope="col" className="py-1.5 text-right font-medium">Penalty</th>
+            <tr className="text-[12px] text-fog">
+              <th scope="col" className="py-2 pr-2 font-medium">#</th>
+              <th scope="col" className="py-2 pr-2 font-medium">Solver</th>
+              <th scope="col" className="py-2 pr-2 text-right font-medium">Solved</th>
+              <th scope="col" className="py-2 text-right font-medium">Penalty</th>
             </tr>
           </thead>
           <tbody>
             {state.data.slice(0, 8).map((row) => {
               const mine = myUserId !== null && row.user_id === myUserId;
               return (
-                <tr key={row.user_id} className={`border-b border-white/[0.05] transition-colors last:border-0 hover:bg-white/[0.04] ${mine ? "bg-machine/[0.08]" : ""}`}>
-                  <td className={`py-1.5 pr-2 font-mono tabular-nums ${row.rank <= 3 ? "font-semibold text-human" : "text-fog"}`}>{row.rank}</td>
-                  <td className="max-w-0 truncate py-1.5 pr-2 text-snow">
+                <tr key={row.user_id} className={mine ? "text-snow" : ""}>
+                  <td className="py-2 pr-2 tabular-nums text-fog">{row.rank}</td>
+                  <td className="max-w-0 truncate py-2 pr-2 text-snow">
                     @{row.handle}
                     {mine && <span className="ml-1.5 text-[11px] text-machine">you</span>}
                   </td>
-                  <td className="py-1.5 pr-2 text-right font-medium tabular-nums text-snow">{row.solved}</td>
-                  <td className="py-1.5 text-right tabular-nums text-fog">{row.penalty_minutes}m</td>
+                  <td className="py-2 pr-2 text-right font-medium tabular-nums text-snow">{row.solved}</td>
+                  <td className="py-2 text-right tabular-nums text-fog">{row.penalty_minutes}m</td>
                 </tr>
               );
             })}

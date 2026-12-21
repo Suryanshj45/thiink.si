@@ -6,7 +6,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const checks = [
   ["src/components/arena/ArenaShell.tsx", "max-w-[1600px]"],
   ["src/components/arena/ArenaNav.tsx", 'variant === "bar"'],
-  ["src/components/arena/ContestWorkspace.tsx", "xl:grid-cols-[248px_minmax(0,1fr)_332px]"],
+  ["src/components/arena/ContestWorkspace.tsx", "xl:grid-cols-[216px_minmax(0,880px)_288px]"],
   ["src/components/arena/ContestWorkspace.tsx", "useProblemKeys"],
   ["src/components/arena/ContestWorkspace.tsx", "Organizer preview"],
   ["src/app/round/solve/SolveRoom.tsx", "WorkspaceGrid"],
