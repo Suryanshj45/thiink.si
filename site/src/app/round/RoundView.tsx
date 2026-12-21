@@ -160,7 +160,9 @@ function RoundDetails({
                   ? ` · Solve window ${formatWhen(round.solve_starts_at)} → ${formatWhen(round.solve_ends_at)}.`
                   : " · No solve window set."
               }`
-            : "Draft: only organizers can see this round. Registration opens when it moves to problem setting."}
+            : round.ai_allowed
+              ? "Draft: only organizers can see this round. Registration opens 7 January 2027."
+              : "Draft: only organizers can see this round. Registration opens when it moves to problem setting."}
         </Notice>
       )}
 

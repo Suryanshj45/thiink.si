@@ -31,6 +31,15 @@ function steps(round: TimelineRound): Step[] {
     ];
   }
   const start = round.solve_starts_at;
+  if (round.ai_allowed) {
+    const mins = start && round.solve_ends_at ? Math.round((Date.parse(round.solve_ends_at) - Date.parse(start)) / 60_000) : null;
+    return [
+      { phase: "setting", name: "Registration", when: "Opens 7 January 2027", detail: "Problems are set by the organizers; register as a solver" },
+      { phase: "gauntlet", name: "AI baseline", when: "Published before solving", detail: "Honest AI-only score to calibrate against \u2014 not AI-proof" },
+      { phase: "solving", name: "Solve round", when: start ? formatWhen(start) : "Date to be announced", detail: mins ? `${formatMinutes(mins)}, AI tools allowed` : "AI tools allowed" },
+      { phase: "finished", name: "Results", when: "After scoring and defence", detail: "Offline scoring, decision log and live defence" },
+    ];
+  }
   const minutes =
     start && round.solve_ends_at ? Math.round((Date.parse(round.solve_ends_at) - Date.parse(start)) / 60_000) : null;
   return [
@@ -48,7 +57,7 @@ function steps(round: TimelineRound): Step[] {
 
 type TimelineRound = Pick<
   RoundOverview,
-  "kind" | "phase" | "setting_closes_at" | "solve_starts_at" | "solve_ends_at" | "check_minutes" | "max_problems_per_setter"
+  "kind" | "phase" | "ai_allowed" | "setting_closes_at" | "solve_starts_at" | "solve_ends_at" | "check_minutes" | "max_problems_per_setter"
 >;
 
 export function RoundTimeline({ round }: { round: TimelineRound }) {
