@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ProblemImage } from "@/components/arena/ProblemImage";
+import { ProblemTabs, ProblemView } from "@/components/arena/ProblemView";
 import { StandingsTable } from "@/components/arena/StandingsTable";
 import {
   AuthCard,
@@ -20,7 +20,6 @@ import {
   adminRoundPath,
   errorMessage,
   fetchRoundOverview,
-  fieldLabel,
   formatClock,
   formatWhen,
   parseRoundId,
@@ -104,44 +103,44 @@ function Room({
   const adminPreview = isAdmin && !live;
 
   return (
-    <div className="space-y-12">
-      <header className="space-y-3">
-        <p className="font-mono text-xs uppercase tracking-wider text-fog">
+    <div className="space-y-8">
+      <header className="border-b border-white/10 pb-5">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-fog">
           {round.kind === "round_zero" ? "Round zero" : "Rated round"} · #{round.id} · Solve room
         </p>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="min-w-0 break-words font-serif text-4xl leading-tight text-snow sm:text-5xl">
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+          <h1 className="min-w-0 break-words font-serif text-3xl leading-tight text-snow sm:text-4xl">
             {round.title}
           </h1>
           {live && ends !== null && (
-            <p className="rounded-2xl border border-machine/40 bg-machine/[0.07] px-4 py-2 text-right">
-              <span className="block font-mono text-[11px] uppercase tracking-wider text-machine">Time left</span>
+            <p className="text-right">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-machine">Time left</span>
               <span className="font-mono text-2xl text-snow">{formatClock(ends - now)}</span>
             </p>
           )}
         </div>
-        <p className="text-fog">
+        <p className="mt-2 max-w-3xl text-sm text-fog">
           {adminPreview
             ? `Organizer preview — ${round.phase} phase, hidden from contestants and the public. Statements below are exactly what solvers will see; answers are not accepted until the round is live.`
             : "Humans against the machine: every problem here survived the model gauntlet."}{" "}
           {plural(round.solvers, "solver")} registered.
         </p>
-        <div className="flex flex-wrap gap-3 pt-1">
+        <nav aria-label="Round" className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
           {isAdmin && (
-            <Link href={adminRoundPath(round.id)} className={primaryLinkClass}>
+            <Link href={adminRoundPath(round.id)} className="text-machine underline-offset-4 hover:underline">
               Organizer console
             </Link>
           )}
-          <Link href={roundPath(round.id)} className={secondaryLinkClass}>
+          <Link href={roundPath(round.id)} className="text-machine underline-offset-4 hover:underline">
             Round overview
           </Link>
-          <Link href={standingsPath(round.id)} className={secondaryLinkClass}>
+          <Link href={standingsPath(round.id)} className="text-machine underline-offset-4 hover:underline">
             Standings
           </Link>
-          <Link href="/rules/" className={secondaryLinkClass}>
+          <Link href="/rules/" className="text-machine underline-offset-4 hover:underline">
             Arena rules
           </Link>
-        </div>
+        </nav>
       </header>
 
       {!started && !adminPreview ? (
@@ -299,6 +298,13 @@ function Problems({ round, live, session }: { round: RoundOverview; live: boolea
   );
   const { state, reload } = useLoad(`problems:${round.id}`, load);
   const [verdicts, setVerdicts] = useState<Record<string, "accepted" | "wrong">>({});
+  const [selected, setSelected] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : (location.hash.match(/^#problem-([A-Z])$/)?.[1] ?? null),
+  );
+  const select = (letter: string) => {
+    setSelected(letter);
+    history.replaceState(null, "", `#problem-${letter}`);
+  };
   useFairPlayLogging(round.id, live, session.status === "signed_in");
 
   if (state.status === "loading") return <Loading label="Unsealing problems…" />;
@@ -320,29 +326,91 @@ function Problems({ round, live, session }: { round: RoundOverview; live: boolea
     );
   }
 
-  const solved = state.data.filter((p) => (verdicts[p.problem_id] ?? p.my_verdict) === "accepted").length;
+  const verdictOf = (p: SolveProblem) => verdicts[p.problem_id] ?? p.my_verdict;
+  const solved = state.data.filter((p) => verdictOf(p) === "accepted").length;
+  const current = state.data.find((p) => p.letter === selected) ?? state.data[0];
 
   return (
-    <section aria-labelledby="problems-heading" className="space-y-5">
+    <section aria-labelledby="problems-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="problems-heading" className="font-serif text-3xl text-snow">
+        <h2 id="problems-heading" className="sr-only">
           Problems
         </h2>
-        <p className="text-sm text-fog">
-          {round.ai_allowed ? `${state.data.length} tasks · offline scoring` : `You've solved ${solved} of ${state.data.length}`}
+        <p className="font-mono text-xs text-fog">
+          {round.ai_allowed
+            ? `${state.data.length} tasks · offline scoring`
+            : `Solved ${solved} of ${state.data.length}`}
         </p>
       </div>
-      {state.data.map((problem) => (
+      <ProblemTabs
+        problems={state.data}
+        selected={current.letter}
+        verdicts={Object.fromEntries(state.data.map((p) => [p.problem_id, verdictOf(p)]))}
+        onSelect={select}
+      />
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
         <ProblemCard
-          key={problem.problem_id}
-          problem={problem}
-          verdict={verdicts[problem.problem_id] ?? problem.my_verdict}
+          key={current.problem_id}
+          problem={current}
+          verdict={verdictOf(current)}
           live={live}
           session={session}
           round={round}
-          onVerdict={(v) => setVerdicts((prev) => ({ ...prev, [problem.problem_id]: v }))}
+          onVerdict={(v) => setVerdicts((prev) => ({ ...prev, [current.problem_id]: v }))}
         />
-      ))}
+        <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
+          <div className="overflow-hidden rounded-lg border border-white/10">
+            <p className="border-b border-white/10 bg-white/[0.03] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-fog">
+              Problems
+            </p>
+            {state.data.map((p) => {
+              const v = verdictOf(p);
+              return (
+                <button
+                  key={p.problem_id}
+                  type="button"
+                  onClick={() => select(p.letter)}
+                  aria-current={p.letter === current.letter ? "true" : undefined}
+                  className={`flex w-full items-baseline gap-3 px-4 py-2.5 text-left text-sm transition ${
+                    p.letter === current.letter ? "bg-machine/[0.08] text-snow" : "text-fog hover:bg-white/[0.03] hover:text-snow"
+                  }`}
+                >
+                  <span className="font-mono text-machine">{p.letter}</span>
+                  <span className="min-w-0 flex-1 truncate">{p.title}</span>
+                  {v === "accepted" && <span aria-label="solved" className="text-emerald-300">✓</span>}
+                  {v === "wrong" && <span aria-label="tried" className="text-rose-300">✗</span>}
+                  {p.points !== null && <span className="font-mono text-xs">{p.points}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <div className="rounded-lg border border-white/10 px-4 py-3 text-sm text-fog">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em]">Round</p>
+            <dl className="mt-2 space-y-1.5">
+              <div className="flex justify-between gap-3">
+                <dt>Phase</dt>
+                <dd className="text-snow">{round.phase}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>Solvers</dt>
+                <dd className="text-snow">{round.solvers}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>AI tools</dt>
+                <dd className="text-snow">{round.ai_allowed ? "allowed" : "not allowed"}</dd>
+              </div>
+            </dl>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+              <Link href={standingsPath(round.id)} className="text-machine underline-offset-4 hover:underline">
+                Standings
+              </Link>
+              <Link href="/rules/" className="text-machine underline-offset-4 hover:underline">
+                Rules
+              </Link>
+            </p>
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }
@@ -394,45 +462,14 @@ function ProblemCard({
   }
 
   return (
-    <article
-      id={`problem-${problem.letter}`}
-      className={`scroll-mt-24 rounded-3xl border p-5 sm:p-7 ${
-        accepted ? "border-emerald-400/40 bg-emerald-400/[0.05]" : "border-white/10 bg-white/[0.03]"
-      }`}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <h3 className="min-w-0 break-words font-serif text-2xl text-snow">
-          <span className="mr-2 font-mono text-lg text-machine">{problem.letter}</span>
-          {problem.title}
-        </h3>
-        <p className="flex shrink-0 flex-wrap gap-2 font-mono text-[11px] uppercase tracking-wider">
-          <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-fog">
-            {fieldLabel(problem.field_tag)}
-          </span>
-          {problem.points !== null && (
-            <span className="rounded-full border border-human/40 px-2.5 py-0.5 text-human">
-              {problem.points} pts
-            </span>
-          )}
-          <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-fog">
-            {plural(problem.solved_count, "human")} solved
-          </span>
-          {accepted && (
-            <span className="rounded-full border border-emerald-400/50 px-2.5 py-0.5 text-emerald-200">Solved</span>
-          )}
-          {!accepted && verdict === "wrong" && (
-            <span className="rounded-full border border-rose-400/40 px-2.5 py-0.5 text-rose-200">Tried</span>
-          )}
+    <ProblemView problem={problem} status={verdict}>
+      <div className="mt-10 rounded-lg border border-white/12 bg-white/[0.02] p-5">
+        <h4 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-fog">Submit</h4>
+        <p className="mt-2 font-mono text-[13px] text-fog">
+          Format: <span className="text-snow">{problem.answer_format}</span>
         </p>
-      </div>
+        <div className="mt-4">
 
-      <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed text-snow/95">{problem.statement}</p>
-      <ProblemImage path={problem.image_path} alt={problem.image_alt} />
-      <p className="mt-3 text-sm text-fog">
-        Answer format: <span className="text-snow">{problem.answer_format}</span>
-      </p>
-
-      <div className="mt-5 border-t border-white/8 pt-5">
         {accepted ? (
           <Notice tone="success">Accepted. You out-thought the machine on this one.</Notice>
         ) : !live ? (
@@ -495,8 +532,9 @@ function ProblemCard({
             {error && <Notice tone="error">{error}</Notice>}
           </form>
         )}
+        </div>
       </div>
-    </article>
+    </ProblemView>
   );
 }
 

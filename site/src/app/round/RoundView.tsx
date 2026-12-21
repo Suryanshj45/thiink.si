@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState, type FormEvent } from "react";
-import { ProblemImage } from "@/components/arena/ProblemImage";
+import { ProblemTabs, ProblemView } from "@/components/arena/ProblemView";
 import { RoundTimeline } from "@/components/arena/RoundTimeline";
 import {
   AuthCard,
@@ -18,7 +18,6 @@ import { ARENA_HOME, withNext } from "@/lib/arena";
 import {
   adminRoundPath,
   errorMessage,
-  fieldLabel,
   fetchRoundOverview,
   formatMinutes,
   formatRelative,
@@ -199,6 +198,7 @@ function AdminPreview({ round }: { round: RoundOverview }) {
     [round.id],
   );
   const { state, reload } = useLoad(`admin-preview-problems:${round.id}`, load);
+  const [selected, setSelected] = useState<string | null>(null);
 
   return (
     <section aria-labelledby="admin-preview-heading" className="space-y-5">
@@ -232,34 +232,24 @@ function AdminPreview({ round }: { round: RoundOverview }) {
             : "Submitted problems appear here once they are lettered in the organizer console."}
         </Notice>
       ) : (
-        state.data.map((problem) => (
-          <article
-            key={problem.problem_id}
-            className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-7"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-              <h3 className="min-w-0 break-words font-serif text-2xl text-snow">
-                <span className="mr-2 font-mono text-lg text-machine">{problem.letter}</span>
-                {problem.title}
-              </h3>
-              <p className="flex shrink-0 flex-wrap gap-2 font-mono text-[11px] uppercase tracking-wider">
-                <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-fog">
-                  {fieldLabel(problem.field_tag)}
-                </span>
-                {problem.points !== null && (
-                  <span className="rounded-full border border-human/40 px-2.5 py-0.5 text-human">
-                    {problem.points} pts
-                  </span>
-                )}
-              </p>
+        (() => {
+          const current = state.data.find((p) => p.letter === selected) ?? state.data[0];
+          return (
+            <div>
+              <ProblemTabs problems={state.data} selected={current.letter} onSelect={setSelected} />
+              <div className="mt-8">
+                <ProblemView key={current.problem_id} problem={current}>
+                  <p className="mt-10 rounded-lg border border-white/12 bg-white/[0.02] px-5 py-4 font-mono text-[13px] text-fog">
+                    Format: <span className="text-snow">{current.answer_format}</span>
+                    <span className="mt-1 block font-sans text-sm">
+                      Organizer preview — the submission box appears here for solvers while the round is live.
+                    </span>
+                  </p>
+                </ProblemView>
+              </div>
             </div>
-            <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed text-snow/95">{problem.statement}</p>
-            <ProblemImage path={problem.image_path} alt={problem.image_alt} />
-            <p className="mt-3 text-sm text-fog">
-              Answer format: <span className="text-snow">{problem.answer_format}</span>
-            </p>
-          </article>
-        ))
+          );
+        })()
       )}
     </section>
   );
