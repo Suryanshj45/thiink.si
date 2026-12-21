@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function SolvePage() {
   return (
-    <ArenaShell width="wide">
+    <ArenaShell width="workspace">
       <Suspense fallback={<Loading />}>
         <SolveRoom />
       </Suspense>

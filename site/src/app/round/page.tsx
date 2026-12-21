@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RoundPage() {
   return (
-    <ArenaShell width="wide">
+    <ArenaShell width="workspace">
       <Suspense fallback={<Loading />}>
         <RoundView />
       </Suspense>

@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState, type FormEvent } from "react";
+import {
+  ContestHeader,
+  ProblemNav,
+  RailPanel,
+  RoundFacts,
+  useProblemKeys,
+  WorkspaceGrid,
+} from "@/components/arena/ContestWorkspace";
 import { ProblemTabs, ProblemView } from "@/components/arena/ProblemView";
+import { StandingsTable } from "@/components/arena/StandingsTable";
 import { RoundTimeline } from "@/components/arena/RoundTimeline";
 import {
   AuthCard,
@@ -23,7 +32,6 @@ import {
   formatRelative,
   formatWhen,
   parseRoundId,
-  PHASE_LABELS,
   plural,
   roundPath,
   serverTime,
@@ -104,83 +112,58 @@ function RoundDetails({
   const isAdmin = session.status === "signed_in" && !!session.profile?.is_admin;
   const adminPreview = isAdmin && round.phase === "draft";
 
+  const starts = round.solve_starts_at ? Date.parse(round.solve_starts_at) : null;
+  const ends = round.solve_ends_at ? Date.parse(round.solve_ends_at) : null;
+  const live = round.phase === "solving" && starts !== null && ends !== null && now >= starts && now <= ends;
+  const myUserId = session.status === "signed_in" || session.status === "error" ? session.user.id : null;
+
   return (
-    <div className="space-y-12">
-      <header className="space-y-3">
-        <p className="font-mono text-xs uppercase tracking-wider text-fog">
-          {isZero ? "Round zero" : "Rated round"} · #{round.id}
-        </p>
-        <h1 className="break-words font-serif text-4xl leading-tight text-snow sm:text-5xl">{round.title}</h1>
-        <p className="text-fog">
-          {plural(round.setters, "setter")} · {plural(round.solvers, isZero ? "checker" : "solver")} ·{" "}
-          {plural(round.problems_submitted, "problem")} submitted
-        </p>
+    <div>
+      <ContestHeader
+        round={round}
+        now={now}
+        live={live}
+        isAdmin={isAdmin}
+        adminPreview={adminPreview}
+        context="overview"
+      />
+      <p className="pt-3 text-[13px] text-fog">
+        {plural(round.setters, "setter")} · {plural(round.solvers, isZero ? "checker" : "solver")} ·{" "}
+        {plural(round.problems_submitted, "problem")} submitted
         {round.phase === "setting" && now <= closes && (
-          <p className="text-sm text-machine">Problem setting closes {formatRelative(closes - now)}.</p>
+          <span className="text-machine"> · Problem setting closes {formatRelative(closes - now)}</span>
         )}
-        {(!isZero || isAdmin) && (round.phase !== "draft" || isAdmin) && (
-          <div className="flex flex-wrap gap-3 pt-2">
-            {isAdmin && (
-              <Link href={adminRoundPath(round.id)} className={primaryLinkClass}>
-                Organizer console
-              </Link>
-            )}
-            {!isZero && (
-              <Link
-                href={solvePath(round.id)}
-                className={round.phase === "solving" ? primaryLinkClass : secondaryLinkClass}
-              >
-                {round.phase === "solving"
-                  ? "Enter the solve room"
-                  : adminPreview
-                    ? "Solve room preview"
-                    : "Solve room"}
-              </Link>
-            )}
-            {!isZero && (
-              <Link href={standingsPath(round.id)} className={secondaryLinkClass}>
-                Standings{adminPreview ? " preview" : ""}
-              </Link>
-            )}
-            <Link href="/arena/" className={secondaryLinkClass}>
-              All rounds
-            </Link>
-          </div>
-        )}
-      </header>
-
-      {round.phase === "draft" && (
-        <Notice tone="info">
-          {adminPreview
-            ? `Organizer preview — ${PHASE_LABELS[round.phase]} phase. Only organizers can see this round, its problems and its standings; contestants and the public get “round not found”. ${
-                round.ai_allowed ? "AI tools are allowed." : "Classic round: no AI tools."
-              } Setting closes ${formatWhen(round.setting_closes_at)}${
-                round.solve_starts_at && round.solve_ends_at
-                  ? ` · Solve window ${formatWhen(round.solve_starts_at)} → ${formatWhen(round.solve_ends_at)}.`
-                  : " · No solve window set."
-              }`
-            : round.ai_allowed
-              ? "Draft: only organizers can see this round. Registration opens 7 January 2027."
-              : "Draft: only organizers can see this round. Registration opens when it moves to problem setting."}
-        </Notice>
-      )}
-
-      <section aria-labelledby="timeline-heading" className="space-y-4">
-        <h2 id="timeline-heading" className="text-sm font-medium text-snow">
-          How this round runs
-        </h2>
-        <RoundTimeline round={round} />
-      </section>
+      </p>
 
       {adminPreview ? (
-        <AdminPreview round={round} />
+        <AdminPreview round={round} myUserId={myUserId} />
       ) : (
-        <section aria-labelledby="registration-heading" className="max-w-2xl space-y-5">
-          <h2 id="registration-heading" className="font-serif text-3xl text-snow">
-            Your place in this round
-          </h2>
-          <RegistrationArea round={round} now={now} session={session} reload={reload} />
-        </section>
+        <>
+          <section aria-labelledby="timeline-heading" className="space-y-2.5 pt-5">
+            <h2 id="timeline-heading" className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-fog">
+              How this round runs
+            </h2>
+            <RoundTimeline round={round} />
+          </section>
+          {round.phase === "draft" && (
+            <p className="mt-4 border-l-2 border-human/60 bg-human/[0.06] px-3.5 py-2 text-[13px] text-fog">
+              {round.ai_allowed
+                ? "Draft: only organizers can see this round. Registration opens 7 January 2027."
+                : "Draft: only organizers can see this round. Registration opens when it moves to problem setting."}
+            </p>
+          )}
+          <div className="grid items-start gap-5 pt-6 xl:grid-cols-[minmax(0,1fr)_332px]">
+            <section aria-labelledby="registration-heading" className="min-w-0">
+              <h2 id="registration-heading" className="text-xl font-semibold text-snow">
+                Your place in this round
+              </h2>
+              <div className="pt-3">
+                <RegistrationArea round={round} now={now} session={session} reload={reload} />
+              </div>
+            </section>
+            <RoundFacts round={round} />
+          </div>
+        </>
       )}
     </div>
   );
@@ -192,64 +175,99 @@ function RoundDetails({
  * is_admin). This preview therefore only ever renders for a signed-in admin,
  * and replaces the registration dead end with the actual problem statements.
  */
-function AdminPreview({ round }: { round: RoundOverview }) {
+function AdminPreview({ round, myUserId }: { round: RoundOverview; myUserId: string | null }) {
   const load = useCallback(
     () => unwrap(supabase().rpc("get_round_problems", { p_round_id: round.id })) as Promise<SolveProblem[]>,
     [round.id],
   );
   const { state, reload } = useLoad(`admin-preview-problems:${round.id}`, load);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : (location.hash.match(/^#problem-([A-Z])$/)?.[1] ?? null),
+  );
+  const select = useCallback((letter: string) => {
+    setSelected(letter);
+    history.replaceState(null, "", `#problem-${letter}`);
+  }, []);
+  const problems = state.status === "ready" ? state.data : [];
+  const current = problems.find((p) => p.letter === selected) ?? problems[0];
+  useProblemKeys(problems, current?.letter ?? "", select);
 
   return (
-    <section aria-labelledby="admin-preview-heading" className="space-y-5">
-      <div className="space-y-2">
-        <h2 id="admin-preview-heading" className="font-serif text-3xl text-snow">
-          Problem statements
-        </h2>
-        <p className="max-w-2xl text-sm text-fog">
-          Lettered problems exactly as solvers will see them. Answers and reference solutions stay in the{" "}
-          <Link href={adminRoundPath(round.id)} className="text-snow underline-offset-4 hover:underline">
-            organizer console
-          </Link>
-          , where you can also change the phase and round details. No registration is needed — or possible —
-          while the round is in draft.
-        </p>
-      </div>
+    <section aria-labelledby="admin-preview-heading">
+      <h2 id="admin-preview-heading" className="sr-only">
+        Problem statements — organizer preview
+      </h2>
+      <p className="mt-3 border-l-2 border-human/60 bg-human/[0.06] px-3.5 py-2 text-[13px] text-fog">
+        <span className="font-medium text-human">Organizer preview.</span> Only organizers can see this draft
+        round; contestants and the public get “round not found”. This is exactly the solver workspace — answers
+        and reference solutions stay in the{" "}
+        <Link href={adminRoundPath(round.id)} className="text-snow underline-offset-4 hover:underline">
+          organizer console
+        </Link>
+        . No registration is needed, or possible, while the round is in draft.
+      </p>
       {state.status === "loading" ? (
-        <Loading label="Loading problem statements…" />
+        <div className="pt-6">
+          <Loading label="Loading problem statements…" />
+        </div>
       ) : state.status === "error" ? (
-        <div className="max-w-md space-y-4">
+        <div className="max-w-md space-y-4 pt-6">
           <Notice tone="error">{state.error.message}</Notice>
           <SecondaryButton type="button" onClick={reload}>
             Try again
           </SecondaryButton>
         </div>
       ) : state.data.length === 0 ? (
-        <Notice tone="info">
-          No lettered problems yet ({plural(round.problems_submitted, "problem")} submitted).{" "}
-          {round.problems_submitted === 0
-            ? "Nothing has been submitted to this round, so there is no statement to preview."
-            : "Submitted problems appear here once they are lettered in the organizer console."}
-        </Notice>
+        <div className="grid items-start gap-5 pt-5 xl:grid-cols-[minmax(0,1fr)_332px]">
+          <Notice tone="info">
+            No lettered problems yet ({plural(round.problems_submitted, "problem")} submitted).{" "}
+            {round.problems_submitted === 0
+              ? "Nothing has been submitted to this round, so there is no statement to preview."
+              : "Submitted problems appear here once they are lettered in the organizer console."}
+          </Notice>
+          <RoundFacts round={round} />
+        </div>
       ) : (
-        (() => {
-          const current = state.data.find((p) => p.letter === selected) ?? state.data[0];
-          return (
-            <div>
-              <ProblemTabs problems={state.data} selected={current.letter} onSelect={setSelected} />
-              <div className="mt-8">
-                <ProblemView key={current.problem_id} problem={current}>
-                  <p className="mt-10 rounded-lg border border-white/12 bg-white/[0.02] px-5 py-4 font-mono text-[13px] text-fog">
-                    Format: <span className="text-snow">{current.answer_format}</span>
-                    <span className="mt-1 block font-sans text-sm">
-                      Organizer preview — the submission box appears here for solvers while the round is live.
-                    </span>
-                  </p>
-                </ProblemView>
+        <WorkspaceGrid
+          nav={<ProblemNav problems={state.data} selected={current.letter} onSelect={select} />}
+          main={
+            <>
+              <ProblemTabs problems={state.data} selected={current.letter} onSelect={select} />
+              <div className="pt-4 xl:pt-0">
+                <ProblemView key={current.problem_id} problem={current} />
               </div>
-            </div>
-          );
-        })()
+            </>
+          }
+          rail={
+            <>
+              <RailPanel title={`Submit · ${current.letter}`}>
+                <p className="font-mono text-[12px] leading-relaxed text-fog">
+                  Format: <span className="text-snow">{current.answer_format}</span>
+                </p>
+                <p className="mt-3 text-[13px] leading-relaxed text-fog">
+                  Organizer preview — the submission box appears here for solvers while the round is live.
+                </p>
+                <Link href={solvePath(round.id)} className={`${secondaryLinkClass} mt-3 w-full rounded-md`}>
+                  Open solve room preview
+                </Link>
+              </RailPanel>
+              <RailPanel
+                title="Standings"
+                action={
+                  <Link
+                    href={standingsPath(round.id)}
+                    className="text-[12px] text-machine underline-offset-4 hover:underline"
+                  >
+                    Full table
+                  </Link>
+                }
+              >
+                <StandingsTable roundId={round.id} myUserId={myUserId} compact />
+              </RailPanel>
+              <RoundFacts round={round} />
+            </>
+          }
+        />
       )}
     </section>
   );

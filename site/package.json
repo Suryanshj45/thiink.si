@@ -10,7 +10,8 @@
     "build": "next build",
     "preview": "node scripts/preview.mjs",
     "lint": "eslint",
-    "check:admin-preview": "node scripts/check-admin-preview.mjs"
+    "check:admin-preview": "node scripts/check-admin-preview.mjs",
+    "check:workspace": "node scripts/check-contest-workspace.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
