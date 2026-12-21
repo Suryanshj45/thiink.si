@@ -11,6 +11,7 @@ import {
   useProblemKeys,
   WorkspaceGrid,
 } from "@/components/arena/ContestWorkspace";
+import { DecisionLogForm } from "@/components/arena/DecisionLogForm";
 import { ProblemTabs, ProblemView } from "@/components/arena/ProblemView";
 import { StandingsTable } from "@/components/arena/StandingsTable";
 import {
@@ -150,6 +151,14 @@ function Room({
             </div>
           ) : null}
           <Problems round={round} live={live} session={session} myUserId={myUserId} />
+          {round.ai_allowed && session.status === "signed_in" && (
+            <div className="pt-12">
+              <DecisionLogForm
+                roundId={round.id}
+                editable={live || (ends !== null && now <= ends + 24 * 60 * 60 * 1000 && round.phase !== "draft")}
+              />
+            </div>
+          )}
           {round.phase === "finished" && <FinishedStats roundId={round.id} />}
         </>
       )}

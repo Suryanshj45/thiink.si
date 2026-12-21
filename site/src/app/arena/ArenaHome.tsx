@@ -27,38 +27,11 @@ export function ArenaHome() {
 
   return (
     <div className="space-y-16">
-      <header className="max-w-3xl space-y-4">
-        <p className="eyebrow">thiink.si Arena</p>
-        <h1 className="display-1 text-snow">
-          Can you out-thiink <span className="bg-duo bg-clip-text text-transparent">the machine?</span>
-        </h1>
-        <p className="lead max-w-2xl">
-          Weekly rounds training the human intelligence AI can&apos;t fake: research-style problems where human + AI
-          is measured against a published AI-only baseline, alongside classic no-AI rounds. A board that means more
-          as the machines get smarter.
-        </p>
-        <FeaturedRound signedOut={session.status === "signed_out"} />
-        <div className="flex flex-wrap gap-3 pt-1">
-          {session.status === "signed_out" && (
-            <>
-              <Link href="/signup/?next=%2Farena%2F" className={primaryLinkClass}>
-                Create an account
-              </Link>
-              <Link href="/signin/?next=%2Farena%2F" className={secondaryLinkClass}>
-                Sign in
-              </Link>
-            </>
-          )}
-          <Link href="/rules/" className={secondaryLinkClass}>
-            Arena rules
-          </Link>
-        </div>
-      </header>
 
       {session.status === "unconfigured" ? (
         <Notice tone="info">Rounds show up here once the contest platform is connected.</Notice>
       ) : state.status === "loading" ? (
-        <Loading label="Loading rounds…" />
+        <Loading label="Loading live round status…" />
       ) : state.status === "error" ? (
         <div className="max-w-md space-y-4">
           <Notice tone="error">{state.error.message}</Notice>
@@ -67,7 +40,7 @@ export function ArenaHome() {
           </SecondaryButton>
         </div>
       ) : (
-        <RoundSections rounds={state.data} now={now} />
+        <RoundSections rounds={state.data.filter((r) => r.kind !== "round_zero")} now={now} />
       )}
 
       <section aria-labelledby="how-heading" className="space-y-4">
@@ -106,47 +79,6 @@ export function ArenaHome() {
         </div>
       </section>
     </div>
-  );
-}
-
-function FeaturedRound({ signedOut }: { signedOut: boolean }) {
-  return (
-    <section aria-labelledby="round1-heading" className="card p-6 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="eyebrow">Round 1 · Calibration round</p>
-          <h2 id="round1-heading" className="display-2 mt-2 text-snow">Break the AI</h2>
-        </div>
-        <span className="text-sm text-fog">AI allowed</span>
-      </div>
-      <p className="mt-3 max-w-2xl leading-relaxed text-fog">
-        Registration opens <strong className="text-snow">7 January 2027</strong>. Solving runs{" "}
-        <strong className="text-snow">9 January 10:00 IST → 11 January 10:00 IST</strong>. The AI-only
-        baseline is <strong className="text-snow">6,257 / 7,500 (83%)</strong> — published before you start,
-        not hidden until after.
-      </p>
-      <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-        {[
-          ["5 tasks", "Counterexample to failure classification"],
-          ["~4 hours", "Of focused work inside a 48-hour window"],
-          ["9,500 total", "Tasks + decision log + live defence"],
-        ].map(([value, label]) => (
-          <div key={value} className="border-t border-white/10 pt-4">
-            <dt className="sr-only">{label}</dt>
-            <dd className="text-2xl font-semibold tracking-tight text-snow">{value}</dd>
-            <dd className="mt-1 text-fog">{label}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-6 flex flex-wrap gap-3">
-        {signedOut ? (
-          <Link href="/signup/?next=%2Farena%2F" className={primaryLinkClass}>Create account for Round 1</Link>
-        ) : (
-          <Link href="/manifesto/" className={primaryLinkClass}>Why Round 1 is calibrated this way</Link>
-        )}
-        <Link href="/rules/" className={secondaryLinkClass}>Read the rules</Link>
-      </div>
-    </section>
   );
 }
 
