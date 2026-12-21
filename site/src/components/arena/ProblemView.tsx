@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { StatusBadge, statusMeta } from "./ContestWorkspace";
 import { ProblemImage } from "./ProblemImage";
 import { ProblemStatement } from "./ProblemStatement";
 import { fieldLabel, plural, type SolveProblem } from "@/lib/rounds";
@@ -22,7 +23,7 @@ export function ProblemView({
     <article id={`problem-${problem.letter}`} className="scroll-mt-36">
       <header className="border-b border-white/10 pb-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="grid size-8 shrink-0 translate-y-1 place-items-center rounded-sm bg-machine/12 font-mono text-base font-semibold text-machine">
+          <span aria-hidden className={`grid size-8 shrink-0 translate-y-1 place-items-center rounded-sm font-mono text-base font-semibold ring-1 ring-inset ${statusMeta(status).chip}`}>
             {problem.letter}
           </span>
           <h2 className="min-w-0 flex-1 text-xl font-semibold leading-tight text-snow sm:text-2xl">
@@ -38,8 +39,8 @@ export function ProblemView({
           <span>
             Answer: <span className="normal-case tracking-normal text-snow/80">{problem.answer_format}</span>
           </span>
-          {status === "accepted" && <span className="text-emerald-300">✓ solved by you</span>}
-          {status === "wrong" && <span className="text-rose-300">✗ tried — last submission counts</span>}
+          <StatusBadge status={status} />
+          {status === "wrong" && <span className="normal-case tracking-normal">last submission counts</span>}
         </p>
       </header>
 
@@ -83,8 +84,9 @@ export function ProblemTabs({
           >
             <span className={active ? "font-semibold text-machine" : undefined}>{p.letter}</span>
             {p.points !== null && <span className="text-[11px] text-fog">{p.points}</span>}
-            {verdict === "accepted" && <span aria-label="solved" className="text-emerald-300">✓</span>}
-            {verdict === "wrong" && <span aria-label="tried" className="text-rose-300">✗</span>}
+            <span aria-hidden className={`grid size-5 place-items-center rounded-sm text-[11px] ring-1 ring-inset ${statusMeta(verdict).chip}`}>
+              {statusMeta(verdict).icon}
+            </span>
           </button>
         );
       })}

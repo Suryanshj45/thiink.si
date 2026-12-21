@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { Loading, Notice, SecondaryButton } from "@/components/arena/form";
+import { Loading, Notice, SecondaryButton, Skeleton } from "@/components/arena/form";
 import { plural, unwrap, useLoad, type Standing } from "@/lib/rounds";
 import { supabase } from "@/lib/supabase";
 
@@ -18,25 +18,28 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
   );
   const { state, reload, reloading } = useLoad(`standings:${roundId}`, load);
 
-  if (state.status === "loading") return compact ? <p className="text-[13px] text-fog">Loading standings…</p> : <Loading label="Loading standings…" />;
+  if (state.status === "loading") return compact ? <Skeleton rows={4} label="Loading standings…" /> : <Loading label="Loading standings…" />;
   if (state.status === "error") {
     if (state.error.code === "round_not_started") {
       return <p className={compact ? "text-[13px] text-fog" : "text-fog"}>Standings open when the solve round starts.</p>;
     }
     return (
-      <div className="space-y-4">
+      <div className={compact ? "space-y-3" : "space-y-4"}>
         <Notice tone="error">{state.error.message}</Notice>
-        <SecondaryButton type="button" onClick={reload}>
-          Try again
+        <SecondaryButton type="button" onClick={reload} disabled={reloading}>
+          {reloading ? "Retrying…" : "Try again"}
         </SecondaryButton>
       </div>
     );
   }
   if (state.data.length === 0) {
     return (
-      <p className={compact ? "text-[13px] text-fog" : "text-fog"}>
-        {compact ? "No submissions yet." : "No answers yet. The first accepted answer takes the lead — it could be yours."}
-      </p>
+      <div className="rounded-md border border-dashed border-white/12 px-3.5 py-4 text-center">
+        <p aria-hidden className="font-mono text-lg text-fog/70">○</p>
+        <p className={compact ? "mt-1 text-[13px] text-fog" : "mt-1 text-fog"}>
+          {compact ? "No submissions yet — first answer takes the lead." : "No answers yet. The first accepted answer takes the lead — it could be yours."}
+        </p>
+      </div>
     );
   }
 
@@ -56,14 +59,14 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
             {state.data.slice(0, 8).map((row) => {
               const mine = myUserId !== null && row.user_id === myUserId;
               return (
-                <tr key={row.user_id} className={`border-b border-white/[0.05] last:border-0 ${mine ? "bg-machine/[0.08]" : ""}`}>
-                  <td className="py-1.5 pr-2 font-mono text-fog">{row.rank}</td>
+                <tr key={row.user_id} className={`border-b border-white/[0.05] transition-colors last:border-0 hover:bg-white/[0.04] ${mine ? "bg-machine/[0.08]" : ""}`}>
+                  <td className={`py-1.5 pr-2 font-mono tabular-nums ${row.rank <= 3 ? "font-semibold text-human" : "text-fog"}`}>{row.rank}</td>
                   <td className="max-w-0 truncate py-1.5 pr-2 text-snow">
                     @{row.handle}
                     {mine && <span className="ml-1.5 text-[11px] text-machine">you</span>}
                   </td>
-                  <td className="py-1.5 pr-2 text-right font-medium text-snow">{row.solved}</td>
-                  <td className="py-1.5 text-right text-fog">{row.penalty_minutes}m</td>
+                  <td className="py-1.5 pr-2 text-right font-medium tabular-nums text-snow">{row.solved}</td>
+                  <td className="py-1.5 text-right tabular-nums text-fog">{row.penalty_minutes}m</td>
                 </tr>
               );
             })}
@@ -92,8 +95,8 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
             {state.data.map((row) => {
               const mine = myUserId !== null && row.user_id === myUserId;
               return (
-                <tr key={row.user_id} className={mine ? "bg-machine/[0.08]" : undefined}>
-                  <td className="px-4 py-3 font-mono text-fog">{row.rank}</td>
+                <tr key={row.user_id} className={`transition-colors hover:bg-white/[0.04] ${mine ? "bg-machine/[0.08]" : ""}`}>
+                  <td className={`px-4 py-3 font-mono tabular-nums ${row.rank <= 3 ? "font-semibold text-human" : "text-fog"}`}>{row.rank}</td>
                   <td className="px-4 py-3">
                     <span className={mine ? "font-medium text-snow" : "text-snow"}>@{row.handle}</span>
                     {mine && <span className="ml-2 text-xs text-machine">you</span>}
@@ -102,8 +105,8 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
                       {row.solver_rating !== null ? ` · ${row.solver_rating}` : " · unrated"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right font-medium text-snow">{row.solved}</td>
-                  <td className="px-4 py-3 text-right text-fog">{row.penalty_minutes} min</td>
+                  <td className="px-4 py-3 text-right font-medium tabular-nums text-snow">{row.solved}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-fog">{row.penalty_minutes} min</td>
                 </tr>
               );
             })}

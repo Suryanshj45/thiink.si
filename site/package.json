@@ -11,7 +11,8 @@
     "preview": "node scripts/preview.mjs",
     "lint": "eslint",
     "check:admin-preview": "node scripts/check-admin-preview.mjs",
-    "check:workspace": "node scripts/check-contest-workspace.mjs"
+    "check:workspace": "node scripts/check-contest-workspace.mjs",
+    "check:ux-polish": "node scripts/check-contest-ux-polish.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

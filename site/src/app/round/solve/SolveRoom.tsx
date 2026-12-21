@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import {
   ContestHeader,
   ProblemNav,
+  ProgressStrip,
+  StatusBadge,
   RailPanel,
   RoundFacts,
   useProblemKeys,
@@ -18,6 +20,7 @@ import {
   Loading,
   Notice,
   PrimaryButton,
+  Skeleton,
   SecondaryButton,
   inputClass,
   primaryLinkClass,
@@ -308,7 +311,14 @@ function Problems({
   const current = problems.find((p) => p.letter === selected) ?? problems[0];
   useProblemKeys(problems, current?.letter ?? "", select);
 
-  if (state.status === "loading") return <div className="pt-6"><Loading label="Unsealing problems…" /></div>;
+  if (state.status === "loading")
+    return (
+      <div className="grid items-start gap-5 pt-5 xl:grid-cols-[248px_minmax(0,1fr)_332px]" aria-busy="true">
+        <div className="hidden xl:block"><Skeleton rows={6} label="Unsealing problems…" /></div>
+        <Skeleton rows={8} label="Unsealing problems…" />
+        <Skeleton rows={5} label="Loading submit panel…" />
+      </div>
+    );
   if (state.status === "error") {
     return (
       <div className="max-w-md space-y-4 pt-6">
@@ -340,6 +350,9 @@ function Problems({
         }
         main={
           <>
+            <div className="pb-2 xl:hidden">
+              <ProgressStrip problems={state.data} selected={current.letter} verdicts={verdictMap} onSelect={select} />
+            </div>
             <ProblemTabs problems={state.data} selected={current.letter} verdicts={verdictMap} onSelect={select} />
             <div className="pt-4 xl:pt-0">
               <ProblemView key={current.problem_id} problem={current} status={verdictOf(current)} />
@@ -394,6 +407,7 @@ function SubmitPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [justSent, setJustSent] = useState<"accepted" | "wrong" | null>(null);
+  const [lastSent, setLastSent] = useState<{ answer: string; at: Date; verdict: "accepted" | "wrong" } | null>(null);
   const accepted = verdict === "accepted";
   const registered = round.my_registration?.as_solver ?? false;
 
@@ -413,6 +427,7 @@ function SubmitPanel({
       const v = result === "accepted" ? "accepted" : "wrong";
       onVerdict(v);
       setJustSent(v);
+      setLastSent({ answer: answer.trim(), at: new Date(), verdict: v });
       if (v === "accepted") setAnswer("");
     } catch (err) {
       setError(errorMessage(err));
@@ -424,14 +439,27 @@ function SubmitPanel({
   return (
     <RailPanel
       title={`Submit · ${problem.letter}`}
-      className="sticky bottom-3 z-20 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.8)] xl:static xl:shadow-none"
+      action={<StatusBadge status={verdict} />}
+      className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 max-h-[70dvh] overflow-y-auto bg-ink-2 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.8)] contest-scroll xl:static xl:max-h-none xl:overflow-visible xl:shadow-none"
     >
       <p className="font-mono text-[12px] leading-relaxed text-fog">
         Format: <span className="text-snow">{problem.answer_format}</span>
       </p>
+      {round.ai_allowed && (
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-sm bg-human/10 px-1.5 py-px font-mono text-[10px] font-medium uppercase tracking-wider text-human ring-1 ring-inset ring-human/30">
+          Provisional verdict · final scoring offline
+        </p>
+      )}
       <div className="mt-3">
         {accepted ? (
-          <Notice tone="success">Accepted. You out-thought the machine on this one.</Notice>
+          <div className="space-y-3">
+            <Notice tone="success">✓ Accepted. You out-thought the machine on this one.</Notice>
+            {lastSent && (
+              <p className="text-[12px] text-fog">
+                Submitted {lastSent.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.
+              </p>
+            )}
+          </div>
         ) : !live ? (
           <p className="text-[13px] leading-relaxed text-fog">
             {round.phase === "finished"
@@ -459,10 +487,18 @@ function SubmitPanel({
             </Link>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-3">
-            <label htmlFor={`answer-${problem.problem_id}`} className="block text-[13px] font-medium text-snow">
-              Your answer
-            </label>
+          <form onSubmit={onSubmit} className="space-y-3" aria-busy={busy || undefined}>
+            <div className="flex items-baseline justify-between gap-2">
+              <label htmlFor={`answer-${problem.problem_id}`} className="block text-[13px] font-medium text-snow">
+                Your answer
+              </label>
+              <span
+                aria-live="polite"
+                className={`font-mono text-[11px] tabular-nums ${answer.length >= 190 ? "font-semibold text-amber-300" : "text-fog"}`}
+              >
+                {answer.length}/200
+              </span>
+            </div>
             <input
               id={`answer-${problem.problem_id}`}
               value={answer}
@@ -472,12 +508,29 @@ function SubmitPanel({
               }}
               maxLength={200}
               autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              aria-describedby={`answer-hint-${problem.problem_id}${error ? ` answer-error-${problem.problem_id}` : ""}`}
+              aria-invalid={error ? true : undefined}
               placeholder={problem.answer_format}
               className={`${inputClass} rounded-md px-3 py-2.5 font-mono text-sm`}
             />
-            <PrimaryButton type="submit" busy={busy} className="rounded-md py-2.5">
-              {busy ? "Checking…" : "Submit answer"}
+            <p id={`answer-hint-${problem.problem_id}`} className="text-[12px] leading-relaxed text-fog">
+              Exactly in the format above, at most 200 characters. Your last submission per problem counts.
+            </p>
+            <PrimaryButton type="submit" busy={busy} disabled={!answer.trim()} className="rounded-md py-2.5">
+              {busy ? "Checking…" : verdict === "wrong" ? "Resubmit answer" : "Submit answer"}
             </PrimaryButton>
+            {lastSent && (
+              <p className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-[12px] leading-relaxed text-fog">
+                <span className="font-medium text-snow">Last submission</span>{" "}
+                {lastSent.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })} ·{" "}
+                {lastSent.verdict === "accepted" ? "✓ accepted" : round.ai_allowed ? "! recorded, provisional" : "✗ wrong"}
+                <span className="mt-1 block truncate font-mono text-snow/80" title={lastSent.answer}>
+                  {lastSent.answer}
+                </span>
+              </p>
+            )}
             {round.ai_allowed && (
               <p className="text-[12px] leading-relaxed text-fog">
                 Provisional verdict — final scoring is offline, last submission counts. Keep your decision log.
@@ -492,7 +545,11 @@ function SubmitPanel({
               ) : (
                 <Notice tone="error">Wrong answer — that try costs 10 penalty minutes. Think again; you can retry.</Notice>
               ))}
-            {error && <Notice tone="error">{error}</Notice>}
+            {error && (
+              <div id={`answer-error-${problem.problem_id}`}>
+                <Notice tone="error">{error}</Notice>
+              </div>
+            )}
           </form>
         )}
       </div>
