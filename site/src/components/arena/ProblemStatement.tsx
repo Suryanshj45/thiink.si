@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 
 /**
  * Renders a plain-text problem statement the way a contest page should:
@@ -108,6 +110,35 @@ function SectionHeading({ children }: { children: ReactNode }) {
   );
 }
 
+function CopyBlock({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  }
+  return (
+    <div className="group relative mt-3">
+      <pre className="w-full overflow-x-auto rounded-md border border-white/10 bg-black/50 px-3.5 py-3 pr-20 font-mono text-[13px] leading-relaxed text-snow contest-scroll">
+        {text}
+      </pre>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={`Copy ${label}`}
+        className="absolute right-2 top-2 rounded-sm border border-white/12 bg-ink-2/90 px-2 py-1 font-mono text-[11px] text-fog transition hover:border-white/30 hover:text-snow focus-visible:outline-2 focus-visible:outline-machine"
+      >
+        {copied ? "Copied ✓" : "Copy"}
+      </button>
+      <span aria-live="polite" className="sr-only">{copied ? `${label} copied` : ""}</span>
+    </div>
+  );
+}
+
 export function ProblemStatement({ statement, title }: { statement: string; title?: string }) {
   const blocks = parse(statement, title);
   return (
@@ -141,29 +172,27 @@ export function ProblemStatement({ statement, title }: { statement: string; titl
             );
           case "rows":
             return (
-              <div key={i} className="mt-3 w-full overflow-hidden rounded-md border border-white/10">
-                {block.items.map((item, j) => (
-                  <div
-                    key={j}
-                    className={`flex gap-4 px-3.5 py-2 text-[14px] leading-relaxed ${j % 2 ? "bg-white/[0.015]" : ""} ${j ? "border-t border-white/[0.06]" : ""}`}
-                  >
-                    <span className="w-9 shrink-0 pt-px text-right font-mono text-[13px] font-medium text-machine">
-                      {item.id}
-                    </span>
-                    <span className="min-w-0">{item.text}</span>
-                  </div>
-                ))}
+              <div key={i} className="mt-3">
+                {block.items.length > 10 && (
+                  <p className="pb-1.5 font-mono text-[11px] tabular-nums text-fog/80">{block.items.length} rows</p>
+                )}
+                <div className="w-full overflow-x-auto rounded-md border border-white/10 contest-scroll">
+                  {block.items.map((item, j) => (
+                    <div
+                      key={j}
+                      className={`flex min-w-[32rem] gap-4 px-3.5 py-2 text-[14px] leading-relaxed transition-colors hover:bg-machine/[0.05] ${j % 2 ? "bg-white/[0.025]" : "bg-transparent"} ${j ? "border-t border-white/[0.06]" : ""}`}
+                    >
+                      <span className="sticky left-0 w-10 shrink-0 bg-ink py-px pr-1 text-right font-mono text-[13px] font-semibold tabular-nums text-machine">
+                        {item.id}
+                      </span>
+                      <span className="min-w-0">{item.text}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             );
           case "code":
-            return (
-              <pre
-                key={i}
-                className="mt-3 w-full overflow-x-auto rounded-md border border-white/10 bg-black/50 px-3.5 py-3 font-mono text-[13px] leading-relaxed text-snow"
-              >
-                {block.text}
-              </pre>
-            );
+            return <CopyBlock key={i} text={block.text} label="code block" />;
           case "scoring":
             return (
               <div key={i} className="mt-6">
@@ -175,9 +204,7 @@ export function ProblemStatement({ statement, title }: { statement: string; titl
             return (
               <div key={i} className="mt-6">
                 <SectionHeading>Submission</SectionHeading>
-                <p className="mt-3 w-full overflow-x-auto rounded-md border border-white/10 bg-black/50 px-3.5 py-3 font-mono text-[13px] text-snow">
-                  {block.text}
-                </p>
+                <CopyBlock text={block.text} label="answer format" />
               </div>
             );
         }

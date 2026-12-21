@@ -136,6 +136,23 @@ export function AuthCard({
   );
 }
 
+/** Shimmer-free skeleton rows for contest panels (reduced-motion safe). */
+export function Skeleton({ rows = 4, label = "Loading…" }: { rows?: number; label?: string }) {
+  return (
+    <div role="status" aria-label={label} className="space-y-2">
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i}
+          aria-hidden
+          className="h-4 rounded-sm bg-white/[0.06] motion-safe:animate-pulse"
+          style={{ width: `${92 - i * 11}%` }}
+        />
+      ))}
+      <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
     <p role="status" className="flex items-center gap-3 text-sm text-fog">
