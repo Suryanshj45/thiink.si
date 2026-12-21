@@ -5,17 +5,16 @@ export const site = {
   url,
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   displayUrl: url.replace(/^https?:\/\//, ""),
-  tagline: "Two minds. One future.",
+  tagline: "Codeforces for ML.",
   description:
-    "Train the human intelligence AI can't fake. Weekly Arena rounds measured against a published AI baseline, plus a brief, daily puzzle and the SI Clock.",
+    "Codeforces for ML: learn machine learning basics to advanced through rated, creative contests with teaching editorials, topic mastery and a published AI baseline. Company-cracking focused, no job guarantees.",
   handle: "@thiinksi",
   contact: "hello@thiink.si",
   nav: [
     { label: "Arena", href: "/arena/" },
     { label: "Manifesto", href: "/manifesto/" },
     { label: "Rules", href: "/rules/" },
-    { label: "Daily", href: "/#daily" },
-    { label: "The Brief", href: "/#brief" },
+    { label: "Curriculum", href: "/#curriculum" },
   ],
   socials: [
     { label: "X", href: "https://x.com/thiinksi" },

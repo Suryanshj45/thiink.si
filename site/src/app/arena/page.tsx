@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArenaShell } from "@/components/arena/ArenaShell";
 import { primaryLinkClass, secondaryLinkClass } from "@/components/arena/form";
+import { CompanyTracks, CurriculumList } from "@/components/MLCurriculum";
 import { ArenaHome } from "./ArenaHome";
 
 export const metadata: Metadata = {
   title: "Arena",
   description:
-    "thiink.si Arena: research-style rounds training human judgment, scored against a published AI-only baseline. Round 1: Break the AI, registration 7 January 2027, solving 9–11 January 2027.",
+    "thiink.si Arena — Codeforces for ML: rated, creative machine-learning contests from basics to advanced, with teaching editorials, topic mastery and a published AI baseline. Round 1 Break the AI calibration opener, registration 7 January 2027.",
 };
 
 const TASKS = [
@@ -19,11 +20,11 @@ const TASKS = [
 ] as const;
 
 const FAQ = [
-  ["Is AI allowed?", "Yes — Round 1 is AI-allowed. Declare the models and tools you used in your decision log. The skill being trained is human judgment with AI."],
+  ["Is AI allowed?", "Yes — AI tools are allowed and declared in your decision log, because ML work in companies is AI-assisted. We measure the human directing the machine, against a published AI baseline."],
   ["What is the AI baseline?", "6,257 / 7,500 (83%): median of 3 blind tries per task, statements only, tools and code allowed, one model family. Published before solving opens. We do not claim the problems are AI-proof."],
   ["How much time does it take?", "About four hours of focused work inside the 48-hour window, plus a decision log."],
   ["How is it scored?", "Tasks 7,500 offline + decision log 1,000 (required for top-10 eligibility) + live defence 1,000 for the top 10. In-platform verdicts are provisional."],
-  ["Is there a prize or a job at the end?", "No cash prize and no job promise. Recognition, a per-task profile and editorial credit — and an honest measure of where you stand against the machine."],
+  ["Is there a prize or a job at the end?", "No cash prize, no job guarantee and no AI-proof claims. You get rating, topic mastery, editorial credit and an honest measure of ML skill and interview readiness."],
 ] as const;
 
 /**
@@ -35,12 +36,14 @@ function StaticRoundOne() {
   return (
     <section aria-labelledby="static-round1-heading" className="space-y-10 pb-16">
       <header className="max-w-3xl space-y-4">
-        <p className="eyebrow">thiink.si Arena · Round 1 · Calibration round</p>
+        <p className="eyebrow">thiink.si Arena · Codeforces for ML · Round 1 calibration opener</p>
         <h1 id="static-round1-heading" className="display-1 text-snow">
           Break the AI
         </h1>
         <p className="lead max-w-2xl">
-          Registration opens <strong className="text-snow">Thursday 7 January 2027</strong>. Solving runs{" "}
+          Learn machine learning basics to advanced through rated, creative contests — editorial,
+          upsolve, topic mastery and rating, built to crack ML roles. First, calibrate against the
+          machine. Registration opens <strong className="text-snow">Thursday 7 January 2027</strong>. Solving runs{" "}
           <strong className="text-snow">Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST</strong>.
           AI tools allowed. Published AI-only baseline: <strong className="text-snow">6,257 / 7,500 (83%)</strong>.
         </p>
@@ -86,6 +89,23 @@ function StaticRoundOne() {
           </dl>
         </section>
       </div>
+
+      <section aria-labelledby="curriculum-heading" className="space-y-6">
+        <header className="max-w-3xl space-y-3">
+          <h2 id="curriculum-heading" className="text-2xl font-semibold tracking-tight text-snow">The ML ladder: L0–L9</h2>
+          <p className="leading-relaxed text-fog">
+            From ML-1 (Probability &amp; Bayes) we climb concept by concept — derive, implement from
+            scratch, debug the model, design the experiment — fortnightly, with a teaching editorial
+            after every round. Company tracks overlay the same ladder; no job guarantees, just
+            measurable skill.
+          </p>
+        </header>
+        <CurriculumList />
+        <div>
+          <h3 className="text-xl font-semibold tracking-tight text-snow">Company tracks</h3>
+          <div className="mt-6"><CompanyTracks /></div>
+        </div>
+      </section>
     </section>
   );
 }

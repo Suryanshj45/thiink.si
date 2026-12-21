@@ -8,8 +8,8 @@ export function Footer() {
       <div className="shell flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
         <div>
           <Wordmark className="text-3xl" />
-          <p className="mt-3 font-serif text-xl italic text-fog">Think twice. Think SI.</p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-fog">Arena rounds training human judgment, measured against a published AI baseline.</p>
+          <p className="mt-3 font-serif text-xl italic text-fog">Codeforces for ML.</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-fog">Rated ML contests teaching machine learning basics to advanced — editorial, topic mastery and rating, measured against a published AI baseline. No job guarantees.</p>
         </div>
         <div className="grid grid-cols-2 gap-x-16 gap-y-3 text-sm sm:flex sm:gap-16">
           <ul className="space-y-1" aria-label="Explore">

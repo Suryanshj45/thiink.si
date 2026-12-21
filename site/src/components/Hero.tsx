@@ -2,9 +2,9 @@ import Link from "next/link";
 import { NeuralField } from "./NeuralField";
 
 const proof = [
-  { value: "83%", label: "AI-only baseline on Round 1 tasks (6,257 / 7,500)" },
-  { value: "5 tasks", label: "Counterexamples, eval design, verifier gaming, spec audit, failure calls" },
-  { value: "48 hours", label: "AI allowed. Decision log required. Top finishers defend live." },
+  { value: "L0–L9", label: "ML curriculum: probability and linear algebra to transformers, evals and research" },
+  { value: "Rated rounds", label: "A–E creative problems, teaching editorial, upsolve queue and topic mastery" },
+  { value: "83%", label: "Published AI baseline on the Round 1 calibration opener (6,257 / 7,500)" },
 ];
 
 export function Hero() {
@@ -32,15 +32,16 @@ export function Hero() {
         </Link>
 
         <h1 className="display-1 mt-8 max-w-4xl">
-          Train the intelligence
+          Codeforces
           <br />
-          <em className="text-duo pr-[0.12em]">AI can’t fake.</em>
+          <em className="text-duo pr-[0.12em]">for ML.</em>
         </h1>
 
         <p className="lead mt-7 max-w-2xl">
-          Codeforces trained us for problems machines couldn’t solve. AI solves most of those now.
-          thiink.si Arena trains what’s next: research-style judgment, measured honestly against a
-          published AI baseline.
+          Learn machine learning the contest way — basics to advanced through rated, creative
+          problems that teach concepts, built to crack ML roles at product companies, AI labs and
+          startups. Editorial after every round. Rating and topic mastery that show exactly where
+          you stand, including against a published AI baseline.
         </p>
 
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -51,10 +52,10 @@ export function Hero() {
             Create account for Round 1
           </Link>
           <Link
-            href="/manifesto/"
+            href="/#curriculum"
             className="btn btn-secondary min-h-12 px-7"
           >
-            Read the manifesto
+            See the curriculum
           </Link>
         </div>
         <p className="mt-4 font-mono text-xs tracking-wide text-white/50">

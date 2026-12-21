@@ -20,7 +20,7 @@ export function GET() {
         }}
       >
         <div style={{ display: "flex", fontSize: 26, letterSpacing: 6, color: "#a3a9ba" }}>
-          THE SUPERINTELLIGENCE BRIEF
+          CODEFORCES FOR ML
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 176, fontWeight: 700, letterSpacing: -8, lineHeight: 1 }}>
@@ -30,14 +30,14 @@ export function GET() {
             <span>nk</span>
             <span style={{ color: "#a3a9ba", fontWeight: 400 }}>.si</span>
           </div>
-          <div style={{ display: "flex", fontSize: 60, marginTop: 28 }}>Two minds. One future.</div>
+          <div style={{ display: "flex", fontSize: 60, marginTop: 28 }}>Learn ML the contest way.</div>
         </div>
         <div style={{ display: "flex", gap: 20, fontSize: 28, color: "#a3a9ba" }}>
-          <span>SI Clock</span>
+          <span>Rated ML rounds</span>
           <span style={{ color: "#ffb547" }}>●</span>
-          <span>Out-thiink the AI</span>
+          <span>Teaching editorials</span>
           <span style={{ color: "#5ee7ff" }}>●</span>
-          <span>Letters to SI</span>
+          <span>Topic mastery</span>
         </div>
       </div>
     ),
