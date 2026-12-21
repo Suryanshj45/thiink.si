@@ -48,7 +48,7 @@ export function SIClock() {
                   <span className="font-mono text-sm text-fog">{s.score}/100</span>
                 </div>
                 <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/8">
-                  <div className="bar-fill bg-duo h-full rounded-full" style={{ width: `${s.score}%` }} />
+                  <div className="bar-fill h-full rounded-full bg-white/70" style={{ width: `${s.score}%` }} />
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-fog">{s.question}</p>
               </li>

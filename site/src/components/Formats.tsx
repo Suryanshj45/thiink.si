@@ -70,7 +70,7 @@ export function Formats() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {formats.map((f, i) => (
           <Reveal key={f.title} delay={(i % 2) * 120}>
-            <article className="group flex h-full flex-col rounded-3xl border border-white/8 bg-white/[0.02] p-8 transition hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.035]">
+            <article className="group flex h-full flex-col card p-8 transition hover:border-white/15 hover:bg-white/[0.035]">
               <div className="flex items-center justify-between">
                 <span className={`grid size-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03] ${f.accent}`}>
                   {f.icon}

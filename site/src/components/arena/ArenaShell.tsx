@@ -19,7 +19,7 @@ export function ArenaShell({
     return (
       <>
         <ArenaNav variant="bar" />
-        <main id="main" className="mx-auto w-full max-w-[1600px] px-3 pb-16 sm:px-5 xl:px-6">
+        <main id="main" className="shell-wide max-w-[1600px] pb-16">
           {!supabaseConfigured && (
             <p role="status" className="mt-4 rounded-md border border-human/30 bg-human/10 px-4 py-3 text-sm text-human">
               The contest platform isn&apos;t connected yet, so accounts are switched off on this build.
@@ -35,10 +35,10 @@ export function ArenaShell({
       <ArenaNav />
       <main
         id="main"
-        className={`mx-auto w-full px-4 pb-24 pt-28 sm:px-6 sm:pt-32 ${width === "narrow" ? "max-w-md" : "max-w-6xl"}`}
+        className={`mx-auto w-full px-6 pb-24 pt-10 sm:pt-14 ${width === "narrow" ? "max-w-[480px]" : "max-w-[1280px]"}`}
       >
         {!supabaseConfigured && (
-          <p role="status" className="mb-6 rounded-xl border border-human/30 bg-human/10 px-4 py-3 text-sm text-human">
+          <p role="status" className="mb-6 rounded-lg border border-human/30 bg-human/10 px-4 py-3 text-sm text-human">
             The contest platform isn&apos;t connected yet, so accounts are switched off on this build.
           </p>
         )}

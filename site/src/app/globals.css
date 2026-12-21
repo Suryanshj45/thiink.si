@@ -171,3 +171,32 @@ footer[id] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- thiink.si design system (site-wide) ----
+   One shell for marketing/app pages, one wider shell for the contest
+   workspace, one prose measure. Serif is display-only; UI is sans.
+   Gradient is an accent (wordmark / one word), never a button fill. */
+:root {
+  --shell: 1280px;
+  --shell-wide: 1600px;
+  --prose: 760px;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --surface: rgb(255 255 255 / 0.025);
+}
+.shell { margin-inline: auto; width: 100%; max-width: var(--shell); padding-inline: 1.5rem; }
+.shell-wide { margin-inline: auto; width: 100%; max-width: var(--shell-wide); padding-inline: 1.5rem; }
+.prose-measure { max-width: var(--prose); }
+.eyebrow { font-family: var(--font-mono), monospace; font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-fog); }
+.display-1 { font-family: var(--font-serif), Georgia, serif; font-size: clamp(2.75rem, 6vw, 4.75rem); line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; }
+.display-2 { font-family: var(--font-serif), Georgia, serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
+.lead { font-size: 1.125rem; line-height: 1.7; color: var(--color-fog); text-wrap: pretty; }
+.btn { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.625rem; padding: 0.625rem 1.25rem; font-size: 0.9375rem; font-weight: 550; transition: background-color .15s, border-color .15s, color .15s; }
+.btn-primary { background: var(--color-snow); color: var(--color-ink); }
+.btn-primary:hover { background: #fff; }
+.btn-secondary { border: 1px solid var(--line-strong); color: var(--color-snow); }
+.btn-secondary:hover { border-color: rgb(255 255 255 / 0.4); background: rgb(255 255 255 / 0.04); }
+.btn-ghost { color: var(--color-fog); }
+.btn-ghost:hover { color: var(--color-snow); background: rgb(255 255 255 / 0.05); }
+.card { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); }
+.ruled { border-top: 1px solid var(--line); }

@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { Wordmark } from "./Wordmark";
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-full px-3 text-sm text-fog transition-colors hover:text-snow";
+  "inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-fog transition-colors hover:bg-white/[0.05] hover:text-snow";
 
 export function Nav() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -26,11 +28,8 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
-      <nav
-        aria-label="Main"
-        className="mx-auto max-w-6xl rounded-[1.75rem] border border-white/10 bg-ink/70 px-3 py-2 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.6)] backdrop-blur-xl sm:rounded-full sm:pl-5 sm:pr-2.5"
-      >
+    <header className="sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/90 backdrop-blur-md">
+      <nav aria-label="Main" className="shell py-2">
         <div className="flex items-center justify-between gap-2">
           <Link href="/" className="inline-flex min-h-11 items-center px-2 text-xl" aria-label="thiink.si home">
             <Wordmark />
@@ -38,7 +37,11 @@ export function Nav() {
           <ul className="hidden items-center lg:flex">
             {site.nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className={linkClass}>
+                <Link
+                  href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  className={`${linkClass} ${pathname === item.href ? "bg-white/[0.06] text-snow" : ""}`}
+                >
                   {item.label}
                 </Link>
               </li>
@@ -50,7 +53,7 @@ export function Nav() {
             </Link>
             <Link
               href="/signup/?next=%2Farena%2F"
-              className="inline-flex min-h-11 items-center rounded-full bg-snow px-4 text-sm font-medium text-ink transition hover:bg-white"
+              className="btn btn-primary min-h-11 px-4 text-sm"
             >
               Join free
             </Link>
@@ -61,7 +64,7 @@ export function Nav() {
               aria-controls={menuId}
               aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => setOpen((o) => !o)}
-              className="inline-flex size-11 items-center justify-center rounded-full text-fog transition hover:bg-white/[0.06] hover:text-snow lg:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-fog transition hover:bg-white/[0.06] hover:text-snow lg:hidden"
             >
               <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current [stroke-width:1.7] [stroke-linecap:round]" aria-hidden="true">
                 {open ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -76,7 +79,7 @@ export function Nav() {
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-11 items-center rounded-xl px-3 text-base text-snow transition hover:bg-white/[0.06]"
+                  className="flex min-h-11 items-center rounded-lg px-3 text-base text-snow transition hover:bg-white/[0.06]"
                 >
                   {item.label}
                 </Link>

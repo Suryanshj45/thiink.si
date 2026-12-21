@@ -86,7 +86,7 @@ function Console() {
     <div className="space-y-10">
       <header className="space-y-3">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">Organizer console</p>
-        <h1 className="font-serif text-4xl leading-tight text-snow sm:text-5xl">Rounds</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-snow sm:text-4xl">Rounds</h1>
         <p className="max-w-2xl text-fog">
           Create a round, move it through its phases, log the model gauntlet and assign human checkers.
           Draft rounds are listed here for organizers only — contestants cannot see them until you move
@@ -96,7 +96,7 @@ function Console() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">
         <section aria-labelledby="rounds-heading" className="space-y-4">
-          <h2 id="rounds-heading" className="font-serif text-3xl text-snow">
+          <h2 id="rounds-heading" className="text-2xl font-semibold tracking-tight text-snow">
             All rounds
           </h2>
           {list}

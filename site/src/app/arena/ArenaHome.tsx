@@ -26,13 +26,13 @@ export function ArenaHome() {
   const now = useNow();
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-16">
       <header className="max-w-3xl space-y-4">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">thiink.si Arena</p>
-        <h1 className="font-serif text-5xl leading-tight text-snow sm:text-6xl">
+        <p className="eyebrow">thiink.si Arena</p>
+        <h1 className="display-1 text-snow">
           Can you out-thiink <span className="bg-duo bg-clip-text text-transparent">the machine?</span>
         </h1>
-        <p className="text-lg text-fog">
+        <p className="lead max-w-2xl">
           Weekly rounds training the human intelligence AI can&apos;t fake: research-style problems where human + AI
           is measured against a published AI-only baseline, alongside classic no-AI rounds. A board that means more
           as the machines get smarter.
@@ -71,7 +71,7 @@ export function ArenaHome() {
       )}
 
       <section aria-labelledby="how-heading" className="space-y-4">
-        <h2 id="how-heading" className="font-serif text-3xl text-snow">
+        <h2 id="how-heading" className="text-2xl font-semibold tracking-tight text-snow">
           How a round works
         </h2>
         <ol className="grid gap-3 sm:grid-cols-3">
@@ -89,7 +89,7 @@ export function ArenaHome() {
               text: "Top finishers defend live. Final standings and an editorial show where humans matched, beat or fell short of the baseline.",
             },
           ].map((step) => (
-            <li key={step.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <li key={step.title} className="border-t border-white/10 pt-5">
               <p className="font-medium text-snow">{step.title}</p>
               <p className="mt-2 text-sm text-fog">{step.text}</p>
             </li>
@@ -97,8 +97,8 @@ export function ArenaHome() {
         </ol>
       </section>
 
-      <section aria-labelledby="scoring-heading" className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
-        <h2 id="scoring-heading" className="font-serif text-3xl text-snow">How scoring stays honest</h2>
+      <section aria-labelledby="scoring-heading" className="border-t border-white/10 pt-8">
+        <h2 id="scoring-heading" className="text-2xl font-semibold tracking-tight text-snow">How scoring stays honest</h2>
         <div className="mt-4 grid gap-4 text-sm leading-relaxed text-fog sm:grid-cols-3">
           <p><strong className="text-snow">Tasks — 7,500.</strong> Five Round 1 tasks, checked offline against sealed criteria. In-platform verdicts are provisional.</p>
           <p><strong className="text-snow">Decision log — 1,000.</strong> Required for top-10 eligibility. We score judgment and verification, not just the final artefact.</p>
@@ -111,13 +111,13 @@ export function ArenaHome() {
 
 function FeaturedRound({ signedOut }: { signedOut: boolean }) {
   return (
-    <section aria-labelledby="round1-heading" className="overflow-hidden rounded-3xl border border-machine/30 bg-machine/[0.05] p-6 sm:p-8">
+    <section aria-labelledby="round1-heading" className="card p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-machine">Round 1 · Calibration round</p>
-          <h2 id="round1-heading" className="mt-2 font-serif text-4xl leading-tight text-snow">Break the AI</h2>
+          <p className="eyebrow">Round 1 · Calibration round</p>
+          <h2 id="round1-heading" className="display-2 mt-2 text-snow">Break the AI</h2>
         </div>
-        <span className="rounded-full border border-machine/50 px-3 py-1 text-xs text-machine">AI allowed</span>
+        <span className="text-sm text-fog">AI allowed</span>
       </div>
       <p className="mt-3 max-w-2xl leading-relaxed text-fog">
         Registration opens <strong className="text-snow">7 January 2027</strong>. Solving runs{" "}
@@ -131,9 +131,9 @@ function FeaturedRound({ signedOut }: { signedOut: boolean }) {
           ["~4 hours", "Of focused work inside a 48-hour window"],
           ["9,500 total", "Tasks + decision log + live defence"],
         ].map(([value, label]) => (
-          <div key={value} className="rounded-2xl border border-white/10 bg-ink/50 p-4">
+          <div key={value} className="border-t border-white/10 pt-4">
             <dt className="sr-only">{label}</dt>
-            <dd className="font-serif text-3xl text-snow">{value}</dd>
+            <dd className="text-2xl font-semibold tracking-tight text-snow">{value}</dd>
             <dd className="mt-1 text-fog">{label}</dd>
           </div>
         ))}
@@ -153,8 +153,8 @@ function FeaturedRound({ signedOut }: { signedOut: boolean }) {
 function RoundSections({ rounds, now }: { rounds: RoundListItem[]; now: number }) {
   if (rounds.length === 0) {
     return (
-      <section className="max-w-2xl space-y-3 rounded-3xl border border-white/10 bg-ink-2/80 p-6 sm:p-8">
-        <h2 className="font-serif text-3xl text-snow">Registration opens 7 January</h2>
+      <section className="card max-w-2xl space-y-3 p-6 sm:p-8">
+        <h2 className="text-2xl font-semibold tracking-tight text-snow">Registration opens 7 January</h2>
         <p className="text-fog">
           Round 1 tasks and the AI baseline are ready. Create an account now so registration is one tap
           when it opens; solving starts 9 January at 10:00 IST.
@@ -191,7 +191,7 @@ function Section({
 }) {
   return (
     <section aria-label={title} className="space-y-4">
-      <h2 className="font-serif text-3xl text-snow">{title}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>
       <ul className="space-y-3">
         {rounds.map((round) => (
           <RoundCard key={round.id} round={round} now={now} live={live} />
@@ -208,16 +208,14 @@ function RoundCard({ round, now, live }: { round: RoundListItem; now: number; li
 
   return (
     <li
-      className={`rounded-3xl border p-5 sm:p-6 ${
-        live ? "border-machine/40 bg-machine/[0.05]" : "border-white/10 bg-white/[0.03]"
-      }`}
+      className={`card p-5 sm:p-6 ${live ? "border-machine/40" : ""}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="font-mono text-xs uppercase tracking-wider text-fog">
             {isZero ? "Round zero" : "Rated round"} · #{round.id}
           </p>
-          <h3 className="mt-1 break-words font-serif text-2xl text-snow">{round.title}</h3>
+          <h3 className="mt-1 break-words text-xl font-semibold tracking-tight text-snow">{round.title}</h3>
         </div>
         <span
           className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs ${

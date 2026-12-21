@@ -87,7 +87,7 @@ export function WaitlistForm({ cta = "Get the brief" }: { cta?: string }) {
         <button
           type="submit"
           disabled={status === "loading"}
-          className="bg-duo rounded-full px-6 py-3 font-medium text-ink transition hover:brightness-110 disabled:opacity-70"
+          className="btn btn-primary px-6 disabled:opacity-70"
         >
           {status === "loading" ? "Joining…" : cta}
         </button>

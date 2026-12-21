@@ -17,7 +17,7 @@ const analyticsEnabled = Boolean(process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN);
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-white/8 py-8">
-      <h2 className="font-serif text-3xl tracking-tight">{title}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>
       <div className="mt-4 space-y-4 leading-relaxed text-fog [&_a]:text-snow [&_a]:underline [&_a]:underline-offset-4 [&_code]:font-mono [&_code]:text-sm [&_code]:text-snow [&_li]:ml-5 [&_li]:list-disc">
         {children}
       </div>
@@ -29,9 +29,9 @@ export default function PrivacyPage() {
   return (
     <>
       <Nav />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-2xl px-6 pb-24 pt-36 outline-none sm:pt-44">
-        <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">Updated {UPDATED}</p>
-        <h1 className="mt-5 font-serif text-6xl leading-[1.02] tracking-tight sm:text-7xl">Privacy</h1>
+      <main id="main" tabIndex={-1} className="shell pb-24 pt-14 outline-none sm:pt-20">
+        <div className="prose-measure"><p className="eyebrow">Updated {UPDATED}</p>
+        <h1 className="display-1 mt-5">Privacy</h1>
         <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
           The short version: thiink.si collects as little as it can. No ads, no tracking cookies, and we never sell
           your data. If you only read the site, we learn almost nothing about you. If you join the arena, we store
@@ -141,6 +141,7 @@ export default function PrivacyPage() {
             </p>
             <p>Two minds. One future. Your data stays yours.</p>
           </Block>
+        </div>
         </div>
       </main>
       <Footer />

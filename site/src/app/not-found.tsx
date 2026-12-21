@@ -29,7 +29,7 @@ export default function NotFound() {
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/#daily"
-              className="bg-duo rounded-full px-6 py-3 font-medium text-ink transition hover:brightness-110"
+              className="btn btn-primary px-6 py-3"
             >
               Play today&apos;s puzzle
             </Link>

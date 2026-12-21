@@ -3,7 +3,7 @@
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const inputClass =
-  "w-full min-w-0 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-base text-snow placeholder:text-white/35 transition focus:border-white/40 focus:outline-none aria-[invalid=true]:border-rose-400/70";
+  "w-full min-w-0 rounded-lg border border-white/15 bg-white/[0.03] px-4 py-3 text-base leading-relaxed text-snow placeholder:text-white/35 transition focus:border-white/40 focus:outline-none aria-[invalid=true]:border-rose-400/70";
 
 export function describedBy(id: string, error?: string | null, hint?: ReactNode) {
   return error ? `${id}-error` : hint ? `${id}-hint` : undefined;
@@ -70,7 +70,7 @@ export function PrimaryButton({
       {...props}
       disabled={busy || props.disabled}
       aria-busy={busy || undefined}
-      className={`w-full rounded-full bg-snow px-6 py-3 font-medium text-ink transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`btn btn-primary w-full px-6 py-3 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       {children}
     </button>
@@ -81,21 +81,19 @@ export function SecondaryButton({ className = "", ...props }: ButtonHTMLAttribut
   return (
     <button
       {...props}
-      className={`rounded-full border border-white/15 px-5 py-2.5 text-sm text-snow transition hover:border-white/35 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`btn btn-secondary px-5 text-sm disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     />
   );
 }
 
-export const primaryLinkClass =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-snow px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-white";
+export const primaryLinkClass = "btn btn-primary text-sm";
 
-export const secondaryLinkClass =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 py-2.5 text-sm text-snow transition hover:border-white/35";
+export const secondaryLinkClass = "btn btn-secondary text-sm";
 
 export function Panel({ title, lead, children }: { title?: ReactNode; lead?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-3xl border border-white/10 bg-ink-2/80 p-5 sm:p-7">
-      {title && <h2 className="font-serif text-3xl leading-tight text-snow">{title}</h2>}
+    <section className="card p-5 sm:p-7">
+      {title && <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>}
       {lead && <p className="mt-2 text-fog">{lead}</p>}
       <div className={title || lead ? "mt-6" : ""}>{children}</div>
     </section>
@@ -109,7 +107,7 @@ export function Notice({ tone, children }: { tone: "error" | "info" | "success";
     success: "border-emerald-400/30 bg-emerald-400/10 text-emerald-100",
   };
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm ${tones[tone]}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border px-4 py-3 text-sm leading-relaxed ${tones[tone]}`}>
       {children}
     </div>
   );
@@ -127,8 +125,8 @@ export function AuthCard({
   footer?: ReactNode;
 }) {
   return (
-    <section className="rounded-3xl border border-white/10 bg-ink-2/80 p-6 sm:p-8">
-      <h1 className="font-serif text-4xl leading-tight text-snow">{title}</h1>
+    <section className="card p-6 sm:p-8">
+      <h1 className="text-3xl font-semibold tracking-tight text-snow">{title}</h1>
       {lead && <p className="mt-2 text-fog">{lead}</p>}
       {children && <div className="mt-8">{children}</div>}
       {footer && <div className="mt-8 border-t border-white/8 pt-6 text-sm text-fog">{footer}</div>}
