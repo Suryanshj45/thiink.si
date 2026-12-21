@@ -146,13 +146,13 @@ function RoundDetails({
             <RoundTimeline round={round} />
           </section>
           {round.phase === "draft" && (
-            <p className="mt-4 border-l-2 border-human/60 bg-human/[0.06] px-3.5 py-2 text-[13px] text-fog">
+            <p className="mt-5 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
               {round.ai_allowed
                 ? "Draft: only organizers can see this round. Registration opens 7 January 2027."
                 : "Draft: only organizers can see this round. Registration opens when it moves to problem setting."}
             </p>
           )}
-          <div className="grid items-start gap-5 pt-6 xl:grid-cols-[minmax(0,1fr)_332px]">
+          <div className="grid items-start gap-10 pt-8 xl:grid-cols-[minmax(0,880px)_288px] xl:justify-center">
             <section aria-labelledby="registration-heading" className="min-w-0">
               <h2 id="registration-heading" className="text-xl font-semibold text-snow">
                 Your place in this round
@@ -197,8 +197,8 @@ function AdminPreview({ round, myUserId }: { round: RoundOverview; myUserId: str
       <h2 id="admin-preview-heading" className="sr-only">
         Problem statements — organizer preview
       </h2>
-      <p className="mt-3 border-l-2 border-human/60 bg-human/[0.06] px-3.5 py-2 text-[13px] text-fog">
-        <span className="font-medium text-human">Organizer preview.</span> Only organizers can see this draft
+      <p className="mt-4 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
+        <span className="font-medium text-snow">Organizer preview.</span> Only organizers can see this draft
         round; contestants and the public get “round not found”. This is exactly the solver workspace — answers
         and reference solutions stay in the{" "}
         <Link href={adminRoundPath(round.id)} className="text-snow underline-offset-4 hover:underline">
@@ -218,7 +218,7 @@ function AdminPreview({ round, myUserId }: { round: RoundOverview; myUserId: str
           </SecondaryButton>
         </div>
       ) : state.data.length === 0 ? (
-        <div className="grid items-start gap-5 pt-5 xl:grid-cols-[minmax(0,1fr)_332px]">
+        <div className="grid items-start gap-10 pt-8 xl:grid-cols-[minmax(0,880px)_288px] xl:justify-center">
           <Notice tone="info">
             No lettered problems yet ({plural(round.problems_submitted, "problem")} submitted).{" "}
             {round.problems_submitted === 0
@@ -233,7 +233,7 @@ function AdminPreview({ round, myUserId }: { round: RoundOverview; myUserId: str
           main={
             <>
               <ProblemTabs problems={state.data} selected={current.letter} onSelect={select} />
-              <div className="pt-4 xl:pt-0">
+              <div className="pt-5 xl:pt-0">
                 <ProblemView key={current.problem_id} problem={current} />
               </div>
             </>
@@ -241,29 +241,29 @@ function AdminPreview({ round, myUserId }: { round: RoundOverview; myUserId: str
           rail={
             <>
               <RailPanel title={`Submit · ${current.letter}`}>
-                <p className="font-mono text-[12px] leading-relaxed text-fog">
+                <p className="text-sm leading-6 text-fog">
                   Format: <span className="text-snow">{current.answer_format}</span>
                 </p>
-                <p className="mt-3 text-[13px] leading-relaxed text-fog">
+                <p className="mt-3 text-sm leading-6 text-fog">
                   Organizer preview — the submission box appears here for solvers while the round is live.
                 </p>
                 <Link href={solvePath(round.id)} className={`${secondaryLinkClass} mt-3 w-full rounded-md`}>
                   Open solve room preview
                 </Link>
               </RailPanel>
-              <RailPanel
-                title="Standings"
-                action={
-                  <Link
-                    href={standingsPath(round.id)}
-                    className="text-[12px] text-machine underline-offset-4 hover:underline"
-                  >
-                    Full table
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-snow/85 marker:hidden hover:text-snow focus-visible:outline-2 focus-visible:outline-machine">
+                  Standings
+                  <span aria-hidden className="text-fog group-open:hidden">+</span>
+                  <span aria-hidden className="hidden text-fog group-open:inline">−</span>
+                </summary>
+                <div className="pt-3">
+                  <StandingsTable roundId={round.id} myUserId={myUserId} compact />
+                  <Link href={standingsPath(round.id)} className="mt-3 inline-block text-sm text-fog underline-offset-4 hover:text-snow hover:underline">
+                    Full standings
                   </Link>
-                }
-              >
-                <StandingsTable roundId={round.id} myUserId={myUserId} compact />
-              </RailPanel>
+                </div>
+              </details>
               <RoundFacts round={round} />
             </>
           }

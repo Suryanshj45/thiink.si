@@ -104,7 +104,7 @@ function parse(statement: string, title?: string): Block[] {
 
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <h4 className="mt-6 border-b border-white/10 pb-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-snow first:mt-0">
+    <h4 className="mt-10 text-sm font-semibold uppercase tracking-[0.08em] text-snow/85 first:mt-0">
       {children}
     </h4>
   );
@@ -122,15 +122,15 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
     }
   }
   return (
-    <div className="group relative mt-3">
-      <pre className="w-full overflow-x-auto rounded-md border border-white/10 bg-black/50 px-3.5 py-3 pr-20 font-mono text-[13px] leading-relaxed text-snow contest-scroll">
+    <div className="group relative mt-4">
+      <pre className="w-full overflow-x-auto rounded-md bg-white/[0.025] px-4 py-3.5 pr-20 font-mono text-[13.5px] leading-7 text-snow/90 contest-scroll">
         {text}
       </pre>
       <button
         type="button"
         onClick={copy}
         aria-label={`Copy ${label}`}
-        className="absolute right-2 top-2 rounded-sm border border-white/12 bg-ink-2/90 px-2 py-1 font-mono text-[11px] text-fog transition hover:border-white/30 hover:text-snow focus-visible:outline-2 focus-visible:outline-machine"
+        className="absolute right-2 top-2 rounded-sm px-2 py-1 font-mono text-[11px] text-fog opacity-0 transition hover:text-snow focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-machine group-hover:opacity-100"
       >
         {copied ? "Copied ✓" : "Copy"}
       </button>
@@ -142,12 +142,12 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
 export function ProblemStatement({ statement, title }: { statement: string; title?: string }) {
   const blocks = parse(statement, title);
   return (
-    <div className="w-full text-[15px] leading-[1.68] text-snow/92">
+    <div className="w-full max-w-[880px] text-[17px] leading-[1.75] text-snow/90">
       {blocks.map((block, i) => {
         switch (block.kind) {
           case "note":
             return (
-              <p key={i} className="mb-5 border-l-2 border-human/50 bg-human/[0.05] px-3.5 py-2.5 text-[13px] leading-relaxed text-fog">
+              <p key={i} className="mb-8 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
                 {block.text}
               </p>
             );
@@ -155,16 +155,16 @@ export function ProblemStatement({ statement, title }: { statement: string; titl
             return <SectionHeading key={i}>{block.text}</SectionHeading>;
           case "para":
             return (
-              <p key={i} className="mt-4 first:mt-0">
+              <p key={i} className="mt-5 first:mt-0">
                 {block.text}
               </p>
             );
           case "bullets":
             return (
-              <ul key={i} className="mt-3 space-y-2">
+              <ul key={i} className="mt-4 space-y-3">
                 {block.items.map((item, j) => (
                   <li key={j} className="flex gap-3">
-                    <span aria-hidden className="mt-[0.65em] size-1 shrink-0 rounded-full bg-machine/70" />
+                    <span aria-hidden className="mt-[0.72em] size-1 shrink-0 rounded-full bg-fog/60" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -172,17 +172,17 @@ export function ProblemStatement({ statement, title }: { statement: string; titl
             );
           case "rows":
             return (
-              <div key={i} className="mt-3">
+              <div key={i} className="mt-4">
                 {block.items.length > 10 && (
-                  <p className="pb-1.5 font-mono text-[11px] tabular-nums text-fog/80">{block.items.length} rows</p>
+                  <p className="pb-2 text-[12px] tabular-nums text-fog">{block.items.length} rows</p>
                 )}
-                <div className="w-full overflow-x-auto rounded-md border border-white/10 contest-scroll">
+                <div className="w-full overflow-x-auto contest-scroll">
                   {block.items.map((item, j) => (
                     <div
                       key={j}
-                      className={`flex min-w-[32rem] gap-4 px-3.5 py-2 text-[14px] leading-relaxed transition-colors hover:bg-machine/[0.05] ${j % 2 ? "bg-white/[0.025]" : "bg-transparent"} ${j ? "border-t border-white/[0.06]" : ""}`}
+                      className={`flex min-w-[30rem] gap-5 px-2 py-3 text-[15px] leading-7 ${j % 2 ? "bg-white/[0.015]" : "bg-transparent"}`}
                     >
-                      <span className="sticky left-0 w-10 shrink-0 bg-ink py-px pr-1 text-right font-mono text-[13px] font-semibold tabular-nums text-machine">
+                      <span className="sticky left-0 w-12 shrink-0 bg-ink py-px pr-2 text-right font-mono text-[13px] tabular-nums text-fog">
                         {item.id}
                       </span>
                       <span className="min-w-0">{item.text}</span>
@@ -195,14 +195,14 @@ export function ProblemStatement({ statement, title }: { statement: string; titl
             return <CopyBlock key={i} text={block.text} label="code block" />;
           case "scoring":
             return (
-              <div key={i} className="mt-6">
+              <div key={i} className="mt-10">
                 <SectionHeading>Scoring</SectionHeading>
-                <p className="mt-3 text-fog">{block.text}</p>
+                <p className="mt-4 text-snow/80">{block.text}</p>
               </div>
             );
           case "format":
             return (
-              <div key={i} className="mt-6">
+              <div key={i} className="mt-10">
                 <SectionHeading>Submission</SectionHeading>
                 <CopyBlock text={block.text} label="answer format" />
               </div>
