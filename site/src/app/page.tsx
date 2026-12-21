@@ -53,12 +53,11 @@ export default function Home() {
 
         <Section
           id="daily"
-          index="05"
+          index="04"
           label="Daily game"
           title={
             <>
-              Out-<span className="text-human">thi</span>
-              <span className="text-machine">ink</span> the AI.
+              Out-<span className="text-human">thi</span><span className="text-machine">ink</span> the AI.
             </>
           }
           intro="One puzzle a day. The kind that trips up people, and has tripped up machines. Beat it, keep your streak, share your score."
@@ -70,7 +69,7 @@ export default function Home() {
 
         <Section
           id="letters"
-          index="04"
+          index="05"
           label="Letters to SI"
           title={
             <>
