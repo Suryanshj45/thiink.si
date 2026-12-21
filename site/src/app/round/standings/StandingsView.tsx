@@ -60,7 +60,9 @@ export function StandingsView() {
           {round.solve_starts_at
             ? `Solve round ${formatWhen(round.solve_starts_at)}${round.solve_ends_at ? ` to ${formatWhen(round.solve_ends_at)}` : ""}.`
             : "The solve date is announced once the problems survive the model gauntlet."}{" "}
-          Every problem here already beat the machines; this board is humans only.
+          {round.ai_allowed
+            ? "AI tools are allowed; final scoring is offline against the published AI-only baseline, plus decision log and defence."
+            : "Every problem here already beat the machines; this board is humans only."}
         </p>
         {adminPreview && (
           <Notice tone="info">
