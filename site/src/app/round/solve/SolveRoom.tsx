@@ -17,6 +17,7 @@ import {
 } from "@/components/arena/form";
 import { withNext } from "@/lib/arena";
 import {
+  adminRoundPath,
   errorMessage,
   fetchRoundOverview,
   fieldLabel,
@@ -97,6 +98,10 @@ function Room({
   const started = starts !== null && now >= starts;
   const live = round.phase === "solving" && started && ends !== null && now <= ends;
   const myUserId = session.status === "signed_in" || session.status === "error" ? session.user.id : null;
+  const isAdmin = session.status === "signed_in" && !!session.profile?.is_admin;
+  // Draft / not-yet-started rounds are sealed in the database for everyone
+  // except organizers, so a preview here can only ever be an admin's.
+  const adminPreview = isAdmin && !live;
 
   return (
     <div className="space-y-12">
@@ -116,10 +121,17 @@ function Room({
           )}
         </div>
         <p className="text-fog">
-          Humans against the machine: every problem here survived the model gauntlet.{" "}
+          {adminPreview
+            ? `Organizer preview — ${round.phase} phase, hidden from contestants and the public. Statements below are exactly what solvers will see; answers are not accepted until the round is live.`
+            : "Humans against the machine: every problem here survived the model gauntlet."}{" "}
           {plural(round.solvers, "solver")} registered.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
+          {isAdmin && (
+            <Link href={adminRoundPath(round.id)} className={primaryLinkClass}>
+              Organizer console
+            </Link>
+          )}
           <Link href={roundPath(round.id)} className={secondaryLinkClass}>
             Round overview
           </Link>
@@ -132,11 +144,18 @@ function Room({
         </div>
       </header>
 
-      {!started ? (
+      {!started && !adminPreview ? (
         <NotStarted round={round} now={now} starts={starts} session={session} />
       ) : (
         <>
-          {round.phase === "finished" ? (
+          {adminPreview && !started ? (
+            <Notice tone="info">
+              Preview only: solving opens{" "}
+              {round.solve_starts_at ? formatWhen(round.solve_starts_at) : "once a solve window is set"}
+              {round.solve_ends_at ? ` and closes ${formatWhen(round.solve_ends_at)}` : ""}. Move the phase in
+              the organizer console when you are ready to open registration and solving.
+            </Notice>
+          ) : round.phase === "finished" ? (
             <Notice tone="info">
               This round is finished. Problems stay readable below, with setter credit and how many humans solved
               each one.
@@ -418,7 +437,11 @@ function ProblemCard({
           <Notice tone="success">Accepted. You out-thought the machine on this one.</Notice>
         ) : !live ? (
           <p className="text-sm text-fog">
-            {round.phase === "finished" ? "Answers are closed for this round." : "Answers open while the round is live."}
+            {round.phase === "finished"
+              ? "Answers are closed for this round."
+              : round.phase === "draft"
+                ? "Organizer preview — answers are not accepted while the round is in draft."
+                : "Answers open while the round is live."}
           </p>
         ) : session.status === "signed_out" ? (
           <div className="flex flex-wrap items-center gap-3">

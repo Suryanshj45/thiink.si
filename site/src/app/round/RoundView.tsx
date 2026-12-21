@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState, type FormEvent } from "react";
+import { ProblemImage } from "@/components/arena/ProblemImage";
 import { RoundTimeline } from "@/components/arena/RoundTimeline";
 import {
   AuthCard,
@@ -15,12 +16,15 @@ import {
 } from "@/components/arena/form";
 import { ARENA_HOME, withNext } from "@/lib/arena";
 import {
+  adminRoundPath,
   errorMessage,
+  fieldLabel,
   fetchRoundOverview,
   formatMinutes,
   formatRelative,
   formatWhen,
   parseRoundId,
+  PHASE_LABELS,
   plural,
   roundPath,
   serverTime,
@@ -32,6 +36,7 @@ import {
   useNow,
   type Registration,
   type RoundOverview,
+  type SolveProblem,
 } from "@/lib/rounds";
 import { useSession, type Session } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
@@ -97,6 +102,8 @@ function RoundDetails({
   const now = serverTime(useNow(), offsetMs, round.server_now);
   const closes = Date.parse(round.setting_closes_at);
   const isZero = round.kind === "round_zero";
+  const isAdmin = session.status === "signed_in" && !!session.profile?.is_admin;
+  const adminPreview = isAdmin && round.phase === "draft";
 
   return (
     <div className="space-y-12">
@@ -112,17 +119,30 @@ function RoundDetails({
         {round.phase === "setting" && now <= closes && (
           <p className="text-sm text-machine">Problem setting closes {formatRelative(closes - now)}.</p>
         )}
-        {!isZero && round.phase !== "draft" && (
+        {(!isZero || isAdmin) && (round.phase !== "draft" || isAdmin) && (
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href={solvePath(round.id)}
-              className={round.phase === "solving" ? primaryLinkClass : secondaryLinkClass}
-            >
-              {round.phase === "solving" ? "Enter the solve room" : "Solve room"}
-            </Link>
-            <Link href={standingsPath(round.id)} className={secondaryLinkClass}>
-              Standings
-            </Link>
+            {isAdmin && (
+              <Link href={adminRoundPath(round.id)} className={primaryLinkClass}>
+                Organizer console
+              </Link>
+            )}
+            {!isZero && (
+              <Link
+                href={solvePath(round.id)}
+                className={round.phase === "solving" ? primaryLinkClass : secondaryLinkClass}
+              >
+                {round.phase === "solving"
+                  ? "Enter the solve room"
+                  : adminPreview
+                    ? "Solve room preview"
+                    : "Solve room"}
+              </Link>
+            )}
+            {!isZero && (
+              <Link href={standingsPath(round.id)} className={secondaryLinkClass}>
+                Standings{adminPreview ? " preview" : ""}
+              </Link>
+            )}
             <Link href="/arena/" className={secondaryLinkClass}>
               All rounds
             </Link>
@@ -132,7 +152,15 @@ function RoundDetails({
 
       {round.phase === "draft" && (
         <Notice tone="info">
-          Draft: only organizers can see this round. Registration opens when it moves to problem setting.
+          {adminPreview
+            ? `Organizer preview — ${PHASE_LABELS[round.phase]} phase. Only organizers can see this round, its problems and its standings; contestants and the public get “round not found”. ${
+                round.ai_allowed ? "AI tools are allowed." : "Classic round: no AI tools."
+              } Setting closes ${formatWhen(round.setting_closes_at)}${
+                round.solve_starts_at && round.solve_ends_at
+                  ? ` · Solve window ${formatWhen(round.solve_starts_at)} → ${formatWhen(round.solve_ends_at)}.`
+                  : " · No solve window set."
+              }`
+            : "Draft: only organizers can see this round. Registration opens when it moves to problem setting."}
         </Notice>
       )}
 
@@ -143,13 +171,95 @@ function RoundDetails({
         <RoundTimeline round={round} />
       </section>
 
-      <section aria-labelledby="registration-heading" className="max-w-2xl space-y-5">
-        <h2 id="registration-heading" className="font-serif text-3xl text-snow">
-          Your place in this round
-        </h2>
-        <RegistrationArea round={round} now={now} session={session} reload={reload} />
-      </section>
+      {adminPreview ? (
+        <AdminPreview round={round} />
+      ) : (
+        <section aria-labelledby="registration-heading" className="max-w-2xl space-y-5">
+          <h2 id="registration-heading" className="font-serif text-3xl text-snow">
+            Your place in this round
+          </h2>
+          <RegistrationArea round={round} now={now} session={session} reload={reload} />
+        </section>
+      )}
     </div>
+  );
+}
+
+/**
+ * Draft rounds are sealed for everyone except organizers (enforced in the
+ * database: get_round_overview / get_round_problems / get_standings all check
+ * is_admin). This preview therefore only ever renders for a signed-in admin,
+ * and replaces the registration dead end with the actual problem statements.
+ */
+function AdminPreview({ round }: { round: RoundOverview }) {
+  const load = useCallback(
+    () => unwrap(supabase().rpc("get_round_problems", { p_round_id: round.id })) as Promise<SolveProblem[]>,
+    [round.id],
+  );
+  const { state, reload } = useLoad(`admin-preview-problems:${round.id}`, load);
+
+  return (
+    <section aria-labelledby="admin-preview-heading" className="space-y-5">
+      <div className="space-y-2">
+        <h2 id="admin-preview-heading" className="font-serif text-3xl text-snow">
+          Problem statements
+        </h2>
+        <p className="max-w-2xl text-sm text-fog">
+          Lettered problems exactly as solvers will see them. Answers and reference solutions stay in the{" "}
+          <Link href={adminRoundPath(round.id)} className="text-snow underline-offset-4 hover:underline">
+            organizer console
+          </Link>
+          , where you can also change the phase and round details. No registration is needed — or possible —
+          while the round is in draft.
+        </p>
+      </div>
+      {state.status === "loading" ? (
+        <Loading label="Loading problem statements…" />
+      ) : state.status === "error" ? (
+        <div className="max-w-md space-y-4">
+          <Notice tone="error">{state.error.message}</Notice>
+          <SecondaryButton type="button" onClick={reload}>
+            Try again
+          </SecondaryButton>
+        </div>
+      ) : state.data.length === 0 ? (
+        <Notice tone="info">
+          No lettered problems yet ({plural(round.problems_submitted, "problem")} submitted).{" "}
+          {round.problems_submitted === 0
+            ? "Nothing has been submitted to this round, so there is no statement to preview."
+            : "Submitted problems appear here once they are lettered in the organizer console."}
+        </Notice>
+      ) : (
+        state.data.map((problem) => (
+          <article
+            key={problem.problem_id}
+            className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-7"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+              <h3 className="min-w-0 break-words font-serif text-2xl text-snow">
+                <span className="mr-2 font-mono text-lg text-machine">{problem.letter}</span>
+                {problem.title}
+              </h3>
+              <p className="flex shrink-0 flex-wrap gap-2 font-mono text-[11px] uppercase tracking-wider">
+                <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-fog">
+                  {fieldLabel(problem.field_tag)}
+                </span>
+                {problem.points !== null && (
+                  <span className="rounded-full border border-human/40 px-2.5 py-0.5 text-human">
+                    {problem.points} pts
+                  </span>
+                )}
+              </p>
+            </div>
+            <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed text-snow/95">{problem.statement}</p>
+            <ProblemImage path={problem.image_path} alt={problem.image_alt} />
+            <p className="mt-3 text-sm text-fog">
+              Answer format: <span className="text-snow">{problem.answer_format}</span>
+            </p>
+          </article>
+        ))
+      )}
+    </section>
   );
 }
 
@@ -199,7 +309,20 @@ function RegistrationArea({
       </div>
     );
   }
-  if (round.phase === "draft") return <p className="text-fog">Registration isn&apos;t open yet.</p>;
+  if (round.phase === "draft") {
+    // Admins get the preview above instead; this is only a safety net.
+    return session.profile.is_admin ? (
+      <p className="text-fog">
+        Organizer preview: use the{" "}
+        <Link href={adminRoundPath(round.id)} className="text-snow underline-offset-4 hover:underline">
+          organizer console
+        </Link>{" "}
+        to run this draft round.
+      </p>
+    ) : (
+      <p className="text-fog">Registration isn&apos;t open yet.</p>
+    );
+  }
   if (round.phase === "finished") {
     return <p className="text-fog">{reg ? `You took part as ${roleNames(reg, round.kind)}.` : "This round is over."}</p>;
   }

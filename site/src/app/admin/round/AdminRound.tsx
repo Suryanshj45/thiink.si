@@ -24,7 +24,10 @@ import {
   formatWhen,
   parseRoundId,
   plural,
+  PHASE_LABELS,
   roundPath,
+  solvePath,
+  standingsPath,
   unwrap,
   useLoad,
   type Phase,
@@ -42,6 +45,7 @@ async function loadRound(roundId: number) {
           "id, title, field_tag, statement, image_path, image_alt, answer_format, answer_kind, status, gauntlet, validation, admin_note, letter, points, created_at, setter_id, setter:profiles!problems_setter_id_fkey(handle)",
         )
         .eq("round_id", roundId)
+        .order("letter", { nullsFirst: false })
         .order("created_at"),
     ),
     unwrap(
@@ -214,11 +218,36 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
         <h1 className="break-words font-serif text-4xl leading-tight text-snow sm:text-5xl">{round.title}</h1>
         <p className="text-fog">
           {plural(round.setters, "setter")} · {plural(round.solvers, "solver")} ·{" "}
-          {plural(round.problems_submitted, "problem")} submitted ·{" "}
-          <Link href={roundPath(round.id)} className="text-snow underline-offset-4 hover:underline">
-            Public page
-          </Link>
+          {plural(round.problems_submitted, "problem")} submitted
+          {problems.length > 0 &&
+            ` (${problems.filter((p) => p.letter).length} lettered for the solve round)`}
         </p>
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-fog">
+          <p>
+            <span className="text-snow">{PHASE_LABELS[round.phase]}</span>
+            {round.phase === "draft"
+              ? " — hidden from contestants and the public; only organizers can see this round and its problems."
+              : " — visible to contestants."}{" "}
+            {round.ai_allowed ? "AI tools are allowed in this round." : "Classic round: no AI tools."}
+          </p>
+          <p className="mt-2">
+            Setting closes {formatWhen(round.setting_closes_at)}
+            {round.solve_starts_at && round.solve_ends_at
+              ? ` · Solve window ${formatWhen(round.solve_starts_at)} → ${formatWhen(round.solve_ends_at)}`
+              : " · No solve window set"}
+          </p>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+            <Link href={roundPath(round.id)} className="text-snow underline-offset-4 hover:underline">
+              Round page{round.phase === "draft" ? " (organizer preview)" : ""}
+            </Link>
+            <Link href={solvePath(round.id)} className="text-snow underline-offset-4 hover:underline">
+              Solve room{round.phase === "draft" ? " (organizer preview)" : ""}
+            </Link>
+            <Link href={standingsPath(round.id)} className="text-snow underline-offset-4 hover:underline">
+              Standings
+            </Link>
+          </p>
+        </div>
       </header>
 
       {flash && (
@@ -285,6 +314,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
           )}
         </div>
 
+        {problems.length > 0 && (
         <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
           <div>
             <h3 className="text-sm text-snow">Models in the gauntlet</h3>
@@ -323,9 +353,28 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
           )}
           <AddModelForm existing={models.map((m) => m.model)} onAdd={(m) => setAddedModels((xs) => [...xs, m])} />
         </div>
+        )}
 
         {problems.length === 0 ? (
-          <p className="text-fog">No problems submitted yet.</p>
+          <div className="space-y-3 rounded-2xl border border-human/30 bg-human/[0.06] p-5 text-sm text-fog">
+            <p className="text-snow">No problem statements in this round yet.</p>
+            <p>
+              That is the actual state of the database, not a permissions issue: as an organizer you can
+              see every draft round and every submitted statement. Statements appear here as soon as a
+              setter submits one during the problem-setting phase.
+            </p>
+            {round.kind === "round_zero" && (
+              <p>
+                Round Zero was planned around community setters submitting problems. If no setters were
+                invited, it stays empty — the set problems for the next round live in that round instead.
+              </p>
+            )}
+            <p>
+              <Link href="/admin/" className="text-snow underline-offset-4 hover:underline">
+                ← Back to all rounds
+              </Link>
+            </p>
+          </div>
         ) : (
           <>
             <div role="group" aria-label="Show problems" className="flex flex-wrap gap-2">

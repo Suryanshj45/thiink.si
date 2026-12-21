@@ -6,6 +6,7 @@ import { useCallback } from "react";
 import { StandingsTable } from "@/components/arena/StandingsTable";
 import { AuthCard, Loading, Notice, SecondaryButton, primaryLinkClass, secondaryLinkClass } from "@/components/arena/form";
 import {
+  adminRoundPath,
   PHASE_LABELS,
   fetchRoundOverview,
   formatWhen,
@@ -43,6 +44,8 @@ export function StandingsView() {
 
   const round = state.data.round;
   const myUserId = session.status === "signed_in" || session.status === "error" ? session.user.id : null;
+  const isAdmin = session.status === "signed_in" && !!session.profile?.is_admin;
+  const adminPreview = isAdmin && round.phase === "draft";
 
   return (
     <div className="space-y-8">
@@ -59,9 +62,20 @@ export function StandingsView() {
             : "The solve date is announced once the problems survive the model gauntlet."}{" "}
           Every problem here already beat the machines; this board is humans only.
         </p>
+        {adminPreview && (
+          <Notice tone="info">
+            Organizer preview — draft round, hidden from contestants and the public. The board fills once solvers
+            submit during the solve window.
+          </Notice>
+        )}
         <div className="flex flex-wrap gap-3 pt-1">
-          <Link href={solvePath(round.id)} className={primaryLinkClass}>
-            Solve room
+          {isAdmin && (
+            <Link href={adminRoundPath(round.id)} className={primaryLinkClass}>
+              Organizer console
+            </Link>
+          )}
+          <Link href={solvePath(round.id)} className={isAdmin ? secondaryLinkClass : primaryLinkClass}>
+            Solve room{adminPreview ? " preview" : ""}
           </Link>
           <Link href={roundPath(round.id)} className={secondaryLinkClass}>
             Round overview
