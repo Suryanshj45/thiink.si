@@ -3,6 +3,14 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  ContestHeader,
+  ProblemNav,
+  RailPanel,
+  RoundFacts,
+  useProblemKeys,
+  WorkspaceGrid,
+} from "@/components/arena/ContestWorkspace";
 import { ProblemTabs, ProblemView } from "@/components/arena/ProblemView";
 import { StandingsTable } from "@/components/arena/StandingsTable";
 import {
@@ -17,7 +25,6 @@ import {
 } from "@/components/arena/form";
 import { withNext } from "@/lib/arena";
 import {
-  adminRoundPath,
   errorMessage,
   fetchRoundOverview,
   formatClock,
@@ -103,84 +110,55 @@ function Room({
   const adminPreview = isAdmin && !live;
 
   return (
-    <div className="space-y-8">
-      <header className="border-b border-white/10 pb-5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-fog">
-          {round.kind === "round_zero" ? "Round zero" : "Rated round"} · #{round.id} · Solve room
+    <div>
+      <ContestHeader
+        round={round}
+        now={now}
+        live={live}
+        isAdmin={isAdmin}
+        adminPreview={adminPreview}
+        context="solve"
+      />
+      {adminPreview && (
+        <p className="mt-3 border-l-2 border-human/60 bg-human/[0.06] px-3.5 py-2 text-[13px] text-fog">
+          <span className="font-medium text-human">Organizer preview.</span> {round.phase} phase, hidden from
+          contestants and the public — this is exactly the solver workspace. Answers are not accepted until the
+          round is live; move the phase in the organizer console when ready.
         </p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="min-w-0 break-words font-serif text-3xl leading-tight text-snow sm:text-4xl">
-            {round.title}
-          </h1>
-          {live && ends !== null && (
-            <p className="text-right">
-              <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-machine">Time left</span>
-              <span className="font-mono text-2xl text-snow">{formatClock(ends - now)}</span>
-            </p>
-          )}
-        </div>
-        <p className="mt-2 max-w-3xl text-sm text-fog">
-          {adminPreview
-            ? `Organizer preview — ${round.phase} phase, hidden from contestants and the public. Statements below are exactly what solvers will see; answers are not accepted until the round is live.`
-            : "Humans against the machine: every problem here survived the model gauntlet."}{" "}
-          {plural(round.solvers, "solver")} registered.
-        </p>
-        <nav aria-label="Round" className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          {isAdmin && (
-            <Link href={adminRoundPath(round.id)} className="text-machine underline-offset-4 hover:underline">
-              Organizer console
-            </Link>
-          )}
-          <Link href={roundPath(round.id)} className="text-machine underline-offset-4 hover:underline">
-            Round overview
-          </Link>
-          <Link href={standingsPath(round.id)} className="text-machine underline-offset-4 hover:underline">
-            Standings
-          </Link>
-          <Link href="/rules/" className="text-machine underline-offset-4 hover:underline">
-            Arena rules
-          </Link>
-        </nav>
-      </header>
+      )}
 
       {!started && !adminPreview ? (
-        <NotStarted round={round} now={now} starts={starts} session={session} />
+        <div className="grid items-start gap-5 pt-5 xl:grid-cols-[minmax(0,1fr)_332px]">
+          <NotStarted round={round} now={now} starts={starts} session={session} />
+          <RoundFacts round={round} />
+        </div>
       ) : (
         <>
-          {adminPreview && !started ? (
-            <Notice tone="info">
-              Preview only: solving opens{" "}
-              {round.solve_starts_at ? formatWhen(round.solve_starts_at) : "once a solve window is set"}
-              {round.solve_ends_at ? ` and closes ${formatWhen(round.solve_ends_at)}` : ""}. Move the phase in
-              the organizer console when you are ready to open registration and solving.
-            </Notice>
-          ) : round.phase === "finished" ? (
-            <Notice tone="info">
-              This round is finished. Problems stay readable below, with setter credit and how many humans solved
-              each one.
-            </Notice>
-          ) : !live ? (
-            <Notice tone="info">
-              The solve window {ends !== null && now > ends ? "has closed" : "isn't running right now"}. Problems are
-              readable; answers open only while the round is live.
-            </Notice>
-          ) : (
-            <FairPlayNotice aiAllowed={round.ai_allowed} />
-          )}
-          <Problems round={round} live={live} session={session} />
-          <section aria-labelledby="standings-heading" className="space-y-4">
-            <h2 id="standings-heading" className="font-serif text-3xl text-snow">
-              Standings
-            </h2>
-            <StandingsTable roundId={round.id} myUserId={myUserId} />
-          </section>
+          {round.phase === "finished" ? (
+            <p className="mt-3 border-l-2 border-white/25 bg-white/[0.03] px-3.5 py-2 text-[13px] text-fog">
+              This round is finished. Problems stay readable, with setter credit and how many humans solved each one.
+            </p>
+          ) : !live && !adminPreview ? (
+            <p className="mt-3 border-l-2 border-white/25 bg-white/[0.03] px-3.5 py-2 text-[13px] text-fog">
+              The solve window {ends !== null && now > ends ? "has closed" : "isn't running right now"}. Problems
+              are readable; answers open only while the round is live.
+            </p>
+          ) : live ? (
+            <div className="mt-3 [&>div]:rounded-md [&>div]:px-3.5 [&>div]:py-2 [&>div]:text-[13px]">
+              <FairPlayNotice aiAllowed={round.ai_allowed} />
+            </div>
+          ) : null}
+          <Problems round={round} live={live} session={session} myUserId={myUserId} />
           {round.phase === "finished" && <FinishedStats roundId={round.id} />}
         </>
       )}
 
       {started && round.phase !== "finished" && (
-        <p className="text-sm text-fog">
-          Something look wrong? <button type="button" onClick={reload} className="underline-offset-4 hover:text-snow hover:underline">Reload the round</button>{" "}
+        <p className="pt-6 text-[13px] text-fog">
+          Something look wrong?{" "}
+          <button type="button" onClick={reload} className="underline-offset-4 hover:text-snow hover:underline">
+            Reload the round
+          </button>{" "}
           — the server clock decides every deadline.
         </p>
       )}
@@ -201,8 +179,8 @@ function NotStarted({
 }) {
   const reg = round.my_registration;
   return (
-    <section className="max-w-2xl space-y-5 rounded-3xl border border-white/10 bg-ink-2/80 p-6 sm:p-8">
-      <h2 className="font-serif text-3xl text-snow">
+    <section className="space-y-5 rounded-md border border-white/10 bg-white/[0.02] p-6">
+      <h2 className="text-2xl font-semibold text-snow">
         {round.phase === "draft" ? "Still being prepared" : "The solve round hasn't started"}
       </h2>
       {starts !== null && round.solve_starts_at ? (
@@ -291,7 +269,17 @@ function useFairPlayLogging(roundId: number, live: boolean, signedIn: boolean) {
   }, [roundId, live, signedIn]);
 }
 
-function Problems({ round, live, session }: { round: RoundOverview; live: boolean; session: Session }) {
+function Problems({
+  round,
+  live,
+  session,
+  myUserId,
+}: {
+  round: RoundOverview;
+  live: boolean;
+  session: Session;
+  myUserId: string | null;
+}) {
   const load = useCallback(
     () => unwrap(supabase().rpc("get_round_problems", { p_round_id: round.id })) as Promise<SolveProblem[]>,
     [round.id],
@@ -301,16 +289,29 @@ function Problems({ round, live, session }: { round: RoundOverview; live: boolea
   const [selected, setSelected] = useState<string | null>(() =>
     typeof window === "undefined" ? null : (location.hash.match(/^#problem-([A-Z])$/)?.[1] ?? null),
   );
-  const select = (letter: string) => {
+  const select = useCallback((letter: string) => {
     setSelected(letter);
     history.replaceState(null, "", `#problem-${letter}`);
-  };
+  }, []);
   useFairPlayLogging(round.id, live, session.status === "signed_in");
 
-  if (state.status === "loading") return <Loading label="Unsealing problems…" />;
+  useEffect(() => {
+    const onHash = () => {
+      const letter = location.hash.match(/^#problem-([A-Z])$/)?.[1];
+      if (letter) setSelected(letter);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const problems = state.status === "ready" ? state.data : [];
+  const current = problems.find((p) => p.letter === selected) ?? problems[0];
+  useProblemKeys(problems, current?.letter ?? "", select);
+
+  if (state.status === "loading") return <div className="pt-6"><Loading label="Unsealing problems…" /></div>;
   if (state.status === "error") {
     return (
-      <div className="max-w-md space-y-4">
+      <div className="max-w-md space-y-4 pt-6">
         <Notice tone="error">{state.error.message}</Notice>
         <SecondaryButton type="button" onClick={reload}>
           Try again
@@ -320,102 +321,61 @@ function Problems({ round, live, session }: { round: RoundOverview; live: boolea
   }
   if (state.data.length === 0) {
     return (
-      <Notice tone="info">
-        No problems are in this round yet. The organizer adds the gauntlet survivors before solving opens.
-      </Notice>
+      <div className="pt-5">
+        <Notice tone="info">
+          No problems are in this round yet. The organizer adds the gauntlet survivors before solving opens.
+        </Notice>
+      </div>
     );
   }
 
   const verdictOf = (p: SolveProblem) => verdicts[p.problem_id] ?? p.my_verdict;
-  const solved = state.data.filter((p) => verdictOf(p) === "accepted").length;
-  const current = state.data.find((p) => p.letter === selected) ?? state.data[0];
+  const verdictMap = Object.fromEntries(state.data.map((p) => [p.problem_id, verdictOf(p)]));
 
   return (
-    <section aria-labelledby="problems-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="problems-heading" className="sr-only">
-          Problems
-        </h2>
-        <p className="font-mono text-xs text-fog">
-          {round.ai_allowed
-            ? `${state.data.length} tasks · offline scoring`
-            : `Solved ${solved} of ${state.data.length}`}
-        </p>
-      </div>
-      <ProblemTabs
-        problems={state.data}
-        selected={current.letter}
-        verdicts={Object.fromEntries(state.data.map((p) => [p.problem_id, verdictOf(p)]))}
-        onSelect={select}
+    <section aria-label="Problems">
+      <WorkspaceGrid
+        nav={
+          <ProblemNav problems={state.data} selected={current.letter} verdicts={verdictMap} onSelect={select} />
+        }
+        main={
+          <>
+            <ProblemTabs problems={state.data} selected={current.letter} verdicts={verdictMap} onSelect={select} />
+            <div className="pt-4 xl:pt-0">
+              <ProblemView key={current.problem_id} problem={current} status={verdictOf(current)} />
+            </div>
+          </>
+        }
+        rail={
+          <>
+            <SubmitPanel
+              key={current.problem_id}
+              problem={current}
+              verdict={verdictOf(current)}
+              live={live}
+              session={session}
+              round={round}
+              onVerdict={(v) => setVerdicts((prev) => ({ ...prev, [current.problem_id]: v }))}
+            />
+            <RailPanel
+              title="Standings"
+              action={
+                <Link href={standingsPath(round.id)} className="text-[12px] text-machine underline-offset-4 hover:underline">
+                  Full table
+                </Link>
+              }
+            >
+              <StandingsTable roundId={round.id} myUserId={myUserId} compact />
+            </RailPanel>
+            <RoundFacts round={round} />
+          </>
+        }
       />
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <ProblemCard
-          key={current.problem_id}
-          problem={current}
-          verdict={verdictOf(current)}
-          live={live}
-          session={session}
-          round={round}
-          onVerdict={(v) => setVerdicts((prev) => ({ ...prev, [current.problem_id]: v }))}
-        />
-        <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
-          <div className="overflow-hidden rounded-lg border border-white/10">
-            <p className="border-b border-white/10 bg-white/[0.03] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-fog">
-              Problems
-            </p>
-            {state.data.map((p) => {
-              const v = verdictOf(p);
-              return (
-                <button
-                  key={p.problem_id}
-                  type="button"
-                  onClick={() => select(p.letter)}
-                  aria-current={p.letter === current.letter ? "true" : undefined}
-                  className={`flex w-full items-baseline gap-3 px-4 py-2.5 text-left text-sm transition ${
-                    p.letter === current.letter ? "bg-machine/[0.08] text-snow" : "text-fog hover:bg-white/[0.03] hover:text-snow"
-                  }`}
-                >
-                  <span className="font-mono text-machine">{p.letter}</span>
-                  <span className="min-w-0 flex-1 truncate">{p.title}</span>
-                  {v === "accepted" && <span aria-label="solved" className="text-emerald-300">✓</span>}
-                  {v === "wrong" && <span aria-label="tried" className="text-rose-300">✗</span>}
-                  {p.points !== null && <span className="font-mono text-xs">{p.points}</span>}
-                </button>
-              );
-            })}
-          </div>
-          <div className="rounded-lg border border-white/10 px-4 py-3 text-sm text-fog">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em]">Round</p>
-            <dl className="mt-2 space-y-1.5">
-              <div className="flex justify-between gap-3">
-                <dt>Phase</dt>
-                <dd className="text-snow">{round.phase}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt>Solvers</dt>
-                <dd className="text-snow">{round.solvers}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt>AI tools</dt>
-                <dd className="text-snow">{round.ai_allowed ? "allowed" : "not allowed"}</dd>
-              </div>
-            </dl>
-            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-              <Link href={standingsPath(round.id)} className="text-machine underline-offset-4 hover:underline">
-                Standings
-              </Link>
-              <Link href="/rules/" className="text-machine underline-offset-4 hover:underline">
-                Rules
-              </Link>
-            </p>
-          </div>
-        </aside>
-      </div>
     </section>
   );
 }
 
-function ProblemCard({
+function SubmitPanel({
   problem,
   verdict,
   live,
@@ -462,18 +422,18 @@ function ProblemCard({
   }
 
   return (
-    <ProblemView problem={problem} status={verdict}>
-      <div className="mt-10 rounded-lg border border-white/12 bg-white/[0.02] p-5">
-        <h4 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-fog">Submit</h4>
-        <p className="mt-2 font-mono text-[13px] text-fog">
-          Format: <span className="text-snow">{problem.answer_format}</span>
-        </p>
-        <div className="mt-4">
-
+    <RailPanel
+      title={`Submit · ${problem.letter}`}
+      className="sticky bottom-3 z-20 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.8)] xl:static xl:shadow-none"
+    >
+      <p className="font-mono text-[12px] leading-relaxed text-fog">
+        Format: <span className="text-snow">{problem.answer_format}</span>
+      </p>
+      <div className="mt-3">
         {accepted ? (
           <Notice tone="success">Accepted. You out-thought the machine on this one.</Notice>
         ) : !live ? (
-          <p className="text-sm text-fog">
+          <p className="text-[13px] leading-relaxed text-fog">
             {round.phase === "finished"
               ? "Answers are closed for this round."
               : round.phase === "draft"
@@ -481,50 +441,53 @@ function ProblemCard({
                 : "Answers open while the round is live."}
           </p>
         ) : session.status === "signed_out" ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-fog">Sign in and register as a solver to answer.</p>
-            <Link href={withNext("/signin/", solvePath(round.id))} className={primaryLinkClass}>
+          <div className="space-y-3">
+            <p className="text-[13px] text-fog">Sign in and register as a solver to answer.</p>
+            <Link href={withNext("/signin/", solvePath(round.id))} className={`${primaryLinkClass} w-full`}>
               Sign in
             </Link>
           </div>
         ) : session.status === "signed_in" && !session.profile ? (
-          <Link href={withNext("/onboarding/", solvePath(round.id))} className={primaryLinkClass}>
+          <Link href={withNext("/onboarding/", solvePath(round.id))} className={`${primaryLinkClass} w-full`}>
             Choose your handle first
           </Link>
         ) : !registered ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-fog">You&apos;re not registered as a solver in this round.</p>
-            <Link href={roundPath(round.id)} className={primaryLinkClass}>
+          <div className="space-y-3">
+            <p className="text-[13px] text-fog">You&apos;re not registered as a solver in this round.</p>
+            <Link href={roundPath(round.id)} className={`${primaryLinkClass} w-full`}>
               Register
             </Link>
           </div>
         ) : (
           <form onSubmit={onSubmit} className="space-y-3">
-            <label htmlFor={`answer-${problem.problem_id}`} className="block text-sm font-medium text-snow">
+            <label htmlFor={`answer-${problem.problem_id}`} className="block text-[13px] font-medium text-snow">
               Your answer
             </label>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input
-                id={`answer-${problem.problem_id}`}
-                value={answer}
-                onChange={(e) => {
-                  setAnswer(e.target.value);
-                  setError(null);
-                }}
-                maxLength={200}
-                autoComplete="off"
-                placeholder={problem.answer_format}
-                className={`${inputClass} sm:flex-1`}
-              />
-              <PrimaryButton type="submit" busy={busy} className="sm:w-auto">
-                {busy ? "Checking…" : "Submit answer"}
-              </PrimaryButton>
-            </div>
+            <input
+              id={`answer-${problem.problem_id}`}
+              value={answer}
+              onChange={(e) => {
+                setAnswer(e.target.value);
+                setError(null);
+              }}
+              maxLength={200}
+              autoComplete="off"
+              placeholder={problem.answer_format}
+              className={`${inputClass} rounded-md px-3 py-2.5 font-mono text-sm`}
+            />
+            <PrimaryButton type="submit" busy={busy} className="rounded-md py-2.5">
+              {busy ? "Checking…" : "Submit answer"}
+            </PrimaryButton>
+            {round.ai_allowed && (
+              <p className="text-[12px] leading-relaxed text-fog">
+                Provisional verdict — final scoring is offline, last submission counts. Keep your decision log.
+              </p>
+            )}
             {justSent === "wrong" &&
               (round.ai_allowed ? (
                 <Notice tone="info">
-                  Submission recorded. That verdict is provisional — final scoring is offline by the published checker,
-                  and your last submission counts. You can revise and resubmit.
+                  Submission recorded. That verdict is provisional — final scoring is offline by the published
+                  checker, and your last submission counts. You can revise and resubmit.
                 </Notice>
               ) : (
                 <Notice tone="error">Wrong answer — that try costs 10 penalty minutes. Think again; you can retry.</Notice>
@@ -532,9 +495,8 @@ function ProblemCard({
             {error && <Notice tone="error">{error}</Notice>}
           </form>
         )}
-        </div>
       </div>
-    </ProblemView>
+    </RailPanel>
   );
 }
 
@@ -547,11 +509,11 @@ function FinishedStats({ roundId }: { roundId: number }) {
 
   if (state.status !== "ready" || state.data.length === 0) return null;
   return (
-    <section aria-labelledby="credit-heading" className="space-y-4">
-      <h2 id="credit-heading" className="font-serif text-3xl text-snow">
+    <section aria-labelledby="credit-heading" className="space-y-3 pt-8">
+      <h2 id="credit-heading" className="text-xl font-semibold text-snow">
         Setter credit
       </h2>
-      <ul className="divide-y divide-white/8 rounded-2xl border border-white/10">
+      <ul className="divide-y divide-white/8 rounded-md border border-white/10">
         {state.data.map((s) => (
           <li key={s.problem_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
             <span className="min-w-0 break-words text-snow">

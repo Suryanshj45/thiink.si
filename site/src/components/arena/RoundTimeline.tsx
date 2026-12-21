@@ -63,7 +63,7 @@ type TimelineRound = Pick<
 export function RoundTimeline({ round }: { round: TimelineRound }) {
   const at = ORDER.indexOf(round.phase);
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ol className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
       {steps(round).map((step, i) => {
         const position = ORDER.indexOf(step.phase);
         const state = position === at ? "now" : position < at ? "done" : "later";
@@ -71,7 +71,7 @@ export function RoundTimeline({ round }: { round: TimelineRound }) {
           <li
             key={step.phase}
             aria-current={state === "now" ? "step" : undefined}
-            className={`rounded-2xl border p-4 ${
+            className={`rounded-md border p-3.5 ${
               state === "now" ? "border-machine/50 bg-machine/[0.07]" : "border-white/10 bg-white/[0.03]"
             }`}
           >

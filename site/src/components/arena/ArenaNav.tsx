@@ -9,12 +9,17 @@ import { Wordmark } from "../Wordmark";
 
 const AUTH_PATHS = ["/signin", "/signup", "/auth"];
 
-export function ArenaNav() {
+export function ArenaNav({ variant = "pill" }: { variant?: "pill" | "bar" }) {
+  const bar = variant === "bar";
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+    <header className={bar ? "sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/92 backdrop-blur-md" : "fixed inset-x-0 top-0 z-50 px-4 pt-4"}>
       <nav
         aria-label="Arena"
-        className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-white/10 bg-ink/60 py-2 pl-5 pr-2 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.6)] backdrop-blur-xl"
+        className={
+          bar
+            ? "mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-5 xl:px-6"
+            : "mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-white/10 bg-ink/60 py-2 pl-5 pr-2 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.6)] backdrop-blur-xl"
+        }
       >
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/" className="text-xl">

@@ -102,7 +102,7 @@ function parse(statement: string, title?: string): Block[] {
 
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <h4 className="mt-7 border-b border-white/10 pb-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-machine first:mt-0">
+    <h4 className="mt-6 border-b border-white/10 pb-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-snow first:mt-0">
       {children}
     </h4>
   );
@@ -111,12 +111,12 @@ function SectionHeading({ children }: { children: ReactNode }) {
 export function ProblemStatement({ statement, title }: { statement: string; title?: string }) {
   const blocks = parse(statement, title);
   return (
-    <div className="max-w-[74ch] text-[15px] leading-[1.75] text-snow/92">
+    <div className="w-full text-[15px] leading-[1.68] text-snow/92">
       {blocks.map((block, i) => {
         switch (block.kind) {
           case "note":
             return (
-              <p key={i} className="mb-6 border-l-2 border-human/50 bg-human/[0.05] px-4 py-3 text-[13px] leading-relaxed text-fog">
+              <p key={i} className="mb-5 border-l-2 border-human/50 bg-human/[0.05] px-3.5 py-2.5 text-[13px] leading-relaxed text-fog">
                 {block.text}
               </p>
             );
@@ -141,11 +141,11 @@ export function ProblemStatement({ statement, title }: { statement: string; titl
             );
           case "rows":
             return (
-              <div key={i} className="mt-3 overflow-hidden rounded-lg border border-white/10">
+              <div key={i} className="mt-3 w-full overflow-hidden rounded-md border border-white/10">
                 {block.items.map((item, j) => (
                   <div
                     key={j}
-                    className={`flex gap-4 px-4 py-2.5 ${j % 2 ? "bg-white/[0.015]" : ""} ${j ? "border-t border-white/[0.06]" : ""}`}
+                    className={`flex gap-4 px-3.5 py-2 text-[14px] leading-relaxed ${j % 2 ? "bg-white/[0.015]" : ""} ${j ? "border-t border-white/[0.06]" : ""}`}
                   >
                     <span className="w-9 shrink-0 pt-px text-right font-mono text-[13px] font-medium text-machine">
                       {item.id}
@@ -159,23 +159,23 @@ export function ProblemStatement({ statement, title }: { statement: string; titl
             return (
               <pre
                 key={i}
-                className="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-black/40 px-4 py-3 font-mono text-[13px] leading-relaxed text-snow"
+                className="mt-3 w-full overflow-x-auto rounded-md border border-white/10 bg-black/50 px-3.5 py-3 font-mono text-[13px] leading-relaxed text-snow"
               >
                 {block.text}
               </pre>
             );
           case "scoring":
             return (
-              <div key={i} className="mt-7">
+              <div key={i} className="mt-6">
                 <SectionHeading>Scoring</SectionHeading>
                 <p className="mt-3 text-fog">{block.text}</p>
               </div>
             );
           case "format":
             return (
-              <div key={i} className="mt-7">
+              <div key={i} className="mt-6">
                 <SectionHeading>Submission</SectionHeading>
-                <p className="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-black/40 px-4 py-3 font-mono text-[13px] text-snow">
+                <p className="mt-3 w-full overflow-x-auto rounded-md border border-white/10 bg-black/50 px-3.5 py-3 font-mono text-[13px] text-snow">
                   {block.text}
                 </p>
               </div>
