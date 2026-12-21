@@ -14,8 +14,8 @@ export function SIClock() {
   return (
     <Section
       id="clock"
-      index="03"
-      label="The SI Clock"
+      index="04"
+      label="From the notebook · The SI Clock"
       title={
         <>
           How close is <em className="text-duo pr-[0.1em]">superintelligence?</em>

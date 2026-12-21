@@ -7,7 +7,7 @@ import { SignUpForm } from "./SignUpForm";
 
 export const metadata: Metadata = {
   title: "Sign up",
-  description: `Create your ${site.name} account for Arena rounds: register, solve, log decisions and build a human-judgment profile.`,
+  description: `Create your ${site.name} account for Arena rounds: register for rated ML rounds, solve, log decisions and build your rating and topic-mastery profile.`,
   alternates: { canonical: `${site.url}/signup/` },
 };
 
@@ -16,7 +16,7 @@ export default function SignUpPage() {
     <ArenaShell>
       <Suspense
         fallback={
-          <AuthCard title="Join the arena" lead="Your account is for Arena rounds: register, solve, log decisions and build a human-judgment profile.">
+          <AuthCard title="Join the ML Arena" lead="Your account is for Arena rounds: register for rated ML rounds, solve, log decisions and build your rating and topic-mastery profile.">
             <Loading />
           </AuthCard>
         }

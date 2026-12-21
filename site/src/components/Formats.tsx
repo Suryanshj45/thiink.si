@@ -62,7 +62,7 @@ export function Formats() {
   return (
     <Section
       id="brief"
-      index="06"
+      index="07"
       label="The Brief"
       title="Everything you need to stay ahead of the curve."
       intro="No doom, no hype. Clear thinking about the biggest shift in human history, in formats that fit a busy life."

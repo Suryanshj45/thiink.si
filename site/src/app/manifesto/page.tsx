@@ -6,7 +6,7 @@ import { Nav } from "@/components/Nav";
 import { site } from "@/content/site";
 
 const description =
-  "Why thiink.si exists: Codeforces trained a generation to solve problems machines couldn't. AI learned to solve them. This is the training ground for the human intelligence that remains.";
+  "Why thiink.si exists: Codeforces taught DSA through rated contests. thiink.si is Codeforces for ML — learn machine learning basics to advanced through creative rated rounds, teaching editorials and topic mastery, built to crack ML roles.";
 
 export const metadata: Metadata = {
   title: "Manifesto",
@@ -59,7 +59,7 @@ export default function ManifestoPage() {
           Why thiink.si exists
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
-          Codeforces for the age of superintelligence — train and prove the human intelligence AI can&apos;t yet do.
+          Codeforces for ML — learn machine learning the contest way, and prove it against an honest AI baseline.
         </p>
 
         <div className="mt-12 space-y-4 text-lg leading-relaxed text-fog [&_strong]:text-snow">
@@ -69,19 +69,22 @@ export default function ManifestoPage() {
           </p>
           <p className="font-serif text-2xl italic text-snow">Then AI learned to solve those problems.</p>
           <p>
-            That doesn&apos;t make problem-solving obsolete. It moves it. The problems that matter now are the ones AI
-            still fumbles: formulating the right problem, designing evals that actually catch failures, debugging
-            output that looks right and isn&apos;t, auditing a spec for the clause that&apos;s lying, deciding under
-            ambiguity when there&apos;s no exact answer.
+            Courses teach ML passively; Kaggle teaches leaderboard tricks. Nobody owns the Codeforces loop for
+            machine learning: rated rounds, a concept ladder, editorials that teach, upsolve, topic mastery.
+            So we are building it — probability and linear algebra to regression, trees, neural networks,
+            transformers, evals and research, creative problems first, concepts hidden in scenarios.
           </p>
           <p>
-            Companies already pay for that judgment. But there&apos;s no training ground for it — no Codeforces for
-            human intelligence.
+            Companies test exactly this: derive it, implement it from scratch, debug the model, choose the
+            metric, defend the tradeoff. Our rounds are company-cracking focused — product companies, AI labs
+            and startups — with a DSA bridge problem, because ML interviews still test DSA. No job guarantees:
+            measurable skill and interview readiness, earned in public.
           </p>
           <p>
-            <strong>thiink.si Arena is that training ground.</strong> Rounds are AI-allowed, because that&apos;s the
-            real world. We publish an AI-only baseline for every round, honestly, even when it&apos;s embarrassingly
-            high. You compete on score, on speed, on your decision log, and on defending your reasoning live.
+            <strong>thiink.si Arena is that training ground.</strong> Rounds are AI-allowed and declared, because
+            ML work in companies is AI-assisted. We publish an AI-only baseline for every round, honestly, even
+            when it&apos;s embarrassingly high. You compete on score, rating, topic mastery, your decision log,
+            and defending your reasoning live — interview practice built in.
           </p>
           <p>
             The first 10 rounds are set by us. Then the community sets. If the rating ever means something to
@@ -90,15 +93,13 @@ export default function ManifestoPage() {
         </div>
 
         <div className="mt-12">
-          <Block title="What we train">
+          <Block title="What we train: ML, basics to advanced">
             <ul className="space-y-2">
-              <li><strong>Problem formulation and research taste</strong> — asking the right question before solving the wrong one well.</li>
-              <li><strong>Eval and verifier design</strong> — building tests that catch real failures and can&apos;t be gamed.</li>
-              <li><strong>Debugging plausible-but-wrong AI output</strong> — verification instinct when the answer looks right.</li>
-              <li><strong>Experimental design with messy data</strong> — causal thinking when the data won&apos;t sit still.</li>
-              <li><strong>Ambiguous tradeoffs</strong> — product and customer judgment with no exact answer.</li>
-              <li><strong>Long-horizon invention</strong> — creating under novel constraints, over hours not seconds.</li>
-              <li><strong>Spec and counterexample audit</strong> — finding the clause that&apos;s lying, and proving it.</li>
+              <li><strong>L0–L1 Foundations</strong> — probability, Bayes, linear algebra, gradients, convexity.</li>
+              <li><strong>L2–L5 Classical ML</strong> — regression, classification, metrics, trees, boosting, SVM, clustering, PCA.</li>
+              <li><strong>L6–L7 Deep learning</strong> — backprop from scratch, CNNs, attention, transformers.</li>
+              <li><strong>L8–L9 Applied &amp; research</strong> — NLP, vision, recommenders, experimentation, MLOps, evals, paper implementation.</li>
+              <li><strong>Every round</strong> — derive, implement, debug, experiment, design tradeoff; editorial teaches the concept and its interview angle.</li>
             </ul>
           </Block>
 
@@ -143,8 +144,8 @@ export default function ManifestoPage() {
 
           <Block title="Round 1: Break the AI">
             <p>
-              The founding round is a <strong>calibration and training round</strong>, not proof that humans beat AI
-              and not a job promise. Five eval-design tasks: break a refund agent with a counterexample, pick eval
+              The founding round is a <strong>calibration opener</strong> before the ML ladder, not proof that humans beat AI
+              and not a job promise. From ML-1 (Probability &amp; Bayes) we climb L0–L9 fortnightly. Five eval-design tasks: break a refund agent with a counterexample, pick eval
               cases that expose failures, game a verifier, find the lying clauses in a spec, classify AI failures.
             </p>
             <p>
@@ -158,9 +159,9 @@ export default function ManifestoPage() {
 
         <div className="card mt-12 p-8">
           <p className="font-serif text-3xl leading-tight tracking-tight">
-            Two minds. One future.
+            Codeforces for ML.
             <br />
-            <span className="italic text-fog">Come out-thiink the machine — or learn exactly where you stand.</span>
+            <span className="italic text-fog">Climb the ML ladder — and learn exactly where you stand.</span>
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link

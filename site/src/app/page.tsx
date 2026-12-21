@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Formats } from "@/components/Formats";
 import { Hero } from "@/components/Hero";
 import { Letters } from "@/components/Letters";
+import { MLCurriculum } from "@/components/MLCurriculum";
 import { Meaning } from "@/components/Meaning";
 import { Nav } from "@/components/Nav";
 import { Reveal } from "@/components/Reveal";
@@ -47,14 +48,15 @@ export default function Home() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <ArenaPromo />
+        <MLCurriculum />
         <Meaning />
         <Ticker />
         <SIClock />
 
         <Section
           id="daily"
-          index="04"
-          label="Daily game"
+          index="05"
+          label="From the notebook · Daily game"
           title={
             <>
               Out-<span className="text-human">thi</span><span className="text-machine">ink</span> the AI.
@@ -69,8 +71,8 @@ export default function Home() {
 
         <Section
           id="letters"
-          index="05"
-          label="Letters to SI"
+          index="06"
+          label="From the notebook · Letters to SI"
           title={
             <>
               Someday, something smarter than us will read everything we wrote.{" "}

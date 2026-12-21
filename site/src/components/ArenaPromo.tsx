@@ -5,15 +5,15 @@ import { Section } from "./Section";
 const steps = [
   {
     title: "See the machine’s score",
-    body: "We publish the AI-only baseline first: 6,257 of 7,500. No pretending the problems are AI-proof.",
+    body: "Round 1 calibrates you first: AI-only baseline 6,257 of 7,500, published honestly. No pretending problems are AI-proof.",
   },
   {
     title: "Solve with AI, log decisions",
-    body: "Five research-style tasks over 48 hours. Use AI openly, show your judgment in a decision log.",
+    body: "Five tasks over 48 hours. Use AI openly — companies expect it — and show your judgment in a decision log.",
   },
   {
     title: "Defend it live",
-    body: "Top finishers explain and adapt their approach live. That defence is part of the score — and the skill.",
+    body: "Top finishers explain and adapt live: interview practice, and part of the score. Then the editorial teaches every concept.",
   },
 ];
 
@@ -28,7 +28,7 @@ export function ArenaPromo() {
           Round 1: <em className="text-duo pr-[0.1em]">Break the AI.</em>
         </>
       }
-      intro="A calibration round for human intelligence: counterexamples, eval design, verifier gaming, spec audit and failure classification. Registration opens 7 January 2027; solving runs 9–11 January."
+      intro="The calibration opener before the ML ladder: counterexamples, eval design, verifier gaming, spec audit and failure classification. Registration opens 7 January 2027; solving runs 9–11 January. From ML-1 we climb probability to transformers."
     >
       <Reveal>
         <div className="card overflow-hidden">

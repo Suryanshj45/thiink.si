@@ -66,7 +66,7 @@ export function SignUpForm() {
 
   if (session.status === "signed_in") {
     return (
-      <AuthCard title="Join the arena">
+      <AuthCard title="Join the ML Arena">
         <Loading label="You're signed in. Taking you on…" />
       </AuthCard>
     );
@@ -74,8 +74,8 @@ export function SignUpForm() {
 
   return (
     <AuthCard
-      title="Join the arena"
-      lead="Your account is for Arena rounds: register, solve, log decisions and build a human-judgment profile."
+      title="Join the ML Arena"
+      lead="Your account is for Arena rounds: register for rated ML rounds, solve, log decisions and build your rating and topic-mastery profile."
       footer={
         <>
           Already have an account?{" "}

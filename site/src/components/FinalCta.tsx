@@ -13,8 +13,7 @@ export function FinalCta() {
             Be ready before <em className="text-duo">Round 1</em> opens.
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-fog text-pretty">
-            Create your Arena account now, or get the Sunday brief and hear when registration opens
-            on 7 January 2027.
+            Create your Arena account now for the Round 1 calibration opener, then climb the ML ladder from ML-1. Registration opens 7 January 2027.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
@@ -31,7 +30,7 @@ export function FinalCta() {
             </Link>
           </div>
           <div className="mx-auto mt-10 max-w-xl border-t border-white/10 pt-8">
-            <p className="mb-4 text-sm text-fog">Prefer email first? Get the Sunday brief.</p>
+            <p className="mb-4 text-sm text-fog">Prefer email first? Get round announcements.</p>
             <WaitlistForm cta="Join free" />
           </div>
           <p className="font-mono text-xs tracking-wide text-white/55">

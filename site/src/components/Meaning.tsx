@@ -26,7 +26,7 @@ export function Meaning() {
   return (
     <Section
       id="name"
-      index="02"
+      index="03"
       label="Why two i's"
       title={
         <>
