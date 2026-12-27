@@ -7,7 +7,7 @@ export const site = {
   displayUrl: url.replace(/^https?:\/\//, ""),
   tagline: "Critical thinking for the superintelligence era.",
   description:
-    "thiink.si builds critical thinking for the superintelligence era: creative rated contests in machine learning and the core mathematics beneath it — probability, statistics, proof, real analysis, abstract algebra — applied to realistic company decisions, with teaching editorials and a published AI baseline. For college students. No job guarantees.",
+    "thiink.si is a research company working on the problems of the superintelligence era — human judgment, evaluation, machine learning and the core mathematics beneath it. The Arena is our community training ground: creative rated contests for college students, realistic company decisions, teaching editorials and a published AI baseline. No job guarantees.",
   handle: "@thiinksi",
   contact: "hello@thiink.si",
   nav: [
@@ -17,6 +17,7 @@ export const site = {
     { label: "Curriculum", href: "/#curriculum" },
   ],
   socials: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/thiink-si/" },
     { label: "X", href: "https://x.com/thiinksi" },
     { label: "Instagram", href: "https://instagram.com/thiinksi" },
     { label: "YouTube", href: "https://youtube.com/@thiinksi" },

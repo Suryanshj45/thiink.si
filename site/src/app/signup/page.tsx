@@ -5,7 +5,7 @@ import { AuthCard, Loading } from "@/components/arena/form";
 import { site } from "@/content/site";
 import { SignUpForm } from "./SignUpForm";
 
-const description = `Create your ${site.name} account for Arena rounds: climb from probability and proof to transformers, solve realistic company-style problems, and build your rating and topic-mastery profile. No job guarantee — measurable skill, earned.`;
+const description = `Create your ${site.name} account to join the Arena community: climb from probability and proof to transformers, solve realistic company-style problems, and build your rating and topic-mastery profile. No job guarantee — measurable skill, earned.`;
 
 export const metadata: Metadata = {
   title: "Sign up",
