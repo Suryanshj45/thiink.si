@@ -2,7 +2,7 @@ import Link from "next/link";
 import { NeuralField } from "./NeuralField";
 
 const proof = [
-  { value: "L0–L9", label: "ML curriculum: probability and linear algebra to transformers, evals and research" },
+  { value: "L0–L9", label: "ML + core maths ladder: probability, proof and linear algebra to transformers, evals and research" },
   { value: "Rated rounds", label: "A–E creative problems, teaching editorial, upsolve queue and topic mastery" },
   { value: "83%", label: "Published AI baseline on the Round 1 calibration opener (6,257 / 7,500)" },
 ];
@@ -32,16 +32,17 @@ export function Hero() {
         </Link>
 
         <h1 className="display-1 mt-8 max-w-4xl">
-          Codeforces
+          Critical thinking
           <br />
-          <em className="text-duo pr-[0.12em]">for ML.</em>
+          <em className="text-duo pr-[0.12em]">for the superintelligence era.</em>
         </h1>
 
         <p className="lead mt-7 max-w-2xl">
-          Learn machine learning the contest way — basics to advanced through rated, creative
-          problems that teach concepts, built to crack ML roles at product companies, AI labs and
-          startups. Editorial after every round. Rating and topic mastery that show exactly where
-          you stand, including against a published AI baseline.
+          For college students who want to master machine learning and the core mathematics
+          beneath it. Where Codeforces aligns to algorithms and DSA, thiink.si aligns to ML
+          concepts — probability, statistics, proof, real analysis, abstract algebra — through
+          creative rated problems built like realistic company interview decisions. Every round
+          ends with an editorial that teaches the concept in detail.
         </p>
 
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">

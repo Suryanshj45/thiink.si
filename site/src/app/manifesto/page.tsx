@@ -6,7 +6,7 @@ import { Nav } from "@/components/Nav";
 import { site } from "@/content/site";
 
 const description =
-  "Why thiink.si exists: Codeforces taught DSA through rated contests. thiink.si is Codeforces for ML — learn machine learning basics to advanced through creative rated rounds, teaching editorials and topic mastery, built to crack ML roles.";
+  "Why thiink.si exists: the world is moving toward superintelligence at enormous velocity. Codeforces built critical thinking for algorithms and DSA; thiink.si builds it for ML concepts and the core mathematics beneath them — probability, statistics, proof, real analysis, abstract algebra — applied to real work.";
 
 export const metadata: Metadata = {
   title: "Manifesto",
@@ -59,7 +59,7 @@ export default function ManifestoPage() {
           Why thiink.si exists
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
-          Codeforces for ML — learn machine learning the contest way, and prove it against an honest AI baseline.
+          Critical thinking for the superintelligence era — ML concepts and core mathematics, learned the contest way, proved against an honest AI baseline.
         </p>
 
         <div className="mt-12 space-y-4 text-lg leading-relaxed text-fog [&_strong]:text-snow">
@@ -69,14 +69,15 @@ export default function ManifestoPage() {
           </p>
           <p className="font-serif text-2xl italic text-snow">Then AI learned to solve those problems.</p>
           <p>
-            Courses teach ML passively; Kaggle teaches leaderboard tricks. Nobody owns the Codeforces loop for
-            machine learning: rated rounds, a concept ladder, editorials that teach, upsolve, topic mastery.
-            So we are building it — probability and linear algebra to regression, trees, neural networks,
-            transformers, evals and research, creative problems first, concepts hidden in scenarios.
+            The world is progressing with enormous velocity toward superintelligence, the future of AI.
+            Codeforces built critical thinking by aligning to algorithms and DSA. We are building our own
+            thing, aligned to ML concepts and the core mathematics beneath them: probability and statistics,
+            proof, real analysis, abstract algebra, linear algebra, optimisation — applied to real work,
+            through creative rated problems with editorials that teach each concept in detail.
           </p>
           <p>
             Companies test exactly this: derive it, implement it from scratch, debug the model, choose the
-            metric, defend the tradeoff. Our rounds are company-cracking focused — product companies, AI labs
+            metric, defend the tradeoff. Our rounds imitate realistic company interview decisions — product companies, AI labs
             and startups — with a DSA bridge problem, because ML interviews still test DSA. No job guarantees:
             measurable skill and interview readiness, earned in public.
           </p>
@@ -93,11 +94,11 @@ export default function ManifestoPage() {
         </div>
 
         <div className="mt-12">
-          <Block title="What we train: ML, basics to advanced">
+          <Block title="What we train: ML concepts on a core-maths spine">
             <ul className="space-y-2">
-              <li><strong>L0–L1 Foundations</strong> — probability, Bayes, linear algebra, gradients, convexity.</li>
+              <li><strong>L0–L1 Foundations</strong> — probability, statistics, proof, linear algebra, gradients, convexity.</li>
               <li><strong>L2–L5 Classical ML</strong> — regression, classification, metrics, trees, boosting, SVM, clustering, PCA.</li>
-              <li><strong>L6–L7 Deep learning</strong> — backprop from scratch, CNNs, attention, transformers.</li>
+              <li><strong>L6–L7 Deep learning</strong> — backprop from scratch, real-analysis bounds, symmetry and equivariance, CNNs, attention, transformers.</li>
               <li><strong>L8–L9 Applied &amp; research</strong> — NLP, vision, recommenders, experimentation, MLOps, evals, paper implementation.</li>
               <li><strong>Every round</strong> — derive, implement, debug, experiment, design tradeoff; editorial teaches the concept and its interview angle.</li>
             </ul>
@@ -162,9 +163,9 @@ export default function ManifestoPage() {
 
         <div className="card mt-12 p-8">
           <p className="font-serif text-3xl leading-tight tracking-tight">
-            Codeforces for ML.
+            Critical thinking for the superintelligence era.
             <br />
-            <span className="italic text-fog">Climb the ML ladder — and learn exactly where you stand.</span>
+            <span className="italic text-fog">Climb the ML and core-maths ladder — and learn exactly where you stand.</span>
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link

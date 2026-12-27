@@ -5,9 +5,9 @@ export const site = {
   url,
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   displayUrl: url.replace(/^https?:\/\//, ""),
-  tagline: "Codeforces for ML.",
+  tagline: "Critical thinking for the superintelligence era.",
   description:
-    "Codeforces for ML: learn machine learning basics to advanced through rated, creative contests with teaching editorials, topic mastery and a published AI baseline. Company-cracking focused, no job guarantees.",
+    "thiink.si builds critical thinking for the superintelligence era: creative rated contests in machine learning and the core mathematics beneath it — probability, statistics, proof, real analysis, abstract algebra — applied to realistic company decisions, with teaching editorials and a published AI baseline. For college students. No job guarantees.",
   handle: "@thiinksi",
   contact: "hello@thiink.si",
   nav: [
