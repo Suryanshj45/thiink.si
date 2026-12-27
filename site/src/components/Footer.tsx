@@ -54,7 +54,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <div className="shell mt-14 flex flex-col gap-2 border-t border-white/10 pt-6 font-mono text-xs text-white/55 sm:flex-row sm:justify-between">
+      <div className="shell mt-14 flex flex-col gap-2 border-t border-white/10 pt-6 font-mono text-xs text-fog sm:flex-row sm:justify-between">
         <span>© 2026 thiink.si · {site.handle}</span>
         <span>Made by humans, with machines. Not affiliated with any AI lab.</span>
       </div>

@@ -16,7 +16,8 @@
     "check:readability": "node scripts/check-contest-readability.mjs",
     "check:site-wide-ux": "node scripts/check-site-wide-ux.mjs",
     "check:must-fix": "node scripts/check-must-fix-jan7.mjs",
-    "check:codeforces-ml": "node scripts/check-codeforces-for-ml.mjs"
+    "check:codeforces-ml": "node scripts/check-codeforces-for-ml.mjs",
+    "check:typography-colour": "node scripts/check-typography-colour.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

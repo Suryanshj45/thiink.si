@@ -85,7 +85,7 @@ function Console() {
   return (
     <div className="space-y-10">
       <header className="space-y-3">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">Organizer console</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">Organizer console</p>
         <h1 className="text-3xl font-semibold tracking-tight text-snow sm:text-4xl">Rounds</h1>
         <p className="max-w-2xl text-fog">
           Create a round, move it through its phases, log the model gauntlet and assign human checkers.

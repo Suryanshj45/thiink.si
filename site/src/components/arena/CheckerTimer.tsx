@@ -31,11 +31,11 @@ export function CheckerTimer({
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-      <p className="font-mono text-[11px] uppercase tracking-wider text-fog">Time left</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">Time left</p>
       <p
         role="timer"
         aria-label="Time left"
-        className={`mt-1 font-mono text-4xl tabular-nums ${left !== null && left <= 0 ? "text-rose-300" : low ? "text-human" : "text-snow"}`}
+        className={`mt-1 font-mono text-4xl tabular-nums ${left !== null && left <= 0 ? "text-danger" : low ? "text-human" : "text-snow"}`}
       >
         {left === null ? "–:––:––" : formatClock(left)}
       </p>

@@ -74,7 +74,7 @@ export function WaitlistForm({ cta = "Get the brief" }: { cta?: string }) {
           autoComplete="email"
           inputMode="email"
           placeholder="you@domain.com"
-          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-base text-snow placeholder:text-white/35 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-base text-snow placeholder:text-mist focus:outline-none"
         />
         <input
           name="company"
@@ -92,7 +92,7 @@ export function WaitlistForm({ cta = "Get the brief" }: { cta?: string }) {
           {status === "loading" ? "Joining…" : cta}
         </button>
       </div>
-      <p aria-live="polite" className="mt-3 min-h-5 text-sm text-rose-300">
+      <p aria-live="polite" className="mt-3 min-h-5 text-sm text-danger">
         {status === "error" ? error : ""}
       </p>
     </form>

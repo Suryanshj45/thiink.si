@@ -212,7 +212,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
         <Link href="/admin/" className="text-sm text-fog transition hover:text-snow">
           ← Organizer console
         </Link>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">
           #{round.id} · {round.kind === "round_zero" ? "Round zero" : "Rated"}
         </p>
         <h1 className="break-words text-3xl font-semibold tracking-tight text-snow sm:text-4xl">{round.title}</h1>

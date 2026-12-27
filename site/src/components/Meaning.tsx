@@ -4,13 +4,13 @@ import { Section } from "./Section";
 const pillars = [
   {
     glyph: "i",
-    glyphClass: "text-human [text-shadow:0_0_40px_rgb(255_181_71/0.6)]",
+    glyphClass: "text-human",
     title: "The human i",
     body: "Judgment, taste, courage, values. The things worth protecting as machines get smarter.",
   },
   {
     glyph: "i",
-    glyphClass: "text-machine [text-shadow:0_0_40px_rgb(94_231_255/0.6)]",
+    glyphClass: "text-machine",
     title: "The machine i",
     body: "Speed, scale, memory, tireless reasoning. The things worth understanding and harnessing.",
   },

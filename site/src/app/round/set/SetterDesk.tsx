@@ -233,7 +233,7 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
 const TONES = {
   good: "border-machine/50 text-machine",
   warn: "border-human/50 text-human",
-  bad: "border-rose-400/40 text-rose-200",
+  bad: "border-danger/40 text-danger",
   neutral: "border-white/15 text-fog",
 };
 
@@ -413,7 +413,7 @@ function GauntletReport({ attempts }: { attempts: Attempt[] }) {
                     <td key={t} className="px-2 py-2 align-top">
                       {a ? (
                         <>
-                          <span className={a.is_correct ? "text-rose-300" : "text-snow"}>
+                          <span className={a.is_correct ? "text-danger" : "text-snow"}>
                             {a.is_correct ? "Correct" : "Wrong"}
                           </span>
                           {a.model_answer && (
@@ -423,7 +423,7 @@ function GauntletReport({ attempts }: { attempts: Attempt[] }) {
                           )}
                         </>
                       ) : (
-                        <span className="text-white/30">—</span>
+                        <span className="text-mist">—</span>
                       )}
                     </td>
                   );

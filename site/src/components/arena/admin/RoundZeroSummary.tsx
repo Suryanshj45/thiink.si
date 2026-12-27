@@ -14,7 +14,7 @@ const DECISIONS: Record<RoundZeroSummary["decision"], { label: string; tone: str
   },
   kill: {
     label: "Kill",
-    tone: "border-rose-400/40 text-rose-200",
+    tone: "border-danger/40 text-danger",
     detail: "2 or fewer validated survivors.",
   },
 };

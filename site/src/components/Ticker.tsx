@@ -13,7 +13,7 @@ export function Ticker() {
           <li
             key={i}
             aria-hidden={i >= questions.length}
-            className="flex items-center gap-10 pr-10 font-serif text-2xl italic text-white/70 sm:text-3xl"
+            className="flex items-center gap-10 pr-10 font-serif text-2xl italic text-fog sm:text-[1.75rem]"
           >
             {q}
             <span className={`size-1.5 rounded-full ${i % 2 ? "bg-machine" : "bg-human"}`} />

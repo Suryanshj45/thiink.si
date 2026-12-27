@@ -76,15 +76,15 @@ export function Formats() {
                   {f.icon}
                 </span>
                 <span
-                  className={`rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] ${
-                    f.status === "Live" ? "border-emerald-400/40 text-emerald-300" : "border-white/12 text-fog"
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] ${
+                    f.status === "Live" ? "border-success/40 text-success" : "border-white/12 text-fog"
                   }`}
                 >
                   {f.status}
                 </span>
               </div>
               <h3 className="mt-8 text-2xl font-medium">{f.title}</h3>
-              <p className="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-white/40">{f.cadence}</p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-mist">{f.cadence}</p>
               <p className="mt-4 leading-relaxed text-fog">{f.body}</p>
             </article>
           </Reveal>

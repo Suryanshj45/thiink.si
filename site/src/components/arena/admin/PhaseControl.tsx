@@ -80,7 +80,7 @@ export function PhaseControl({
                       : "border-white/10 text-fog hover:border-white/30 hover:text-snow"
                 }`}
               >
-                <span className="block font-mono text-xs text-white/40">{i + 1}</span>
+                <span className="block font-mono text-xs text-mist">{i + 1}</span>
                 {s.label}
                 {isCurrent && <span className="sr-only"> (current phase)</span>}
               </button>

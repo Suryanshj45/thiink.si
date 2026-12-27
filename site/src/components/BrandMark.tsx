@@ -1,5 +1,5 @@
-const HUMAN = "#ffb547";
-const MACHINE = "#5ee7ff";
+const HUMAN = "#f0a35e";
+const MACHINE = "#67cfe3";
 
 /** Two glowing "i" glyphs. Inline styles only, so it also renders inside next/og ImageResponse. */
 export function BrandMark({ unit, square = false }: { unit: number; square?: boolean }) {
@@ -12,7 +12,7 @@ export function BrandMark({ unit, square = false }: { unit: number; square?: boo
         alignItems: "center",
         justifyContent: "center",
         gap: unit * 0.8,
-        background: "#05060a",
+        background: "#0a0b0e",
         borderRadius: square ? 0 : unit * 1.6,
       }}
     >

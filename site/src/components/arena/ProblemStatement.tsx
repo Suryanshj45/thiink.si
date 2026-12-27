@@ -123,14 +123,14 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
   }
   return (
     <div className="group relative mt-4">
-      <pre className="w-full overflow-x-auto rounded-md bg-white/[0.025] px-4 py-3.5 pr-20 font-mono text-[13.5px] leading-7 text-snow/90 contest-scroll">
+      <pre className="w-full overflow-x-auto rounded-md bg-white/[0.025] px-4 py-3.5 pr-20 font-mono text-sm leading-7 text-snow/95 contest-scroll">
         {text}
       </pre>
       <button
         type="button"
         onClick={copy}
         aria-label={`Copy ${label}`}
-        className="absolute right-2 top-2 rounded-sm px-2 py-1 font-mono text-[11px] text-fog opacity-0 transition hover:text-snow focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-machine group-hover:opacity-100"
+        className="absolute right-2 top-2 rounded-sm px-2 py-1 font-mono text-xs text-fog opacity-0 transition hover:text-snow focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-machine group-hover:opacity-100"
       >
         {copied ? "Copied ✓" : "Copy"}
       </button>
@@ -142,7 +142,7 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
 export function ProblemStatement({ statement, title }: { statement: string; title?: string }) {
   const blocks = parse(statement, title);
   return (
-    <div className="w-full max-w-[880px] text-[17px] leading-[1.75] text-snow/90">
+    <div className="w-full max-w-[880px] text-[1.0625rem] leading-[1.8] text-snow/95">
       {blocks.map((block, i) => {
         switch (block.kind) {
           case "note":
@@ -174,7 +174,7 @@ export function ProblemStatement({ statement, title }: { statement: string; titl
             return (
               <div key={i} className="mt-4">
                 {block.items.length > 10 && (
-                  <p className="pb-2 text-[12px] tabular-nums text-fog">{block.items.length} rows</p>
+                  <p className="pb-2 text-xs tabular-nums text-fog">{block.items.length} rows</p>
                 )}
                 <div className="w-full overflow-x-auto contest-scroll">
                   {block.items.map((item, j) => (

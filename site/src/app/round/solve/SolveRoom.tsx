@@ -457,7 +457,7 @@ function SubmitPanel({
           <div className="space-y-3">
             <Notice tone="success">✓ Accepted. You out-thought the machine on this one.</Notice>
             {lastSent && (
-              <p className="text-[12px] text-fog">
+              <p className="text-xs text-fog">
                 Submitted {lastSent.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.
               </p>
             )}
@@ -496,7 +496,7 @@ function SubmitPanel({
               </label>
               <span
                 aria-live="polite"
-                className={`font-mono text-[11px] tabular-nums ${answer.length >= 190 ? "font-semibold text-amber-300" : "text-fog"}`}
+                className={`font-mono text-xs tabular-nums ${answer.length >= 190 ? "font-semibold text-human" : "text-fog"}`}
               >
                 {answer.length}/200
               </span>
@@ -517,7 +517,7 @@ function SubmitPanel({
               placeholder={problem.answer_format}
               className={`${inputClass} rounded-md px-3 py-2.5 font-mono text-sm`}
             />
-            <p id={`answer-hint-${problem.problem_id}`} className="text-[12px] leading-relaxed text-fog">
+            <p id={`answer-hint-${problem.problem_id}`} className="text-xs leading-relaxed text-fog">
               Exactly in the format above, at most 200 characters. Your last submission per problem counts.
             </p>
             <PrimaryButton type="submit" busy={busy} disabled={!answer.trim()} className="rounded-md py-2.5">

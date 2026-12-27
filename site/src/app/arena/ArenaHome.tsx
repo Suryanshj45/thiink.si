@@ -144,7 +144,7 @@ function RoundCard({ round, now, live }: { round: RoundListItem; now: number; li
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="font-mono text-xs uppercase tracking-wider text-fog">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">
             {isZero ? "Round zero" : "Rated round"} · #{round.id}
           </p>
           <h3 className="mt-1 break-words text-xl font-semibold tracking-tight text-snow">{round.title}</h3>

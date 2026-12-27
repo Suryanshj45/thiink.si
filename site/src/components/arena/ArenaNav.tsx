@@ -23,7 +23,7 @@ export function ArenaNav({ variant = "pill" }: { variant?: "pill" | "bar" }) {
           </Link>
           <Link
             href="/arena/"
-            className="inline-flex min-h-11 items-center rounded-lg px-2 font-mono text-[11px] uppercase tracking-wider text-fog transition hover:bg-white/[0.05] hover:text-snow"
+            className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold uppercase tracking-[0.08em] text-fog transition hover:bg-white/[0.05] hover:text-snow"
           >
             Arena
           </Link>
@@ -148,7 +148,7 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
           className="card absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-ink-2 p-2 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.8)]"
         >
           <p className="truncate px-3 pb-2 pt-1 text-xs text-fog">Signed in as {session.user.email}</p>
-          {session.status === "error" && <p className="px-3 pb-2 text-xs text-rose-300">{session.message}</p>}
+          {session.status === "error" && <p className="px-3 pb-2 text-xs text-danger">{session.message}</p>}
           {session.status === "signed_in" && !profile && (
             <Link href="/onboarding/" onClick={() => setOpen(false)} className={item}>
               Choose your handle

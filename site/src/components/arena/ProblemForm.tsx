@@ -422,7 +422,7 @@ export function ProblemForm({
           </label>
         ))}
         {errors.original && (
-          <p id={`${fid("original")}-error`} className="text-sm text-rose-300">
+          <p id={`${fid("original")}-error`} className="text-sm text-danger">
             {errors.original}
           </p>
         )}

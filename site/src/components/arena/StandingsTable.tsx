@@ -47,7 +47,7 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
       <div>
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="text-[12px] text-fog">
+            <tr className="text-xs text-fog">
               <th scope="col" className="py-2 pr-2 font-medium">#</th>
               <th scope="col" className="py-2 pr-2 font-medium">Solver</th>
               <th scope="col" className="py-2 pr-2 text-right font-medium">Solved</th>
@@ -62,7 +62,7 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
                   <td className="py-2 pr-2 tabular-nums text-fog">{row.rank}</td>
                   <td className="max-w-0 truncate py-2 pr-2 text-snow">
                     @{row.handle}
-                    {mine && <span className="ml-1.5 text-[11px] text-machine">you</span>}
+                    {mine && <span className="ml-1.5 text-xs text-machine">you</span>}
                   </td>
                   <td className="py-2 pr-2 text-right font-medium tabular-nums text-snow">{row.solved}</td>
                   <td className="py-2 text-right tabular-nums text-fog">{row.penalty_minutes}m</td>
@@ -72,7 +72,7 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
           </tbody>
         </table>
         {state.data.length > 8 && (
-          <p className="pt-2 text-[12px] text-fog">Top 8 of {state.data.length} — full table on the standings page.</p>
+          <p className="pt-2 text-xs text-fog">Top 8 of {state.data.length} — full table on the standings page.</p>
         )}
       </div>
     );
@@ -83,7 +83,7 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
       <div className="overflow-x-auto rounded-md border border-white/10">
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
-            <tr className="border-b border-white/10 bg-white/[0.03] font-mono text-[11px] uppercase tracking-wider text-fog">
+            <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-semibold uppercase tracking-[0.08em] text-mist">
               <th scope="col" className="px-4 py-3 font-medium">Rank</th>
               <th scope="col" className="px-4 py-3 font-medium">Solver</th>
               <th scope="col" className="px-4 py-3 text-right font-medium">Solved</th>

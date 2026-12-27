@@ -13,7 +13,7 @@ import type { AdminProblem, CheckerAssignment, GauntletModel } from "./types";
 const TONES = {
   good: "border-machine/50 text-machine",
   warn: "border-human/50 text-human",
-  bad: "border-rose-400/40 text-rose-200",
+  bad: "border-danger/40 text-danger",
   neutral: "border-white/15 text-fog",
 };
 
