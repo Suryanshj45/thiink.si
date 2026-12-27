@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 import { ArenaHome } from "./ArenaHome";
 
 const description =
-  "thiink.si Arena — Codeforces for ML: rated, creative machine-learning contests from basics to advanced, with teaching editorials, topic mastery and a published AI baseline. Round 1 Break the AI calibration opener, registration 7 January 2027.";
+  "thiink.si Arena — critical thinking for the superintelligence era: creative rated contests in ML and core mathematics for college students, realistic company decisions, teaching editorials, topic mastery and a published AI baseline. Round 1 Break the AI calibration opener, registration 7 January 2027.";
 
 export const metadata: Metadata = {
   title: "Arena",
@@ -57,13 +57,14 @@ function StaticRoundOne() {
   return (
     <section aria-labelledby="static-round1-heading" className="space-y-10 pb-16">
       <header className="max-w-3xl space-y-4">
-        <p className="eyebrow">thiink.si Arena · Codeforces for ML · Round 1 calibration opener</p>
+        <p className="eyebrow">thiink.si Arena · ML + core mathematics · Round 1 calibration opener</p>
         <h1 id="static-round1-heading" className="display-1 text-snow">
           Break the AI
         </h1>
         <p className="lead max-w-2xl">
-          Learn machine learning basics to advanced through rated, creative contests — editorial,
-          upsolve, topic mastery and rating, built to crack ML roles. First, calibrate against the
+          Master ML concepts and the mathematics beneath them — probability, proof, analysis,
+          algebra — through creative rated problems built like realistic company decisions, each
+          taught in detail by its editorial. First, calibrate against the
           machine. Registration opens <strong className="text-snow">Thursday 7 January 2027</strong>. Solving runs{" "}
           <strong className="text-snow">Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST</strong>.
           AI tools allowed. Published AI-only baseline: <strong className="text-snow">6,257 / 7,500 (83%)</strong>.
@@ -113,7 +114,7 @@ function StaticRoundOne() {
 
       <section aria-labelledby="curriculum-heading" className="space-y-6">
         <header className="max-w-3xl space-y-3">
-          <h2 id="curriculum-heading" className="text-2xl font-semibold tracking-tight text-snow">The ML ladder: L0–L9</h2>
+          <h2 id="curriculum-heading" className="text-2xl font-semibold tracking-tight text-snow">The ladder: ML + core maths, L0–L9</h2>
           <p className="leading-relaxed text-fog">
             From ML-1 (Probability &amp; Bayes) we climb concept by concept — derive, implement from
             scratch, debug the model, design the experiment — fortnightly, with a teaching editorial

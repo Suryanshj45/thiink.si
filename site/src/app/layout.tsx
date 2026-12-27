@@ -37,7 +37,9 @@ export const metadata: Metadata = {
   // Each indexable page sets its own canonical and full openGraph/twitter.
   keywords: [
     "machine learning contests",
-    "Codeforces for ML",
+    "critical thinking contests",
+    "core mathematics for machine learning",
+    "superintelligence",
     "learn machine learning",
     "ML interview preparation",
     "rated ML rounds",
