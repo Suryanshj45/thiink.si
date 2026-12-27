@@ -232,3 +232,12 @@ footer[id] {
 .btn-ghost:hover { color: var(--color-snow); background: rgb(243 241 236 / 0.05); }
 .card { border: 1px solid var(--line); border-radius: 0.875rem; background: var(--surface); }
 .ruled { border-top: 1px solid var(--line); }
+
+/* ---- LaTeX maths in problem statements (KaTeX, self-hosted) ----
+   Maths inherits statement colour and sits at statement size
+   (17px/1.8); display equations scroll horizontally on narrow
+   screens instead of overflowing the workspace. */
+.statement-math .katex { font-size: 1.05em; color: inherit; }
+.statement-math-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.35rem; }
+.statement-math-display .katex { font-size: 1.12em; color: inherit; }
+.statement-math-display .katex-display { margin: 0; padding: 0.25rem 0; }

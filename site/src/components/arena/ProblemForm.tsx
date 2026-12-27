@@ -5,6 +5,7 @@ import { FIELD_TAGS } from "@/lib/arena";
 import { RpcError, errorMessage, unwrap } from "@/lib/rounds";
 import { supabase } from "@/lib/supabase";
 import { Field, Notice, PrimaryButton, describedBy, inputClass } from "./form";
+import { ProblemStatement } from "./ProblemStatement";
 
 export const ANSWER_KINDS = [
   {
@@ -118,6 +119,8 @@ export function ProblemForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [title, setTitle] = useState("");
+  const [statement, setStatement] = useState("");
   const imagePreview = useMemo(() => (imageFile ? URL.createObjectURL(imageFile) : null), [imageFile]);
 
   useEffect(() => {
@@ -230,6 +233,8 @@ export function ProblemForm({
       );
       form.reset();
       setImageFile(null);
+      setTitle("");
+      setStatement("");
       setKind("integer");
       setFormat(ANSWER_KINDS[0].format);
       setFormatEdited(false);
@@ -251,7 +256,8 @@ export function ProblemForm({
 
   const titleHint = "Shown on the problem list once the round starts.";
   const formatHint = "Exactly what solvers should enter, e.g. \u201ca single integer\u201d or \u201ca decimal to 3 significant figures\u201d.";
-  const statementHint = "Exactly what solvers see, with the optional image below. Self-contained: no hints or links. Line breaks are kept.";
+  const statementHint =
+    "Exactly what solvers see. Maths in LaTeX: $x_i^2$ inline, $$...$$ on its own line for display. Code and DSL tokens in `backticks` stay literal; write \\$ for a currency dollar. Self-contained: no hints.";
   const imageHint = "Optional. PNG, JPEG, WebP or GIF, up to 5 MB. It stays private until the round opens.";
   const imageAltHint = "Brief description for screen readers. Describe what the image shows without giving away the answer.";
   const toleranceHint = "The largest difference from your answer that still counts, e.g. 0.05.";
@@ -266,7 +272,11 @@ export function ProblemForm({
           maxLength={120}
           autoComplete="off"
           placeholder="Leaky tank"
-          onChange={() => clear("title")}
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            clear("title");
+          }}
           className={inputClass}
         />
       </Field>
@@ -318,10 +328,53 @@ export function ProblemForm({
           name="statement"
           rows={8}
           maxLength={20000}
-          placeholder="A tank drains through a small hole at its base…"
-          onChange={() => clear("statement")}
-          className={`${inputClass} min-h-40 resize-y leading-relaxed`}
+          placeholder={"A tank drains at rate $r(t) = k\\sqrt{h(t)}$…"}
+          value={statement}
+          onChange={(e) => {
+            setStatement(e.target.value);
+            clear("statement");
+          }}
+          className={`${inputClass} min-h-40 resize-y font-mono text-sm leading-relaxed`}
         />
+        <details className="mt-3 rounded-md border border-white/10 bg-white/[0.02] px-4 py-3 text-sm leading-6 text-fog">
+          <summary className="cursor-pointer font-medium text-snow">
+            LaTeX and formatting syntax
+          </summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>
+              Inline maths: <code className="font-mono text-snow">$P(A \mid B) = \frac{"{P(B \mid A)P(A)}"}{"{P(B)}"}$</code>{" "}
+              — also <code className="font-mono text-snow">\(x_i^2\)</code>.
+            </li>
+            <li>
+              Display maths on its own line:{" "}
+              <code className="font-mono text-snow">$$\sum_{"{i=1}"}^{"{n}"} x_i \le C$$</code> — also{" "}
+              <code className="font-mono text-snow">\[ ... \]</code>.
+            </li>
+            <li>
+              Code and DSL tokens stay literal in backticks:{" "}
+              <code className="font-mono text-snow">`PAY 10000; REF 20`</code>; fenced ``` blocks
+              render as copyable code. Maths never runs inside code.
+            </li>
+            <li>
+              Currency: write <code className="font-mono text-snow">\$40</code> for a literal
+              dollar sign.
+            </li>
+            <li>
+              Structure: <code className="font-mono text-snow">## Heading</code>,{" "}
+              <code className="font-mono text-snow">- bullet</code>, pipe tables, and{" "}
+              <code className="font-mono text-snow">Answer format: ...</code> as the last line.
+              Invalid LaTeX shows in red mono in the preview — fix it before submitting.
+            </li>
+          </ul>
+        </details>
+        {statement.trim() && (
+          <div className="mt-4 rounded-md border border-white/10 bg-ink-2 px-5 py-5">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-mist">
+              Solver preview
+            </p>
+            <ProblemStatement statement={statement} title={title || undefined} />
+          </div>
+        )}
       </Field>
 
       <Field id={fid("image")} label="Image (optional)" hint={imageHint} error={errors.image}>
