@@ -1,15 +1,10 @@
-import { clock } from "@/content/clock";
+import { clock, formatClockUpdated } from "@/content/clock";
 import { ClockFace, clockTime } from "./ClockFace";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 export function SIClock() {
-  const updated = new Date(`${clock.updated}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const updated = formatClockUpdated();
 
   return (
     <Section
@@ -21,7 +16,7 @@ export function SIClock() {
           How close is <em className="text-human">superintelligence?</em>
         </>
       }
-      intro="Five signals of AI progress, scored editorially. Midnight is the moment machines out-think us at everything that matters. Last scored 29 November 2026 — treat it as a dated snapshot, not a live feed."
+      intro={`Five signals of AI progress, scored editorially. Midnight is the moment machines out-think us at everything that matters. Last scored ${updated} — treat it as a dated snapshot, not a live feed.`}
     >
       <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <Reveal>

@@ -42,21 +42,26 @@ export function SignUpForm() {
     setPasswordError(null);
     setError(null);
     setBusy(true);
-    const { data, error } = await supabase().auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: authRedirectUrl(afterConfirm) },
-    });
-    if (error) {
+    try {
+      const { data, error } = await supabase().auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: authRedirectUrl(afterConfirm) },
+      });
+      if (error) {
+        setBusy(false);
+        if (error.code === "weak_password") setPasswordError(authErrorMessage(error));
+        else setError(authErrorMessage(error));
+        return;
+      }
+      // With email confirmation off, Supabase signs the user in straight away and the session hook redirects.
+      if (!data.session) {
+        setBusy(false);
+        setSentTo(email);
+      }
+    } catch {
       setBusy(false);
-      if (error.code === "weak_password") setPasswordError(authErrorMessage(error));
-      else setError(authErrorMessage(error));
-      return;
-    }
-    // With email confirmation off, Supabase signs the user in straight away and the session hook redirects.
-    if (!data.session) {
-      setBusy(false);
-      setSentTo(email);
+      setError("Couldn't reach the server. Check your connection and try again.");
     }
   }
 
@@ -86,7 +91,7 @@ export function SignUpForm() {
       }
     >
       <ol className="mb-6 grid gap-2 text-sm text-fog sm:grid-cols-3">
-        {["1. Confirm email", "2. Pick a handle", "3. Register for Round 1"].map((step) => (
+        {["1. Confirm email", "2. Pick a handle", "3. Register for a round"].map((step) => (
           <li key={step} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">{step}</li>
         ))}
       </ol>
@@ -117,6 +122,10 @@ export function SignUpForm() {
           />
         </Field>
         <label className="flex items-start gap-3 text-sm leading-relaxed text-fog">
+          <input name="adult" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-[var(--color-machine)]" />
+          <span>I&apos;m 18 or over, as the arena rules require to register for a round.</span>
+        </label>
+        <label className="flex items-start gap-3 text-sm leading-relaxed text-fog">
           <input name="fair" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-[var(--color-machine)]" />
           <span>
             I&apos;ll play fair: follow each round&apos;s rules — no AI tools or outside help in classic rounds,
@@ -134,9 +143,17 @@ export function SignUpForm() {
           </Link>
           .
         </p>
+        {!supabaseConfigured && (
+          <Notice tone="info">
+            Accounts are switched off in this build, so sign-up isn&apos;t available here.{" "}
+            <Link href="/" className="text-snow underline underline-offset-4">
+              Back to home
+            </Link>
+          </Notice>
+        )}
         {error && <div id={`${id}-form-error`}><Notice tone="error">{error}</Notice></div>}
         <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
-          {busy ? "Creating account…" : "Create account for Round 1"}
+          {busy ? "Creating account…" : "Create account"}
         </PrimaryButton>
       </form>
     </AuthCard>
@@ -158,12 +175,16 @@ function CheckInbox({
 
   async function onResend() {
     setResend({ state: "busy" });
-    const { error } = await supabase().auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: authRedirectUrl(afterConfirm) },
-    });
-    setResend(error ? { state: "error", message: authErrorMessage(error) } : { state: "sent" });
+    try {
+      const { error } = await supabase().auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: authRedirectUrl(afterConfirm) },
+      });
+      setResend(error ? { state: "error", message: authErrorMessage(error) } : { state: "sent" });
+    } catch {
+      setResend({ state: "error", message: "Couldn't reach the server. Check your connection and try again." });
+    }
   }
 
   return (
@@ -192,7 +213,7 @@ function CheckInbox({
         )}
         {resend.state === "error" && <Notice tone="error">{resend.message}</Notice>}
         <SecondaryButton type="button" onClick={onResend} disabled={resend.state === "busy"}>
-          {resend.state === "busy" ? "Sending…" : "Resend the email"}
+          {resend.state === "busy" ? "Sending…" : resend.state === "error" ? "Try resending again" : "Resend the email"}
         </SecondaryButton>
       </div>
     </AuthCard>

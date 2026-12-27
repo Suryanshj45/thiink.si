@@ -22,7 +22,17 @@ const loadRounds = () => unwrap(supabase().rpc("list_rounds")) as Promise<RoundL
 
 export function ArenaHome() {
   const session = useSession();
-  const { state, reload } = useLoad(session.status === "unconfigured" ? null : "arena-rounds", loadRounds);
+  // list_rounds visibility depends on who is asking (drafts for admins), so the
+  // load key carries the session identity: signing in/out reloads instead of
+  // keeping the anonymous (or previous account's) list. While the session is
+  // still resolving, wait rather than flashing the anonymous list first.
+  const roundsKey =
+    session.status === "unconfigured" || session.status === "loading"
+      ? null
+      : session.status === "signed_out"
+        ? "arena-rounds:anon"
+        : `arena-rounds:${session.user.id}`;
+  const { state, reload } = useLoad(roundsKey, loadRounds);
   const now = useNow();
 
   return (

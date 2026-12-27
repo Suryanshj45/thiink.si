@@ -6,8 +6,8 @@ import { SolveRoom } from "./SolveRoom";
 
 export const metadata: Metadata = {
   title: "Solve room",
-  description:
-    "The thiink.si solve room: humans race the clock on problems that already beat every AI model in the gauntlet.",
+  description: "The thiink.si Arena solve room for a live round.",
+  robots: { index: false, follow: false },
 };
 
 export default function SolvePage() {

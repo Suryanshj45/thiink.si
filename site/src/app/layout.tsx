@@ -32,7 +32,9 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   referrer: "strict-origin-when-cross-origin",
-  alternates: { canonical: `${site.url}/` },
+  // No canonical or og:url here: Next shallow-merges metadata, so a root
+  // canonical/OG URL would be inherited by every child page and the 404.
+  // Each indexable page sets its own canonical and full openGraph/twitter.
   keywords: [
     "machine learning contests",
     "Codeforces for ML",
@@ -47,19 +49,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: `${site.url}/`,
     siteName: site.name,
     locale: "en_US",
-    title,
-    description: site.description,
     images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     site: site.handle,
     creator: site.handle,
-    title,
-    description: site.description,
     images: [ogImage],
   },
 };

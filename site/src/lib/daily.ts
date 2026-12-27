@@ -12,6 +12,9 @@ export function localDayNumber(ts: number) {
   return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH_UTC) / DAY_MS);
 }
 
+/** Size of the rotating puzzle pool; UI copy must not claim a fresh puzzle daily beyond this. */
+export const PUZZLE_COUNT = puzzles.length;
+
 export function puzzleForDay(day: number) {
   const n = puzzles.length;
   return puzzles[((day % n) + n) % n];

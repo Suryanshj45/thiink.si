@@ -48,7 +48,11 @@ export function Nav() {
             ))}
           </ul>
           <div className="flex shrink-0 items-center gap-1">
-            <Link href="/signin/?next=%2Farena%2F" className={`${linkClass} hidden sm:inline-flex`}>
+            <Link
+              href="/signin/?next=%2Farena%2F"
+              aria-current={pathname === "/signin/" ? "page" : undefined}
+              className={`${linkClass} hidden aria-[current=page]:bg-white/[0.06] aria-[current=page]:text-snow sm:inline-flex`}
+            >
               Sign in
             </Link>
             <Link
@@ -79,7 +83,8 @@ export function Nav() {
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-11 items-center rounded-lg px-3 text-base text-snow transition hover:bg-white/[0.06]"
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  className="flex min-h-11 items-center rounded-lg px-3 text-base text-snow transition hover:bg-white/[0.06] aria-[current=page]:bg-white/[0.06]"
                 >
                   {item.label}
                 </Link>

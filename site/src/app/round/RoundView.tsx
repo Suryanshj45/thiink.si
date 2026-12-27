@@ -148,9 +148,8 @@ function RoundDetails({
           </section>
           {round.phase === "draft" && (
             <p className="mt-5 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
-              {round.ai_allowed
-                ? "Draft: only organizers can see this round. Registration opens 7 January 2027."
-                : "Draft: only organizers can see this round. Registration opens when it moves to problem setting."}
+              Draft: only organizers can see this round. Registration opens when
+              this round is announced.
             </p>
           )}
           <div className="grid items-start gap-10 pt-8 xl:grid-cols-[minmax(0,880px)_288px] xl:justify-center">

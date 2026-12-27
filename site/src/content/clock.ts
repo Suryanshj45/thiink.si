@@ -4,7 +4,9 @@ export type Signal = {
   question: string;
 };
 
-// Editorial values: re-score every Sunday and bump `updated`.
+// Editorial snapshot, not a live feed: bump `updated` whenever re-scored.
+// This is the single source for the date — SIClock and Formats derive their
+// displayed date from `clock.updated` via formatClockUpdated below.
 export const clock: {
   minutesToMidnight: number;
   updated: string;
@@ -40,3 +42,13 @@ export const clock: {
     },
   ],
 };
+
+/** Long ("29 November …") or short ("29 Nov …") form of `clock.updated`. */
+export function formatClockUpdated(style: "long" | "short" = "long"): string {
+  return new Date(`${clock.updated}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: style,
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

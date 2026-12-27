@@ -5,7 +5,8 @@ import { Nav } from "@/components/Nav";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  robots: { index: false },
+  description: "This thiink.si page doesn't exist, or it moved.",
+  robots: { index: false, follow: false },
 };
 
 export default function NotFound() {

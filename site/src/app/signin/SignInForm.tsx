@@ -44,37 +44,60 @@ export function SignInForm() {
     const password = String(new FormData(e.currentTarget).get("password") ?? "");
     setError(null);
     setUnconfirmed(false);
+    setConfirmationSent(false);
     setBusy(true);
-    const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
-    if (!error) return;
-    setBusy(false);
-    setUnconfirmed(error.code === "email_not_confirmed");
-    setError(authErrorMessage(error));
+    try {
+      const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
+      if (!error) return;
+      setBusy(false);
+      setUnconfirmed(error.code === "email_not_confirmed");
+      setError(authErrorMessage(error));
+    } catch {
+      setBusy(false);
+      setError("Couldn't reach the server. Check your connection and try again.");
+    }
   }
 
   async function onResendConfirmation() {
     setBusy(true);
-    const { error } = await supabase().auth.resend({
-      type: "signup",
-      email: email.trim(),
-      options: { emailRedirectTo: authRedirectUrl(withNext("/onboarding/", next)) },
-    });
-    setBusy(false);
-    setUnconfirmed(false);
-    setError(error ? authErrorMessage(error) : null);
-    setConfirmationSent(!error);
+    setConfirmationSent(false);
+    try {
+      const { error } = await supabase().auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: authRedirectUrl(withNext("/onboarding/", next)) },
+      });
+      setBusy(false);
+      // On failure keep the resend button so the user can retry; only a
+      // successful send clears the unconfirmed state.
+      if (error) {
+        setError(authErrorMessage(error));
+      } else {
+        setUnconfirmed(false);
+        setError(null);
+        setConfirmationSent(true);
+      }
+    } catch {
+      setBusy(false);
+      setError("Couldn't reach the server. Check your connection and try resending again.");
+    }
   }
 
   async function onReset(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setBusy(true);
-    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: authRedirectUrl("/auth/reset/"),
-    });
-    setBusy(false);
-    if (error) setError(authErrorMessage(error));
-    else setResetSent(true);
+    try {
+      const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: authRedirectUrl("/auth/reset/"),
+      });
+      setBusy(false);
+      if (error) setError(authErrorMessage(error));
+      else setResetSent(true);
+    } catch {
+      setBusy(false);
+      setError("Couldn't reach the server. Check your connection and try again.");
+    }
   }
 
   if (session.status === "signed_in") {
@@ -170,7 +193,7 @@ export function SignInForm() {
         {error && <Notice tone="error">{error}</Notice>}
         {unconfirmed && (
           <SecondaryButton type="button" onClick={onResendConfirmation} disabled={busy}>
-            Resend the confirmation email
+            {busy ? "Sending…" : "Resend the confirmation email"}
           </SecondaryButton>
         )}
         {confirmationSent && <Notice tone="success">Confirmation email sent. Open the link in this browser.</Notice>}

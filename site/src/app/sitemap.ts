@@ -10,5 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/manifesto/`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${site.url}/privacy/`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${site.url}/rules/`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${site.url}/signup/`, changeFrequency: "monthly", priority: 0.5 },
   ];
 }

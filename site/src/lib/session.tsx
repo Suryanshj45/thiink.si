@@ -26,7 +26,15 @@ function publish(next: Session) {
 }
 
 async function loadProfile(user: User) {
-  const { data, error } = await supabase().from("profiles").select("*").eq("id", user.id).maybeSingle();
+  let data: Profile | null;
+  let error: unknown;
+  try {
+    ({ data, error } = await supabase().from("profiles").select("*").eq("id", user.id).maybeSingle());
+  } catch (e) {
+    // A rejected fetch must land in the error state (with retry), not spin on loading.
+    data = null;
+    error = e;
+  }
   if (currentUserId !== user.id) return;
   if (error) {
     publish({ status: "error", user, message: "Couldn't load your profile. Check your connection and reload." });
