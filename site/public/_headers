@@ -1,0 +1,23 @@
+# Security headers for Cloudflare Pages (copied verbatim into out/ by the
+# Next.js static export; Pages applies them to every response).
+# CSP notes:
+# - Next.js static export ships inline bootstrap/RSC scripts and this site
+#   uses inline style attributes (KaTeX, progress bars), so script-src and
+#   style-src need 'unsafe-inline'. Hashes are not viable: inline payloads
+#   differ per page and per build. Everything else stays locked down.
+# - connect-src/img-src pin the production Supabase project (Auth, REST,
+#   Realtime wss, signed problem-image URLs). A staging project would need
+#   its own host added here.
+# - static.cloudflareinsights.com / cloudflareinsights.com cover the
+#   optional CF Web Analytics beacon in layout.tsx (token not currently set
+#   in Pages env; allowed here so enabling it cannot silently break).
+# - If Turnstile CAPTCHA is adopted, add https://challenges.cloudflare.com
+#   to script-src and frame-src before enabling it in Supabase Auth.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://nrdwythvjyhdfnzmnwag.supabase.co; font-src 'self' data:; connect-src 'self' https://nrdwythvjyhdfnzmnwag.supabase.co wss://nrdwythvjyhdfnzmnwag.supabase.co https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()
+  Cross-Origin-Opener-Policy: same-origin
