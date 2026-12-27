@@ -36,12 +36,13 @@ export const metadata: Metadata = {
   // canonical/OG URL would be inherited by every child page and the 404.
   // Each indexable page sets its own canonical and full openGraph/twitter.
   keywords: [
+    "superintelligence research",
+    "AI evaluation research",
+    "human judgment and AI",
     "machine learning contests",
     "critical thinking contests",
     "core mathematics for machine learning",
     "superintelligence",
-    "learn machine learning",
-    "ML interview preparation",
     "rated ML rounds",
     "machine learning curriculum",
   ],

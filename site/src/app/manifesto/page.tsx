@@ -6,7 +6,7 @@ import { Nav } from "@/components/Nav";
 import { site } from "@/content/site";
 
 const description =
-  "Why thiink.si exists: the world is moving toward superintelligence at enormous velocity. Codeforces built critical thinking for algorithms and DSA; thiink.si builds it for ML concepts and the core mathematics beneath them — probability, statistics, proof, real analysis, abstract algebra — applied to real work.";
+  "Why thiink.si exists: a research company working on the problems of the superintelligence era. The Arena is our community training ground — critical thinking aligned to ML concepts and the core mathematics beneath them: probability, statistics, proof, real analysis, abstract algebra, applied to real work.";
 
 export const metadata: Metadata = {
   title: "Manifesto",
@@ -59,7 +59,7 @@ export default function ManifestoPage() {
           Why thiink.si exists
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
-          Critical thinking for the superintelligence era — ML concepts and core mathematics, learned the contest way, proved against an honest AI baseline.
+          thiink.si is a research company working on the problems of the superintelligence era. The Arena is how we build the community — and the critical thinking — that work will need.
         </p>
 
         <div className="mt-12 space-y-4 text-lg leading-relaxed text-fog [&_strong]:text-snow">
@@ -70,10 +70,11 @@ export default function ManifestoPage() {
           <p className="font-serif text-2xl italic text-snow">Then AI learned to solve those problems.</p>
           <p>
             The world is progressing with enormous velocity toward superintelligence, the future of AI.
-            Codeforces built critical thinking by aligning to algorithms and DSA. We are building our own
-            thing, aligned to ML concepts and the core mathematics beneath them: probability and statistics,
-            proof, real analysis, abstract algebra, linear algebra, optimisation — applied to real work,
-            through creative rated problems with editorials that teach each concept in detail.
+            Our ultimate work is research on the problems that era creates: how humans judge, verify
+            and direct machines far more capable than us; how we evaluate them honestly; and the machine
+            learning and core mathematics beneath it all — probability and statistics, proof, real
+            analysis, abstract algebra, linear algebra, optimisation. That research needs a community
+            of people who can actually think this way. So we are building one.
           </p>
           <p>
             Companies test exactly this: derive it, implement it from scratch, debug the model, choose the
@@ -82,7 +83,7 @@ export default function ManifestoPage() {
             measurable skill and interview readiness, earned in public.
           </p>
           <p>
-            <strong>thiink.si Arena is that training ground.</strong> Rounds are AI-allowed and declared, because
+            <strong>The Arena is that community training ground</strong> — not the whole company, but where the community forms and the thinking gets trained, measured and proved in public. Rounds are AI-allowed and declared, because
             ML work in companies is AI-assisted. We publish an AI-only baseline for every round, honestly, even
             when it&apos;s embarrassingly high. You compete on score, rating, topic mastery, your decision log,
             and defending your reasoning live — interview practice built in.

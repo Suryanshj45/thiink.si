@@ -38,11 +38,12 @@ export function Hero() {
         </h1>
 
         <p className="lead mt-7 max-w-2xl">
-          For college students who want to master machine learning and the core mathematics
-          beneath it. Where Codeforces aligns to algorithms and DSA, thiink.si aligns to ML
-          concepts — probability, statistics, proof, real analysis, abstract algebra — through
-          creative rated problems built like realistic company interview decisions. Every round
-          ends with an editorial that teaches the concept in detail.
+          thiink.si is a research company working on the problems of the superintelligence
+          era. The Arena is how we build the community for that work: a training ground where
+          college students master machine learning and the core mathematics beneath it —
+          probability, statistics, proof, real analysis, abstract algebra — through creative
+          rated problems built like realistic company interview decisions, each taught in detail by its
+          editorial.
         </p>
 
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">

@@ -22,13 +22,13 @@ export function ArenaPromo() {
     <Section
       id="arena"
       index="01"
-      label="The Arena"
+      label="The Arena · Community training ground"
       title={
         <>
           Round 1: <em className="text-human">Break the AI.</em>
         </>
       }
-      intro="The calibration opener before the ML ladder: counterexamples, eval design, verifier gaming, spec audit and failure classification. Registration opens 7 January 2027; solving runs 9–11 January. From ML-1 we climb probability to transformers."
+      intro="Our research needs a community that can think in ML and core mathematics — the Arena builds it. Round 1 is the calibration opener before the ML ladder: counterexamples, eval design, verifier gaming, spec audit and failure classification. Registration opens 7 January 2027; solving runs 9–11 January. From ML-1 we climb probability to transformers."
     >
       <Reveal>
         <div className="card overflow-hidden">

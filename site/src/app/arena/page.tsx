@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 import { ArenaHome } from "./ArenaHome";
 
 const description =
-  "thiink.si Arena — critical thinking for the superintelligence era: creative rated contests in ML and core mathematics for college students, realistic company decisions, teaching editorials, topic mastery and a published AI baseline. Round 1 Break the AI calibration opener, registration 7 January 2027.";
+  "thiink.si Arena — the community training ground of a research company working on the superintelligence era: creative rated contests in ML and core mathematics for college students, realistic company decisions, teaching editorials and a published AI baseline. Round 1 Break the AI, registration 7 January 2027.";
 
 export const metadata: Metadata = {
   title: "Arena",
@@ -57,14 +57,15 @@ function StaticRoundOne() {
   return (
     <section aria-labelledby="static-round1-heading" className="space-y-10 pb-16">
       <header className="max-w-3xl space-y-4">
-        <p className="eyebrow">thiink.si Arena · ML + core mathematics · Round 1 calibration opener</p>
+        <p className="eyebrow">thiink.si Arena · Community training ground · Round 1 calibration opener</p>
         <h1 id="static-round1-heading" className="display-1 text-snow">
           Break the AI
         </h1>
         <p className="lead max-w-2xl">
-          Master ML concepts and the mathematics beneath them — probability, proof, analysis,
-          algebra — through creative rated problems built like realistic company decisions, each
-          taught in detail by its editorial. First, calibrate against the
+          The Arena is where thiink.si — a research company working on the problems of the
+          superintelligence era — builds its community. Master ML concepts and the mathematics
+          beneath them through creative rated problems built like realistic company decisions,
+          each taught in detail by its editorial. First, calibrate against the
           machine. Registration opens <strong className="text-snow">Thursday 7 January 2027</strong>. Solving runs{" "}
           <strong className="text-snow">Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST</strong>.
           AI tools allowed. Published AI-only baseline: <strong className="text-snow">6,257 / 7,500 (83%)</strong>.
