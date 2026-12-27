@@ -3,12 +3,33 @@ import Link from "next/link";
 import { ArenaShell } from "@/components/arena/ArenaShell";
 import { primaryLinkClass, secondaryLinkClass } from "@/components/arena/form";
 import { CompanyTracks, CurriculumList } from "@/components/MLCurriculum";
+import { site } from "@/content/site";
 import { ArenaHome } from "./ArenaHome";
+
+const description =
+  "thiink.si Arena — Codeforces for ML: rated, creative machine-learning contests from basics to advanced, with teaching editorials, topic mastery and a published AI baseline. Round 1 Break the AI calibration opener, registration 7 January 2027.";
 
 export const metadata: Metadata = {
   title: "Arena",
-  description:
-    "thiink.si Arena — Codeforces for ML: rated, creative machine-learning contests from basics to advanced, with teaching editorials, topic mastery and a published AI baseline. Round 1 Break the AI calibration opener, registration 7 January 2027.",
+  description,
+  alternates: { canonical: `${site.url}/arena/` },
+  openGraph: {
+    type: "website",
+    url: `${site.url}/arena/`,
+    siteName: site.name,
+    locale: "en_US",
+    title: `Arena · ${site.name}`,
+    description,
+    images: [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: site.handle,
+    creator: site.handle,
+    title: `Arena · ${site.name}`,
+    description,
+    images: [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }],
+  },
 };
 
 const TASKS = [

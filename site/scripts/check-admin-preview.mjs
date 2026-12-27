@@ -8,7 +8,7 @@ const checks = [
   ["src/app/round/RoundView.tsx", "Organizer preview"],
   ["src/components/arena/RoundTimeline.tsx", "round.ai_allowed"],
   ["src/components/arena/RoundTimeline.tsx", "AI tools allowed"],
-  ["src/components/arena/RoundTimeline.tsx", "Opens 7 January 2027"],
+  ["src/components/arena/RoundTimeline.tsx", "Opens when this round is announced"],
   ["src/app/round/standings/StandingsView.tsx", "round.ai_allowed"],
 ];
 let failed = false;

@@ -102,29 +102,52 @@ export function DecisionLogForm({ roundId, editable }: { roundId: number; editab
           <p className="mt-6 text-sm text-fog">The form opens when solving starts. Start your notes now; specificity is the signal.</p>
         ) : (
           <form onSubmit={onSubmit} className="mt-8 space-y-6" aria-busy={busy || undefined}>
-            {FIELDS.map((f) => (
-              <Field key={f.key} id={`log-${f.key}`} label={f.label} hint={f.hint}>
-                <textarea
-                  id={`log-${f.key}`}
-                  rows={f.rows}
-                  required={f.required}
-                  disabled={!editable || busy}
-                  value={log[f.key]}
-                  onChange={(e) => setDraft({ ...log, [f.key]: e.target.value })}
-                  className={`${inputClass} resize-y`}
-                />
-              </Field>
-            ))}
+            {FIELDS.map((f) => {
+              // Approach/verification carry a 40-character minimum; show a
+              // quiet count (describedby, never aria-live per keystroke).
+              const minLength = f.key === "approach" || f.key === "verification" ? 40 : null;
+              const count = log[f.key].trim().length;
+              return (
+                <div key={f.key}>
+                  <Field id={`log-${f.key}`} label={f.label} hint={f.hint}>
+                    <textarea
+                      id={`log-${f.key}`}
+                      rows={f.rows}
+                      required={f.required}
+                      aria-required={f.required || undefined}
+                      aria-describedby={minLength ? `log-${f.key}-count` : undefined}
+                      disabled={!editable || busy}
+                      value={log[f.key]}
+                      onChange={(e) => setDraft({ ...log, [f.key]: e.target.value })}
+                      // 16px minimum prevents iOS Safari focus zoom.
+                      className={`${inputClass} resize-y text-[16px]`}
+                    />
+                  </Field>
+                  {minLength && (
+                    <p
+                      id={`log-${f.key}-count`}
+                      className={`mt-1.5 text-xs tabular-nums ${count >= minLength ? "text-success" : "text-fog"}`}
+                    >
+                      {count >= minLength
+                        ? `✓ ${count} characters — minimum met`
+                        : `${count} of ${minLength} minimum characters`}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
             {error && <Notice tone="error">{error}</Notice>}
             {editable ? (
               <div className="flex flex-wrap items-center gap-4">
                 <PrimaryButton type="submit" busy={busy} className="sm:w-auto">
                   {busy ? "Saving…" : hasSaved || savedAt ? "Update decision log" : "Save decision log"}
                 </PrimaryButton>
-                {savedAt && <p className="text-sm text-success">Saved at {savedAt}. You can keep editing until the deadline.</p>}
-                {!savedAt && hasSaved && log.updated_at && (
-                  <p className="text-sm text-fog">Last saved {new Date(log.updated_at).toLocaleString()}.</p>
-                )}
+                <span role="status" aria-live="polite">
+                  {savedAt && <span className="text-sm text-success">Saved at {savedAt}. You can keep editing until the deadline.</span>}
+                  {!savedAt && hasSaved && log.updated_at && (
+                    <span className="text-sm text-fog">Last saved {new Date(log.updated_at).toLocaleString()}.</span>
+                  )}
+                </span>
               </div>
             ) : (
               <Notice tone="info">Your saved decision log is shown above. Editing has closed.</Notice>

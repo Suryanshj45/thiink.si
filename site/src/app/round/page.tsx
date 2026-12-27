@@ -6,7 +6,8 @@ import { RoundView } from "./RoundView";
 
 export const metadata: Metadata = {
   title: "Round",
-  description: "A thiink.si round: setters write problems that beat every AI model, then humans try to solve them.",
+  description:
+    "A thiink.si Arena round: register, solve creative ML tasks against a published AI baseline, log your decisions and read the teaching editorial.",
 };
 
 export default function RoundPage() {

@@ -16,6 +16,19 @@ const COUNTRY_CODES =
     " ",
   );
 
+// Stored values are constrained by the database (claim_handle accepts only
+// math/code/physics/puzzle/engineering/finance/other), so keep the ids and
+// only make the labels read closer to what ML rounds actually draw on.
+const FIELD_LABELS: Record<string, string> = {
+  math: "Math & probability",
+  code: "Code & ML implementation",
+  physics: "Physics",
+  puzzle: "Puzzles",
+  engineering: "Engineering & systems",
+  finance: "Finance",
+  other: "Other",
+};
+
 const claimErrors: Record<string, string> = {
   handle_taken: "That handle is taken. Try another.",
   handle_invalid: "Use 3–24 letters, digits or underscores.",
@@ -63,7 +76,7 @@ export function OnboardingForm() {
             You&apos;re in, <span className="text-duo">{profile.handle}</span>
           </>
         }
-        lead="Your handle is set. Rated rounds start with round zero: setters write problems, then humans try to beat the models."
+        lead="Your handle is set. Head to the Arena to register for a round — problems are set by the organizers, and AI-allowed rounds publish an honest AI baseline to calibrate against."
       >
         <Link
           href={ARENA_HOME}
@@ -161,6 +174,7 @@ function HandleForm({ email }: { email: string }) {
         </Field>
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium text-snow">Fields you like (optional)</legend>
+          <p className="text-sm text-fog">Interests only — they don&apos;t affect your division or scoring.</p>
           <div className="flex flex-wrap gap-2">
             {FIELD_TAGS.map((f) => (
               <label
@@ -168,7 +182,7 @@ function HandleForm({ email }: { email: string }) {
                 className="cursor-pointer rounded-full border border-white/12 px-3 py-1.5 text-sm text-fog transition has-checked:border-machine/60 has-checked:bg-machine/10 has-checked:text-snow has-focus-visible:outline-2 has-focus-visible:outline-machine"
               >
                 <input type="checkbox" name="fields" value={f.id} className="sr-only" />
-                {f.label}
+                {FIELD_LABELS[f.id] ?? f.label}
               </label>
             ))}
           </div>

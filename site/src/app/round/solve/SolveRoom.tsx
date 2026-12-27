@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import {
   ContestHeader,
   ProblemNav,
-  RailPanel,
   RoundFacts,
   useProblemKeys,
   WorkspaceGrid,
@@ -318,6 +317,22 @@ function Problems({
   const current = problems.find((p) => p.letter === selected) ?? problems[0];
   useProblemKeys(problems, current?.letter ?? "", select);
 
+  // The submit panel is a bottom dock on mobile/tablet while the problems
+  // section is on screen, so it is reachable mid-statement; it hides once
+  // the reader moves on (decision log, footer) instead of covering them.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [dockInView, setDockInView] = useState(true);
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setDockInView(entry.isIntersecting),
+      { rootMargin: "-8% 0px -8% 0px" },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [state.status]);
+
   if (state.status === "loading")
     return (
       <div className="grid items-start gap-10 pt-8 xl:grid-cols-[216px_minmax(0,880px)_288px] xl:justify-center" aria-busy="true">
@@ -350,7 +365,13 @@ function Problems({
   const verdictMap = Object.fromEntries(state.data.map((p) => [p.problem_id, verdictOf(p)]));
 
   return (
-    <section aria-label="Problems">
+    // Bottom padding reserves the collapsed mobile dock's height (plus
+    // safe-area) so the end of the statement/rail is never under it.
+    <section
+      ref={sectionRef}
+      aria-label="Problems"
+      className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] xl:pb-0"
+    >
       <WorkspaceGrid
         nav={
           <ProblemNav problems={state.data} selected={current.letter} verdicts={verdictMap} onSelect={select} />
@@ -372,6 +393,7 @@ function Problems({
               live={live}
               session={session}
               round={round}
+              dockInView={dockInView}
               onVerdict={(v) => setVerdicts((prev) => ({ ...prev, [current.problem_id]: v }))}
             />
             <details className="group">
@@ -401,6 +423,7 @@ function SubmitPanel({
   live,
   session,
   round,
+  dockInView,
   onVerdict,
 }: {
   problem: SolveProblem;
@@ -408,6 +431,8 @@ function SubmitPanel({
   live: boolean;
   session: Session;
   round: RoundOverview;
+  /** Whether the problems section is on screen (mobile dock visibility). */
+  dockInView: boolean;
   onVerdict: (v: "accepted" | "wrong") => void;
 }) {
   const [answer, setAnswer] = useState("");
@@ -415,8 +440,53 @@ function SubmitPanel({
   const [error, setError] = useState<string | null>(null);
   const [justSent, setJustSent] = useState<"accepted" | "wrong" | null>(null);
   const [lastSent, setLastSent] = useState<{ answer: string; at: Date; verdict: "accepted" | "wrong" } | null>(null);
+  // Mobile dock starts as a compact bar so reading is unobstructed;
+  // expanding reveals the full panel. Desktop rail always shows it all.
+  const [expanded, setExpanded] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const answerRef = useRef<HTMLInputElement>(null);
   const accepted = verdict === "accepted";
   const registered = round.my_registration?.as_solver ?? false;
+  const canAnswer =
+    !accepted && live && session.status === "signed_in" && !!session.profile && registered;
+  // Never hide the dock from under the user's fingers: it stays while
+  // expanded or while focus is inside it, even if the section scrolls away.
+  const dockVisible = dockInView || expanded || focusWithin;
+  const summary = accepted
+    ? "✓ Accepted"
+    : !live
+      ? round.phase === "finished"
+        ? "Answers closed"
+        : round.phase === "draft"
+          ? "Organizer preview"
+          : "Answers open while live"
+      : session.status === "signed_out"
+        ? "Sign in to answer"
+        : session.status === "signed_in" && !session.profile
+          ? "Choose your handle to answer"
+          : !registered
+            ? "Register as a solver to answer"
+            : verdict === "wrong"
+              ? "! Tried — last submission counts"
+              : `Format: ${problem.answer_format}`;
+
+  function toggleDock() {
+    if (expanded) {
+      setExpanded(false);
+      if (!dockInView) {
+        // The dock is about to hide; return focus to the problem instead
+        // of dropping it to <body>.
+        requestAnimationFrame(() =>
+          document.getElementById(`problem-${problem.letter}-heading`)?.focus(),
+        );
+      }
+    } else {
+      setExpanded(true);
+      if (canAnswer) {
+        requestAnimationFrame(() => answerRef.current?.focus({ preventScroll: true }));
+      }
+    }
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -444,15 +514,51 @@ function SubmitPanel({
   }
 
   return (
-    <RailPanel
-      title={`Submit · ${problem.letter}`}
-      className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 max-h-[70dvh] overflow-y-auto rounded-lg bg-ink-2 p-4 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.85)] contest-scroll xl:static xl:max-h-none xl:overflow-visible xl:bg-transparent xl:p-0 xl:shadow-none"
+    <div
+      onFocusCapture={() => setFocusWithin(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocusWithin(false);
+      }}
+      className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none sm:inset-x-6 xl:static xl:z-auto xl:mx-0 xl:max-w-none ${
+        dockVisible
+          ? "visible translate-y-0 opacity-100"
+          : "pointer-events-none invisible translate-y-3 opacity-0 xl:pointer-events-auto xl:visible xl:translate-y-0 xl:opacity-100"
+      }`}
     >
-      <p className="text-sm leading-6 text-fog">
-        Format: <span className="text-snow">{problem.answer_format}</span>
-      </p>
-      {round.ai_allowed && <p className="mt-1 text-[13px] text-fog">Provisional verdict — final scoring offline.</p>}
-      <div className="mt-4">
+      <section
+        aria-labelledby={`submit-heading-${problem.problem_id}`}
+        className="max-h-[min(72dvh,42rem)] overflow-y-auto overscroll-contain rounded-lg border border-white/10 bg-ink-2 p-3 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.85)] contest-scroll sm:p-4 xl:max-h-none xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none"
+      >
+        <div className="sticky top-0 z-10 -mt-1 flex min-h-11 items-center justify-between gap-3 bg-ink-2 py-1 xl:static xl:mt-0 xl:min-h-0 xl:bg-transparent xl:py-0">
+          <h2
+            id={`submit-heading-${problem.problem_id}`}
+            className="shrink-0 text-sm font-medium text-snow/85"
+          >
+            Submit · {problem.letter}
+          </h2>
+          {!expanded && (
+            <span className="hidden min-w-0 flex-1 truncate text-right text-[13px] text-fog min-[420px]:block xl:hidden">
+              {summary}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={toggleDock}
+            aria-expanded={expanded}
+            aria-controls={`submit-body-${problem.problem_id}`}
+            aria-label={`${expanded ? "Collapse" : "Expand"} submit panel for problem ${problem.letter}`}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-white/15 px-3.5 text-sm font-medium text-snow transition hover:border-white/35 hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-machine xl:hidden"
+          >
+            {expanded ? "Hide" : canAnswer ? "Write answer" : "Details"}
+            <span aria-hidden className="text-fog">{expanded ? "↓" : "↑"}</span>
+          </button>
+        </div>
+        <div id={`submit-body-${problem.problem_id}`} className={expanded ? "pt-3" : "hidden pt-3 xl:block"}>
+          <p className="text-sm leading-6 text-fog">
+            Format: <span className="text-snow">{problem.answer_format}</span>
+          </p>
+          {round.ai_allowed && <p className="mt-1 text-[13px] text-fog">Provisional verdict — final scoring offline.</p>}
+          <div className="mt-4">
         {accepted ? (
           <div className="space-y-3">
             <Notice tone="success">✓ Accepted. You out-thought the machine on this one.</Notice>
@@ -494,14 +600,18 @@ function SubmitPanel({
               <label htmlFor={`answer-${problem.problem_id}`} className="block text-[13px] font-medium text-snow">
                 Your answer
               </label>
+              {/* Count is referenced by aria-describedby, not aria-live:
+                  screen readers hear it on demand, not every keystroke. */}
               <span
-                aria-live="polite"
+                id={`answer-count-${problem.problem_id}`}
                 className={`font-mono text-xs tabular-nums ${answer.length >= 190 ? "font-semibold text-human" : "text-fog"}`}
               >
+                <span className="sr-only">Characters used: </span>
                 {answer.length}/200
               </span>
             </div>
             <input
+              ref={answerRef}
               id={`answer-${problem.problem_id}`}
               value={answer}
               onChange={(e) => {
@@ -512,11 +622,23 @@ function SubmitPanel({
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
-              aria-describedby={`answer-hint-${problem.problem_id}${error ? ` answer-error-${problem.problem_id}` : ""}`}
+              aria-describedby={`answer-hint-${problem.problem_id} answer-count-${problem.problem_id}${error ? ` answer-error-${problem.problem_id}` : ""}`}
               aria-invalid={error ? true : undefined}
               placeholder={problem.answer_format}
-              className={`${inputClass} rounded-md px-3 py-2.5 font-mono text-sm`}
+              // 16px minimum prevents iOS Safari focus zoom.
+              className={`${inputClass} rounded-md px-3 py-2.5 font-mono text-[16px]`}
             />
+            {/* Polite threshold warnings only — the message changes just
+                when crossing 180 / 190 / 200, not per keystroke. */}
+            <span aria-live="polite" aria-atomic="true" className="sr-only">
+              {answer.length >= 200
+                ? "Answer length limit reached: 200 of 200 characters."
+                : answer.length >= 190
+                  ? "10 or fewer characters remaining."
+                  : answer.length >= 180
+                    ? "20 or fewer characters remaining."
+                    : ""}
+            </span>
             <p id={`answer-hint-${problem.problem_id}`} className="text-xs leading-relaxed text-fog">
               Exactly in the format above, at most 200 characters. Your last submission per problem counts.
             </p>
@@ -549,8 +671,10 @@ function SubmitPanel({
             )}
           </form>
         )}
-      </div>
-    </RailPanel>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 

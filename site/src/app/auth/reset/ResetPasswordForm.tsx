@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
-import { AuthCard, Field, Loading, Notice, PasswordInput, PrimaryButton, describedBy } from "@/components/arena/form";
+import {
+  AuthCard,
+  Field,
+  Loading,
+  Notice,
+  PasswordInput,
+  PrimaryButton,
+  SecondaryButton,
+  describedBy,
+} from "@/components/arena/form";
 import { ARENA_HOME } from "@/lib/arena";
-import { useRequireSession } from "@/lib/session";
+import { refreshProfile, useRequireSession } from "@/lib/session";
 import { authErrorMessage, supabase } from "@/lib/supabase";
 
 const HINT = "At least 8 characters.";
@@ -15,6 +24,7 @@ export function ResetPasswordForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [proceedAnyway, setProceedAnyway] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -25,10 +35,57 @@ export function ResetPasswordForm() {
     }
     setError(null);
     setBusy(true);
-    const { error } = await supabase().auth.updateUser({ password });
-    setBusy(false);
-    if (error) setError(authErrorMessage(error));
-    else setDone(true);
+    try {
+      const { error } = await supabase().auth.updateUser({ password });
+      if (error) setError(authErrorMessage(error));
+      else setDone(true);
+    } catch {
+      setError("Couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (session.status === "unconfigured") {
+    return (
+      <AuthCard
+        title="Accounts are switched off"
+        lead="This build isn't connected to the contest platform, so your password can't be changed here."
+        footer={
+          <Link href="/" className="text-snow underline underline-offset-4">
+            Back to home
+          </Link>
+        }
+      />
+    );
+  }
+
+  if (session.status === "error" && !proceedAnyway) {
+    return (
+      <AuthCard title="Choose a new password">
+        <div className="space-y-4">
+          <Notice tone="error">{session.message}</Notice>
+          <SecondaryButton type="button" onClick={() => void refreshProfile()}>
+            Try again
+          </SecondaryButton>
+          <p className="text-sm text-fog">
+            Your reset link still works.{" "}
+            <button
+              type="button"
+              onClick={() => setProceedAnyway(true)}
+              className="text-snow underline underline-offset-4"
+            >
+              Set a new password anyway
+            </button>{" "}
+            or{" "}
+            <Link href="/" className="text-snow underline underline-offset-4">
+              go home
+            </Link>
+            .
+          </p>
+        </div>
+      </AuthCard>
+    );
   }
 
   if (session.status !== "signed_in" && session.status !== "error") {

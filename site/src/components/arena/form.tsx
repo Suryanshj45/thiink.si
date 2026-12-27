@@ -3,10 +3,11 @@
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const inputClass =
-  "w-full min-w-0 rounded-lg border border-white/15 bg-ink/60 px-4 py-3 text-base text-snow placeholder:text-faint transition focus:border-machine/60 focus:outline-none aria-[invalid=true]:border-danger/70";
+  "w-full min-w-0 rounded-lg border border-white/15 bg-ink/60 px-4 py-3 text-base text-snow placeholder:text-faint transition focus:border-machine/60 focus:outline-2 focus:outline-offset-2 focus:outline-machine aria-[invalid=true]:border-danger/70";
 
 export function describedBy(id: string, error?: string | null, hint?: ReactNode) {
-  return error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean);
+  return ids.length ? ids.join(" ") : undefined;
 }
 
 export function Field({
@@ -28,13 +29,14 @@ export function Field({
         {label}
       </label>
       {children}
-      {error ? (
-        <p id={`${id}-error`} className="text-sm text-danger">
-          {error}
-        </p>
-      ) : hint ? (
+      {hint ? (
         <p id={`${id}-hint`} className="text-sm text-fog">
           {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
+          {error}
         </p>
       ) : null}
     </div>
@@ -51,7 +53,7 @@ export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>,
         onClick={() => setVisible((v) => !v)}
         aria-pressed={visible}
         aria-controls={props.id}
-        className="absolute inset-y-1.5 right-1.5 rounded-lg px-3 text-sm text-fog transition hover:bg-white/[0.06] hover:text-snow"
+        className="absolute inset-y-1.5 right-1.5 rounded-lg px-3 text-sm text-fog transition hover:bg-white/[0.06] hover:text-snow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-machine"
       >
         {visible ? "Hide" : "Show"}
       </button>

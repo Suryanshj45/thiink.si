@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArenaShell } from "@/components/arena/ArenaShell";
+import { site } from "@/content/site";
 import { AuthCard, Loading } from "@/components/arena/form";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 
 export const metadata: Metadata = {
   title: "Choose a new password",
-  robots: { index: false },
+  alternates: { canonical: `${site.url}/auth/reset/` },
+  robots: { index: false, follow: false },
 };
 
 export default function ResetPasswordPage() {

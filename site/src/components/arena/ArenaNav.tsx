@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { withNext } from "@/lib/arena";
-import { signOut, useSession, type Session } from "@/lib/session";
+import { refreshProfile, signOut, useSession, type Session } from "@/lib/session";
 import { Wordmark } from "../Wordmark";
 
 const AUTH_PATHS = ["/signin", "/signup", "/auth"];
 
 export function ArenaNav({ variant = "pill" }: { variant?: "pill" | "bar" }) {
   const bar = variant === "bar";
+  const pathname = usePathname();
   return (
     <header className="sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/90 backdrop-blur-md">
       <nav
@@ -23,14 +24,23 @@ export function ArenaNav({ variant = "pill" }: { variant?: "pill" | "bar" }) {
           </Link>
           <Link
             href="/arena/"
-            className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold uppercase tracking-[0.08em] text-fog transition hover:bg-white/[0.05] hover:text-snow"
+            aria-current={pathname === "/arena/" ? "page" : undefined}
+            className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold uppercase tracking-[0.08em] text-fog transition hover:bg-white/[0.05] hover:text-snow aria-[current=page]:text-snow"
           >
             Arena
           </Link>
-          <Link href="/manifesto/" className="hidden min-h-11 items-center text-sm text-fog transition hover:text-snow md:inline-flex">
+          <Link
+            href="/manifesto/"
+            aria-current={pathname === "/manifesto/" ? "page" : undefined}
+            className="hidden min-h-11 items-center text-sm text-fog transition hover:text-snow aria-[current=page]:text-snow md:inline-flex"
+          >
             Manifesto
           </Link>
-          <Link href="/rules/" className="hidden min-h-11 items-center text-sm text-fog transition hover:text-snow sm:inline-flex">
+          <Link
+            href="/rules/"
+            aria-current={pathname === "/rules/" ? "page" : undefined}
+            className="hidden min-h-11 items-center text-sm text-fog transition hover:text-snow aria-[current=page]:text-snow sm:inline-flex"
+          >
             Rules
           </Link>
         </div>
@@ -85,6 +95,7 @@ function Account() {
 function AccountMenu({ session }: { session: Extract<Session, { status: "signed_in" | "error" }> }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
@@ -115,11 +126,22 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
     setBusy(true);
     try {
       await signOut();
+    } catch {
+      // Local sign-out failing shouldn't strand the user in the menu.
     } finally {
       setBusy(false);
       setOpen(false);
     }
     router.replace("/signin/");
+  }
+
+  async function onRetryProfile() {
+    setRetrying(true);
+    try {
+      await refreshProfile();
+    } finally {
+      setRetrying(false);
+    }
   }
 
   const item = "block w-full rounded-lg px-3 py-2.5 text-left text-sm text-snow transition hover:bg-white/[0.06]";
@@ -148,7 +170,16 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
           className="card absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-ink-2 p-2 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.8)]"
         >
           <p className="truncate px-3 pb-2 pt-1 text-xs text-fog">Signed in as {session.user.email}</p>
-          {session.status === "error" && <p className="px-3 pb-2 text-xs text-danger">{session.message}</p>}
+          {session.status === "error" && (
+            <>
+              <p role="alert" className="px-3 pb-2 text-xs text-danger">
+                {session.message}
+              </p>
+              <button type="button" onClick={onRetryProfile} disabled={retrying} className={item}>
+                {retrying ? "Retrying…" : "Try loading your profile again"}
+              </button>
+            </>
+          )}
           {session.status === "signed_in" && !profile && (
             <Link href="/onboarding/" onClick={() => setOpen(false)} className={item}>
               Choose your handle

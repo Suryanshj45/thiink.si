@@ -149,7 +149,9 @@ export function WorkspaceGrid({
         {nav}
       </div>
       <div className="min-w-0">{main}</div>
-      <aside className="min-w-0 space-y-8 xl:sticky xl:top-40 xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto contest-scroll xl:pb-4 xl:pr-1">
+      {/* Flex column (not space-y) so a rail child that becomes a fixed
+          mobile dock leaves no stray top margin on the next panel. */}
+      <aside className="flex min-w-0 flex-col gap-8 xl:sticky xl:top-40 xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto contest-scroll xl:pb-4 xl:pr-1">
         {rail}
       </aside>
     </div>
@@ -203,6 +205,7 @@ export function ProblemNav({
                 type="button"
                 onClick={() => onSelect(p.letter)}
                 aria-current={active ? "true" : undefined}
+                aria-keyshortcuts={p.letter}
                 aria-label={`Problem ${p.letter}: ${p.title}, ${meta.label}`}
                 className={`flex w-full items-start gap-3 rounded-md px-2.5 py-2.5 text-left transition hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-machine ${
                   active ? "bg-white/[0.045]" : ""
@@ -229,7 +232,80 @@ export function ProblemNav({
   );
 }
 
-/** A–E / arrow-key problem switching, ignored while typing. */
+/**
+ * True when the keystroke belongs to the focused control or region, not to
+ * problem switching: form fields, editable text, buttons/links/summaries
+ * (arrows and letters have native meanings there), open dialogs, and
+ * statement regions the reader may be scrolling or selecting in
+ * (tables, code, maths, any actually-scrollable ancestor).
+ */
+function keyBelongsToFocus(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (
+    target.closest(
+      [
+        "input",
+        "textarea",
+        "select",
+        "button",
+        "a[href]",
+        "summary",
+        "details",
+        "dialog",
+        '[role="dialog"]',
+        '[aria-modal="true"]',
+        '[contenteditable]:not([contenteditable="false"])',
+        '[role="textbox"]',
+        '[role="combobox"]',
+        '[role="listbox"]',
+        '[role="menu"]',
+        '[role="slider"]',
+        '[role="spinbutton"]',
+        "pre",
+        "code",
+        "table",
+        ".statement-math",
+        ".statement-math-display",
+        ".katex",
+      ].join(","),
+    )
+  ) {
+    return true;
+  }
+  // Any scrollable ancestor (statement table/row wrappers, rails, tab
+  // strips…) keeps its arrow keys. The page scroller itself does not count.
+  for (let el: HTMLElement | null = target; el && el !== document.body; el = el.parentElement) {
+    const style = getComputedStyle(el);
+    const scrollsX =
+      (style.overflowX === "auto" || style.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1;
+    const scrollsY =
+      (style.overflowY === "auto" || style.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 1;
+    if (scrollsX || scrollsY) return true;
+  }
+  return false;
+}
+
+/** Move keyboard focus (and the viewport) to the newly selected problem. */
+function focusProblemHeading(letter: string, attempt = 0) {
+  const heading = document.getElementById(`problem-${letter}-heading`);
+  if (heading) {
+    // Focusing the heading announces "Problem B: <title>, <status>" and
+    // scrolls the new statement to its start (article has scroll-mt).
+    heading.focus();
+    return;
+  }
+  // React may not have committed the switch yet; retry briefly.
+  if (attempt < 5) window.setTimeout(() => focusProblemHeading(letter, attempt + 1), 30);
+}
+
+/**
+ * A–E / arrow-key problem switching. Never hijacks keys from controls,
+ * dialogs or scrollable statement regions (see keyBelongsToFocus), never
+ * fires with modifiers or key repeat, and moves focus to the new problem
+ * heading so keyboard and screen-reader users land on the new statement.
+ * Pointer selection (nav/tabs) does not use this hook, so click focus
+ * stays on the control that was clicked.
+ */
 export function useProblemKeys(
   problems: SolveProblem[],
   selected: string,
@@ -237,20 +313,29 @@ export function useProblemKeys(
 ) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || e.repeat) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (keyBelongsToFocus(e.target)) return;
       const index = problems.findIndex((p) => p.letter === selected);
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        // Shift+arrow is selection/scroll, not switching; a live text
+        // selection collapses natively instead of jumping problems.
+        if (e.shiftKey) return;
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed) return;
         const next = problems[index + (e.key === "ArrowRight" ? 1 : -1)];
         if (next) {
           e.preventDefault();
           onSelect(next.letter);
+          focusProblemHeading(next.letter);
         }
         return;
       }
       const letter = e.key.toUpperCase();
-      if (/^[A-Z]$/.test(letter) && problems.some((p) => p.letter === letter)) onSelect(letter);
+      if (/^[A-Z]$/.test(letter) && letter !== selected && problems.some((p) => p.letter === letter)) {
+        onSelect(letter);
+        focusProblemHeading(letter);
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

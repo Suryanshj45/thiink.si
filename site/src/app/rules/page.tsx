@@ -5,11 +5,30 @@ import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { site } from "@/content/site";
 
+const description =
+  "thiink.si Arena rules: Round 1 Break the AI (AI-allowed calibration round), scoring, decision log, live defence, fair play and appeals.";
+
 export const metadata: Metadata = {
   title: "Arena rules",
-  description:
-    "thiink.si Arena rules: Round 1 Break the AI (AI-allowed calibration round), scoring, decision log, live defence, fair play and appeals.",
+  description,
   alternates: { canonical: `${site.url}/rules/` },
+  openGraph: {
+    type: "website",
+    url: `${site.url}/rules/`,
+    siteName: site.name,
+    locale: "en_US",
+    title: `Arena rules · ${site.name}`,
+    description,
+    images: [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: site.handle,
+    creator: site.handle,
+    title: `Arena rules · ${site.name}`,
+    description,
+    images: [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }],
+  },
 };
 
 function Block({ title, children }: { title: string; children: ReactNode }) {

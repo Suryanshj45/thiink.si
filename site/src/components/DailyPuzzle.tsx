@@ -8,6 +8,7 @@ import {
   formatCountdown,
   localDayNumber,
   parseHistory,
+  PUZZLE_COUNT,
   puzzleForDay,
   secondsUntilLocalMidnight,
   summarize,
@@ -103,9 +104,13 @@ function PuzzleCard({
       <div className="relative flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-fog">
         <span className="rounded-full border border-white/12 px-3 py-1 text-snow">Daily #{number}</span>
         <span>
-          Next puzzle in <span className="tabular-nums text-snow">{formatCountdown(secondsUntilLocalMidnight(now))}</span>
+          Next in rotation in <span className="tabular-nums text-snow">{formatCountdown(secondsUntilLocalMidnight(now))}</span>
         </span>
       </div>
+
+      <p className="relative mt-3 text-sm text-fog">
+        One puzzle a day from a rotating set of {PUZZLE_COUNT} — the set repeats every {PUZZLE_COUNT} days.
+      </p>
 
       <p ref={questionRef} className="relative mt-8 font-serif text-3xl leading-snug text-balance sm:text-4xl">
         {puzzle.question}
@@ -126,9 +131,9 @@ function PuzzleCard({
               key={option}
               type="button"
               onClick={(e) => choose(i, e.timeStamp)}
-              disabled={Boolean(result)}
+              aria-disabled={Boolean(result) || undefined}
               aria-pressed={isPick}
-              className={`flex items-center gap-4 rounded-2xl border px-5 py-4 text-left text-lg transition disabled:cursor-default ${tone}`}
+              className={`flex items-center gap-4 rounded-2xl border px-5 py-4 text-left text-lg transition ${result ? "cursor-default" : ""} ${tone}`}
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-full border border-white/15 font-mono text-xs text-fog">
                 {LETTERS[i]}

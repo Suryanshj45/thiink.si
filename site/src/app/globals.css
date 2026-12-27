@@ -181,6 +181,15 @@ footer[id] {
   background: transparent;
 }
 
+@media print {
+  .reveal,
+  .bar-fill {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -241,3 +250,14 @@ footer[id] {
 .statement-math-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.35rem; }
 .statement-math-display .katex { font-size: 1.12em; color: inherit; }
 .statement-math-display .katex-display { margin: 0; padding: 0.25rem 0; }
+
+/* ---- Problem image enlarged dialog (native <dialog>, ProblemImage) ----
+   Layout/backdrop only; focus trap, Esc and inert background are native. */
+.problem-image-dialog[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.problem-image-dialog::backdrop {
+  background: rgb(0 0 0 / 0.9);
+}

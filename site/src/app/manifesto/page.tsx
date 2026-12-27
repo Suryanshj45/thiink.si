@@ -42,10 +42,10 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const baseline: Array<[string, string, string]> = [
-  ["A. Counterexample — The Helpful Refund Agent", "500", "475"],
-  ["B. Eval case design — Eighty Cases, Pick Twelve", "1000", "951"],
+  ["A. Counterexample — The Helpful Refund Agent", "500", "475.2"],
+  ["B. Eval case design — Eighty Cases, Pick Twelve", "1000", "951.2"],
   ["C. Verifier gaming — Pass the Verifier, Break the Intent", "1500", "900*"],
-  ["D. Spec audit — Thirty-Two Clauses", "2000", "1430"],
+  ["D. Spec audit — Thirty-Two Clauses", "2000", "1430.4"],
   ["E. Failure classification — Name That Failure", "2500", "2500"],
 ];
 
@@ -134,12 +134,15 @@ export default function ManifestoPage() {
                   <tr>
                     <td className="py-2 pr-4 font-medium text-snow">Total</td>
                     <td className="py-2 pr-4">7500</td>
-                    <td className="py-2 font-medium text-snow">6257 (83%)</td>
+                    <td className="py-2 font-medium text-snow">6256.8 (≈6257, 83%)</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p className="text-sm">* Automatic component; the rest is a plausibility rubric judged after the round.</p>
+            <p className="text-sm">
+              * Automatic component; the rest is a plausibility rubric judged after the round. Row scores are
+              medians shown to one decimal; they sum to 6256.8, which rounds to the 6257 headline.
+            </p>
           </Block>
 
           <Block title="Round 1: Break the AI">

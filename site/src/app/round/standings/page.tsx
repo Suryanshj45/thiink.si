@@ -6,7 +6,7 @@ import { StandingsView } from "./StandingsView";
 
 export const metadata: Metadata = {
   title: "Standings",
-  description: "thiink.si Arena standings: who out-thought the machine, ranked by problems solved and penalty.",
+  description: "thiink.si Arena standings for a round, measured against the published AI baseline.",
 };
 
 export default function StandingsPage() {

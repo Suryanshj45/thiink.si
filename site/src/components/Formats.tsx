@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatClockUpdated } from "@/content/clock";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
@@ -22,7 +23,7 @@ const formats: { title: string; cadence: string; status: string; body: string; i
     title: "Out-thiink the AI",
     cadence: "Daily",
     status: "Live",
-    body: "One puzzle a day that trips up people and machines. Keep your streak, share your score.",
+    body: "One puzzle a day from a rotating set that trips up people and machines. Keep your streak, share your score.",
     accent: "text-machine",
     icon: (
       <svg viewBox="0 0 24 24" className={icon}>
@@ -33,8 +34,8 @@ const formats: { title: string; cadence: string; status: string; body: string; i
   {
     title: "The SI Clock",
     cadence: "Editorial snapshot",
-    status: "29 Nov 2026",
-    body: "Five signals, one honest number. The fastest way to know whether this week actually mattered.",
+    status: formatClockUpdated("short"),
+    body: "Five signals, one honest number. A dated editorial snapshot — the fastest way to see where the signals stood when last scored.",
     accent: "text-human-2",
     icon: (
       <svg viewBox="0 0 24 24" className={icon}>

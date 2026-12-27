@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArenaPromo } from "@/components/ArenaPromo";
 import { DailyPuzzle } from "@/components/DailyPuzzle";
 import { FinalCta } from "@/components/FinalCta";
@@ -13,6 +14,27 @@ import { Section } from "@/components/Section";
 import { SIClock } from "@/components/SIClock";
 import { Ticker } from "@/components/Ticker";
 import { site } from "@/content/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: `${site.url}/` },
+  openGraph: {
+    type: "website",
+    url: `${site.url}/`,
+    siteName: site.name,
+    locale: "en_US",
+    title: `${site.name}: ${site.tagline}`,
+    description: site.description,
+    images: [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: site.handle,
+    creator: site.handle,
+    title: `${site.name}: ${site.tagline}`,
+    description: site.description,
+    images: [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }],
+  },
+};
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -62,7 +84,7 @@ export default function Home() {
               Out-<span className="text-human">thi</span><span className="text-machine">ink</span> the AI.
             </>
           }
-          intro="One puzzle a day. The kind that trips up people, and has tripped up machines. Beat it, keep your streak, share your score."
+          intro="One puzzle a day from a rotating set. The kind that trips up people, and has tripped up machines. Beat it, keep your streak, share your score."
         >
           <Reveal className="mx-auto max-w-4xl">
             <DailyPuzzle />
