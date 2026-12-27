@@ -77,7 +77,7 @@ export function ProblemTabs({
             }`}
           >
             <span className={active ? "font-semibold text-machine" : undefined}>{p.letter}</span>
-            {p.points !== null && <span className="text-[11px] text-fog">{p.points}</span>}
+            {p.points !== null && <span className="text-xs text-fog">{p.points}</span>}
             {verdict && <span aria-hidden className={statusMeta(verdict).text}>{statusMeta(verdict).icon}</span>}
           </button>
         );

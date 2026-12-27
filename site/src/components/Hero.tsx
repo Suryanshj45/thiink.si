@@ -11,16 +11,16 @@ export function Hero() {
   return (
     <section id="top" className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_28%_42%,rgb(255_181_71/0.13),transparent_70%),radial-gradient(55%_45%_at_72%_58%,rgb(94_231_255/0.11),transparent_70%)]" />
-        <div className="grid-lines absolute inset-0 opacity-60" />
-        <NeuralField className="absolute inset-0 size-full [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_78%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(50%_42%_at_24%_40%,rgb(240_163_94/0.08),transparent_70%),radial-gradient(50%_42%_at_78%_56%,rgb(103_207_227/0.07),transparent_70%)]" />
+        <div className="grid-lines absolute inset-0 opacity-40" />
+        <NeuralField className="absolute inset-0 size-full opacity-55 [mask-image:radial-gradient(ellipse_at_72%_46%,black_18%,transparent_68%)]" />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-b from-transparent to-ink" />
       </div>
 
       <div className="shell pb-20 pt-16 sm:pb-24 sm:pt-24">
         <Link
           href="/arena/"
-          className="group inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-white/15 bg-ink/60 px-3 py-2 font-mono text-xs text-fog transition hover:border-white/30 hover:text-snow"
+          className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/15 bg-ink/70 px-4 py-2 text-sm font-medium text-fog transition hover:border-white/30 hover:text-snow"
         >
           <span className="relative flex size-2" aria-hidden="true">
             <span className="absolute inset-0 animate-pulse-dot rounded-full bg-human-2" />
@@ -58,7 +58,7 @@ export function Hero() {
             See the curriculum
           </Link>
         </div>
-        <p className="mt-4 font-mono text-xs tracking-wide text-white/50">
+        <p className="mt-4 text-sm text-mist">
           Registration opens 7 Jan · Solve 9 Jan 10:00 IST → 11 Jan 10:00 IST · Free
         </p>
 
@@ -66,8 +66,8 @@ export function Hero() {
           {proof.map((item) => (
             <div key={item.value} className="border-b border-white/10 py-6 pr-6 sm:border-b-0">
               <dt className="sr-only">{item.label}</dt>
-              <dd className="text-3xl font-semibold tracking-tight text-snow">{item.value}</dd>
-              <dd className="mt-2 text-sm leading-relaxed text-fog">{item.label}</dd>
+              <dd className="text-[1.75rem] font-semibold leading-tight tracking-tight text-snow">{item.value}</dd>
+              <dd className="mt-2 max-w-xs text-sm text-fog">{item.label}</dd>
             </div>
           ))}
         </dl>

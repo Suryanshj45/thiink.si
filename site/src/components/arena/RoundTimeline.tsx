@@ -76,7 +76,7 @@ export function RoundTimeline({ round }: { round: TimelineRound }) {
             }`}
           >
             <p
-              className={`font-mono text-[11px] uppercase tracking-wider ${
+              className={`text-xs font-semibold uppercase tracking-[0.08em] ${
                 state === "now" ? "text-machine" : "text-fog"
               }`}
             >
@@ -84,7 +84,7 @@ export function RoundTimeline({ round }: { round: TimelineRound }) {
             </p>
             <p className={`mt-1 font-medium ${state === "done" ? "text-fog" : "text-snow"}`}>{step.name}</p>
             <p className="text-sm text-fog">{step.when}</p>
-            <p className="mt-2 text-sm text-white/55">{step.detail}</p>
+            <p className="mt-2 text-sm text-fog">{step.detail}</p>
           </li>
         );
       })}

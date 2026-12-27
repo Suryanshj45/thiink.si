@@ -19,9 +19,9 @@ export default function NotFound() {
       >
         <div className="grid-lines absolute inset-0 -z-10 opacity-50" />
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">Error 404</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">Error 404</p>
           <h1 className="mt-6 font-serif text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] tracking-tight text-balance">
-            This page <em className="text-duo whitespace-nowrap pr-[0.08em]">out-thiinked</em> us.
+            This page <em className="whitespace-nowrap text-human">out-thiinked</em> us.
           </h1>
           <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-fog text-pretty">
             It doesn&apos;t exist, or it moved. Today&apos;s puzzle is still waiting, though.

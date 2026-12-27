@@ -27,16 +27,16 @@ export type ProblemStatus = "accepted" | "wrong" | null | undefined;
 /** One quiet status language: a small icon and a word, colour only as a hint. */
 export function statusMeta(status: ProblemStatus) {
   if (status === "accepted")
-    return { icon: "✓", label: "Solved", chip: "text-emerald-300/90", text: "text-emerald-300/90", bar: "bg-emerald-400/70" };
+    return { icon: "✓", label: "Solved", chip: "text-success", text: "text-success", bar: "bg-success" };
   if (status === "wrong")
-    return { icon: "!", label: "Tried", chip: "text-amber-200/90", text: "text-amber-200/90", bar: "bg-amber-400/70" };
-  return { icon: "○", label: "Not tried", chip: "text-fog/70", text: "text-fog/70", bar: "bg-white/20" };
+    return { icon: "!", label: "Tried", chip: "text-human", text: "text-human", bar: "bg-human" };
+  return { icon: "○", label: "Not tried", chip: "text-mist", text: "text-mist", bar: "bg-white/20" };
 }
 
 export function StatusBadge({ status, className = "" }: { status: ProblemStatus; className?: string }) {
   const meta = statusMeta(status);
   return (
-    <span className={`inline-flex items-center gap-1 text-[12px] ${meta.text} ${className}`}>
+    <span className={`inline-flex items-center gap-1 text-xs ${meta.text} ${className}`}>
       <span aria-hidden>{meta.icon}</span>
       {meta.label}
     </span>
@@ -45,8 +45,8 @@ export function StatusBadge({ status, className = "" }: { status: ProblemStatus;
 
 function clockTone(remainingMs: number, live: boolean): string {
   if (!live) return "text-snow/85";
-  if (remainingMs <= 60 * 60_000) return "text-rose-300";
-  if (remainingMs <= 6 * 60 * 60_000) return "text-amber-300";
+  if (remainingMs <= 60 * 60_000) return "text-danger";
+  if (remainingMs <= 6 * 60 * 60_000) return "text-human";
   return "text-snow/85";
 }
 
@@ -95,7 +95,7 @@ export function ContestHeader({
         </div>
         {clock && (
           <p role="timer" aria-label={`${clock.label} ${clock.value}`} className="flex items-baseline gap-2 text-right">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-fog">{clock.label}</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">{clock.label}</span>
             <span className={`font-mono text-base font-medium tabular-nums ${clock.tone} ${clock.urgent ? "motion-safe:animate-pulse" : ""}`}>
               {clock.value}
             </span>
@@ -215,7 +215,7 @@ export function ProblemNav({
                   <span className={`block text-sm leading-snug ${active ? "font-medium text-snow" : "text-snow/80"}`}>
                     {p.title}
                   </span>
-                  <span className="mt-1 block text-[12px] tabular-nums text-fog">
+                  <span className="mt-1 block text-xs tabular-nums text-fog">
                     {p.points !== null ? `${p.points.toLocaleString()} pts` : ""}
                     {verdict ? ` · ${meta.icon} ${meta.label}` : ""}
                   </span>
@@ -283,7 +283,7 @@ export function RoundFacts({ round }: { round: RoundOverview }) {
             <div>
               <p className="flex items-baseline justify-between gap-2">
                 <span className="font-medium text-snow">AI baseline</span>
-                <span className="font-mono text-[12px] tabular-nums text-fog">6,257 / 7,500 · 83%</span>
+                <span className="font-mono text-xs tabular-nums text-fog">6,257 / 7,500 · 83%</span>
               </p>
               <div
                 role="img"

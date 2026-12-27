@@ -92,7 +92,7 @@ export function GauntletLogger({
                         onClick={() => setEditing(open ? null : cell)}
                         className={`min-w-20 rounded-lg border px-2.5 py-1.5 text-left transition ${
                           open ? "border-snow/70 bg-white/[0.08]" : "border-white/10 hover:border-white/35"
-                        } ${a ? (a.is_correct ? "text-rose-300" : "text-snow") : "text-white/35"}`}
+                        } ${a ? (a.is_correct ? "text-danger" : "text-snow") : "text-mist"}`}
                       >
                         {result}
                       </button>
@@ -285,7 +285,7 @@ export function AddModelForm({ existing, onAdd }: { existing: string[]; onAdd: (
         <SecondaryButton type="submit">Add model</SecondaryButton>
       </div>
       {error && (
-        <p id={`${id}-error`} className="text-sm text-rose-300">
+        <p id={`${id}-error`} className="text-sm text-danger">
           {error}
         </p>
       )}

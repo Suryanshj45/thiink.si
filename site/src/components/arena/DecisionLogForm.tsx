@@ -121,7 +121,7 @@ export function DecisionLogForm({ roundId, editable }: { roundId: number; editab
                 <PrimaryButton type="submit" busy={busy} className="sm:w-auto">
                   {busy ? "Saving…" : hasSaved || savedAt ? "Update decision log" : "Save decision log"}
                 </PrimaryButton>
-                {savedAt && <p className="text-sm text-emerald-300">Saved at {savedAt}. You can keep editing until the deadline.</p>}
+                {savedAt && <p className="text-sm text-success">Saved at {savedAt}. You can keep editing until the deadline.</p>}
                 {!savedAt && hasSaved && log.updated_at && (
                   <p className="text-sm text-fog">Last saved {new Date(log.updated_at).toLocaleString()}.</p>
                 )}

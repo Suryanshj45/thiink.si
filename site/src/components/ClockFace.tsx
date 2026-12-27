@@ -32,16 +32,16 @@ export function ClockFace({ minutesToMidnight }: { minutesToMidnight: number }) 
     <svg viewBox="0 0 320 320" role="img" aria-label={`SI Clock at ${clockTime(minutesToMidnight)} PM`} className="w-full">
       <defs>
         <linearGradient id="siclock-hand" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#ffb547" />
-          <stop offset="100%" stopColor="#ff6fa3" />
+          <stop offset="0%" stopColor="#f0a35e" />
+          <stop offset="100%" stopColor="#e58bb1" />
         </linearGradient>
         <linearGradient id="siclock-arc" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor="#ff7a45" />
-          <stop offset="100%" stopColor="#ff6fa3" />
+          <stop offset="0%" stopColor="#ff7d5c" />
+          <stop offset="100%" stopColor="#e58bb1" />
         </linearGradient>
         <radialGradient id="siclock-face" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#11141f" />
-          <stop offset="100%" stopColor="#07080d" />
+          <stop offset="0%" stopColor="#14161d" />
+          <stop offset="100%" stopColor="#0a0b0e" />
         </radialGradient>
         <filter id="siclock-glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="5" result="blur" />
@@ -67,7 +67,7 @@ export function ClockFace({ minutesToMidnight }: { minutesToMidnight: number }) 
             y1={a.y}
             x2={b.x}
             y2={b.y}
-            stroke={hot ? "#ff7a45" : major ? "rgb(255 255 255 / 0.55)" : "rgb(255 255 255 / 0.18)"}
+            stroke={hot ? "#ff7d5c" : major ? "rgb(255 255 255 / 0.55)" : "rgb(255 255 255 / 0.18)"}
             strokeWidth={major ? 2 : 1}
             strokeLinecap="round"
           />
@@ -93,7 +93,7 @@ export function ClockFace({ minutesToMidnight }: { minutesToMidnight: number }) 
         SI
       </text>
 
-      <line x1={C} y1={C} x2={hourTip.x} y2={hourTip.y} stroke="#eef0f6" strokeWidth={6} strokeLinecap="round" />
+      <line x1={C} y1={C} x2={hourTip.x} y2={hourTip.y} stroke="#f3f1ec" strokeWidth={6} strokeLinecap="round" />
       <line
         x1={C}
         y1={C}
@@ -105,9 +105,9 @@ export function ClockFace({ minutesToMidnight }: { minutesToMidnight: number }) 
         filter="url(#siclock-glow)"
       />
       <g className="motion-safe:animate-sweep" style={{ transformOrigin: `${C}px ${C}px` }}>
-        <line x1={C} y1={C + 18} x2={C} y2={C - 122} stroke="#5ee7ff" strokeWidth={1.2} strokeLinecap="round" />
+        <line x1={C} y1={C + 18} x2={C} y2={C - 122} stroke="#67cfe3" strokeWidth={1.2} strokeLinecap="round" />
       </g>
-      <circle cx={C} cy={C} r={5} fill="#05060a" stroke="#5ee7ff" strokeWidth={2} />
+      <circle cx={C} cy={C} r={5} fill="#0a0b0e" stroke="#67cfe3" strokeWidth={2} />
     </svg>
   );
 }

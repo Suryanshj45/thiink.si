@@ -55,7 +55,7 @@ export function MLCurriculum() {
       id="curriculum"
       index="02"
       label="ML curriculum"
-      title={<>Basics to advanced, <em className="text-duo pr-[0.1em]">one round at a time.</em></>}
+      title={<>Basics to advanced, <em className="text-machine">one round at a time.</em></>}
       intro="Like Codeforces for DSA, thiink.si teaches machine learning through rated, creative problems — derive, implement from scratch, debug the model, design the experiment. Every round ends with a teaching editorial, upsolve queue, topic tags and rating movement, so you always know what to learn next."
     >
       <Reveal>

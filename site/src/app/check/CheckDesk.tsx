@@ -136,7 +136,7 @@ const STATE_LABEL: Record<CheckState, { text: (c: Check, now: number) => string;
   ready: { text: (c) => `Not started · ${formatMinutes(c.check_minutes)} once you start`, tone: "text-machine" },
   running: { text: (c, now) => `In progress · ${formatClock(Date.parse(c.deadline ?? "") - now)} left`, tone: "text-human" },
   expired: { text: () => "Time's up", tone: "text-fog" },
-  submitted: { text: () => "Answer sent", tone: "text-emerald-300" },
+  submitted: { text: () => "Answer sent", tone: "text-success" },
   closed: { text: () => "Check closed", tone: "text-fog" },
 };
 
@@ -329,12 +329,12 @@ function StartPanel({ check, onStarted }: { check: Check; onStarted: () => void 
               />
               <span>I&apos;ll work alone with only the allowed tools, and keep this problem secret until results are out.</span>
             </label>
-            <p className="text-sm text-white/55">
+            <p className="text-sm text-fog">
               The statement appears when you start. The clock runs on the server, so closing this page doesn&apos;t
               pause it.
             </p>
             {error && (
-              <p id={`${id}-error`} role="alert" className="text-sm text-rose-300">
+              <p id={`${id}-error`} role="alert" className="text-sm text-danger">
                 {error}
               </p>
             )}
@@ -393,7 +393,7 @@ function Worksheet({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <article className="min-w-0 card p-6 sm:p-8">
-        <p className="font-mono text-xs uppercase tracking-wider text-fog">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">
           {fieldLabel(check.field_tag)} · {check.round_title}
         </p>
         <h1 className="mt-2 break-words font-serif text-4xl leading-tight text-snow">{check.title}</h1>

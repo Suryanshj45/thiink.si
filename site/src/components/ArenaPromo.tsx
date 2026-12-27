@@ -25,7 +25,7 @@ export function ArenaPromo() {
       label="The Arena"
       title={
         <>
-          Round 1: <em className="text-duo pr-[0.1em]">Break the AI.</em>
+          Round 1: <em className="text-human">Break the AI.</em>
         </>
       }
       intro="The calibration opener before the ML ladder: counterexamples, eval design, verifier gaming, spec audit and failure classification. Registration opens 7 January 2027; solving runs 9–11 January. From ML-1 we climb probability to transformers."
@@ -34,7 +34,7 @@ export function ArenaPromo() {
         <div className="card overflow-hidden">
           <div className="grid gap-0 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="p-7 sm:p-10">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">
                 Calibration round · AI allowed · Free
               </p>
               <h3 className="display-2 mt-4">

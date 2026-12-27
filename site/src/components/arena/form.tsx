@@ -3,7 +3,7 @@
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const inputClass =
-  "w-full min-w-0 rounded-lg border border-white/15 bg-white/[0.03] px-4 py-3 text-base leading-relaxed text-snow placeholder:text-white/35 transition focus:border-white/40 focus:outline-none aria-[invalid=true]:border-rose-400/70";
+  "w-full min-w-0 rounded-lg border border-white/15 bg-ink/60 px-4 py-3 text-base text-snow placeholder:text-faint transition focus:border-machine/60 focus:outline-none aria-[invalid=true]:border-danger/70";
 
 export function describedBy(id: string, error?: string | null, hint?: ReactNode) {
   return error ? `${id}-error` : hint ? `${id}-hint` : undefined;
@@ -29,7 +29,7 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-rose-300">
+        <p id={`${id}-error`} className="text-sm text-danger">
           {error}
         </p>
       ) : hint ? (
@@ -93,7 +93,7 @@ export const secondaryLinkClass = "btn btn-secondary text-sm";
 export function Panel({ title, lead, children }: { title?: ReactNode; lead?: ReactNode; children: ReactNode }) {
   return (
     <section className="card p-5 sm:p-7">
-      {title && <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>}
+      {title && <h2 className="text-[1.375rem] font-semibold leading-tight tracking-tight text-snow">{title}</h2>}
       {lead && <p className="mt-2 text-fog">{lead}</p>}
       <div className={title || lead ? "mt-6" : ""}>{children}</div>
     </section>
@@ -102,9 +102,9 @@ export function Panel({ title, lead, children }: { title?: ReactNode; lead?: Rea
 
 export function Notice({ tone, children }: { tone: "error" | "info" | "success"; children: ReactNode }) {
   const tones = {
-    error: "border-rose-400/30 bg-rose-400/10 text-rose-100",
+    error: "border-danger/30 bg-danger/10 text-danger",
     info: "border-white/12 bg-white/[0.04] text-fog",
-    success: "border-emerald-400/30 bg-emerald-400/10 text-emerald-100",
+    success: "border-success/30 bg-success/10 text-success",
   };
   return (
     <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border px-4 py-3 text-sm leading-relaxed ${tones[tone]}`}>
@@ -126,7 +126,7 @@ export function AuthCard({
 }) {
   return (
     <section className="card p-6 sm:p-8">
-      <h1 className="text-3xl font-semibold tracking-tight text-snow">{title}</h1>
+      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-snow">{title}</h1>
       {lead && <p className="mt-2 text-fog">{lead}</p>}
       {children && <div className="mt-8">{children}</div>}
       {footer && <div className="mt-8 border-t border-white/8 pt-6 text-sm text-fog">{footer}</div>}

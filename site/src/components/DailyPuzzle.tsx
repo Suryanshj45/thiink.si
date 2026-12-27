@@ -97,8 +97,8 @@ function PuzzleCard({
 
   return (
     <div className="relative overflow-hidden card bg-ink-2 p-6 sm:p-10">
-      <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-machine/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-human/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-machine/[0.06] blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-human/[0.06] blur-3xl" />
 
       <div className="relative flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-fog">
         <span className="rounded-full border border-white/12 px-3 py-1 text-snow">Daily #{number}</span>
@@ -117,8 +117,8 @@ function PuzzleCard({
           const isPick = result?.choice === i;
           let tone = "border-white/12 hover:border-white/35 hover:bg-white/[0.04]";
           if (result) {
-            if (isAnswer) tone = "border-emerald-400/70 bg-emerald-400/10";
-            else if (isPick) tone = "border-rose-400/70 bg-rose-400/10";
+            if (isAnswer) tone = "border-success/70 bg-success/10";
+            else if (isPick) tone = "border-danger/70 bg-danger/10";
             else tone = "border-white/8 opacity-45";
           }
           return (
@@ -134,8 +134,8 @@ function PuzzleCard({
                 {LETTERS[i]}
               </span>
               <span>{option}</span>
-              {result && isAnswer && <span className="ml-auto text-emerald-300">✓</span>}
-              {result && isPick && !isAnswer && <span className="ml-auto text-rose-300">✗</span>}
+              {result && isAnswer && <span className="ml-auto text-success">✓</span>}
+              {result && isPick && !isAnswer && <span className="ml-auto text-danger">✗</span>}
             </button>
           );
         })}
@@ -148,7 +148,7 @@ function PuzzleCard({
               <p className="font-serif text-3xl">
                 {result.correct ? (
                   <>
-                    You <span className="text-duo pr-[0.1em] italic">out-thiinked</span> it.
+                    You <span className="italic text-human">out-thiinked</span> it.
                   </>
                 ) : (
                   "The trap got you today."
@@ -160,11 +160,11 @@ function PuzzleCard({
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-2xl border border-human/25 bg-human/[0.05] p-5">
-                <p className="font-mono text-xs uppercase tracking-[0.18em] text-human">The trap</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-human">The trap</p>
                 <p className="mt-2 leading-relaxed text-snow/90">{puzzle.trap}</p>
               </div>
               <div className="rounded-2xl border border-machine/25 bg-machine/[0.05] p-5">
-                <p className="font-mono text-xs uppercase tracking-[0.18em] text-machine">The machine&apos;s take</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-machine">The machine&apos;s take</p>
                 <p className="mt-2 leading-relaxed text-snow/90">{puzzle.machine}</p>
               </div>
             </div>
@@ -181,7 +181,7 @@ function PuzzleCard({
             ["Best", stats.best],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-fog">{label}</dt>
+              <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">{label}</dt>
               <dd className="mt-1 text-2xl tabular-nums">{value}</dd>
             </div>
           ))}

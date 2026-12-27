@@ -64,12 +64,12 @@ export function Letters() {
           rows={6}
           maxLength={MAX_LENGTH}
           placeholder="What do you want the smartest mind ever built to know about us?"
-          className="mt-5 w-full resize-none rounded-2xl border border-white/10 bg-white/[0.03] p-4 font-serif text-xl leading-snug text-snow placeholder:text-white/30 focus:border-white/30 focus:outline-none"
+          className="mt-5 w-full resize-none rounded-2xl border border-white/10 bg-white/[0.03] p-4 font-serif text-xl leading-snug text-snow placeholder:text-mist focus:border-white/30 focus:outline-none"
         />
         <div className="mt-2 flex justify-end font-mono text-xs tabular-nums text-fog">
           {body.length}/{MAX_LENGTH}
         </div>
-        <label htmlFor={`${id}-sig`} className="mt-4 block font-mono text-xs uppercase tracking-[0.16em] text-fog">
+        <label htmlFor={`${id}-sig`} className="mt-4 block text-xs font-semibold uppercase tracking-[0.08em] text-fog">
           Sign as (optional)
         </label>
         <input
@@ -78,7 +78,7 @@ export function Letters() {
           onChange={(e) => setSignature(e.target.value)}
           maxLength={40}
           placeholder="a curious human"
-          className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-snow placeholder:text-white/30 focus:border-white/30 focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-snow placeholder:text-mist focus:border-white/30 focus:outline-none"
         />
         <button
           type="submit"
@@ -126,12 +126,12 @@ function LetterCard({ letter, mine = false, onRemove }: { letter: Letter; mine?:
         {mine ? (
           <span className="flex shrink-0 items-center gap-3">
             <span className="text-snow">Yours</span>
-            <button type="button" onClick={onRemove} className="text-white/40 transition hover:text-rose-300">
+            <button type="button" onClick={onRemove} className="text-mist transition hover:text-danger">
               Remove
             </button>
           </span>
         ) : (
-          <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-white/45">Example</span>
+          <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-mist">Example</span>
         )}
       </div>
     </article>

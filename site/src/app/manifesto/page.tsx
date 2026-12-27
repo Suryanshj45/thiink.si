@@ -117,7 +117,7 @@ export default function ManifestoPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 font-mono text-xs uppercase tracking-wider text-fog">
+                  <tr className="border-b border-white/10 text-xs font-semibold uppercase tracking-[0.08em] text-fog">
                     <th className="py-2 pr-4 font-normal">Task</th>
                     <th className="py-2 pr-4 font-normal">Points</th>
                     <th className="py-2 font-normal">AI baseline</th>

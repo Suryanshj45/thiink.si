@@ -33,7 +33,7 @@ export function FinalCta() {
             <p className="mb-4 text-sm text-fog">Prefer email first? Get round announcements.</p>
             <WaitlistForm cta="Join free" />
           </div>
-          <p className="font-mono text-xs tracking-wide text-white/55">
+          <p className="font-mono text-xs tracking-wide text-fog">
             No spam · Unsubscribe anytime ·{" "}
             <Link href="/privacy/" className="underline underline-offset-2 transition hover:text-fog">
               Privacy

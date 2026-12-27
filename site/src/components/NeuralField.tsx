@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-const COLORS = ["255,181,71", "94,231,255"] as const;
-const BRIDGE = "196,160,255";
+const COLORS = ["240,163,94", "103,207,227"] as const;
+const BRIDGE = "229,139,177";
 
 type Particle = {
   x: number;

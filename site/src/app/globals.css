@@ -7,15 +7,35 @@
 }
 
 @theme {
-  --color-ink: #05060a;
-  --color-ink-2: #0a0c13;
-  --color-snow: #eef0f6;
-  --color-fog: #a3a9ba;
-  --color-human: #ffb547;
-  --color-human-2: #ff7a45;
-  --color-bloom: #ff6fa3;
-  --color-machine: #5ee7ff;
-  --color-machine-2: #7c6cff;
+  /* Colour roles, not decoration. Warm paper text on a neutral ink;
+     amber = human, cyan = machine, rose only inside the signature
+     gradient. Every text token clears WCAG AAA (7:1) on ink/ink-2/
+     surface except faint (5.2:1+, meta/large only). */
+  --color-ink: #0a0b0e;
+  --color-ink-2: #101218;
+  --color-surface: #14161d;
+  --color-snow: #f3f1ec;
+  --color-fog: #b9bdc9;
+  --color-mist: #aab0be;
+  --color-faint: #828a9c;
+  --color-human: #f0a35e;
+  --color-human-2: #ff7d5c;
+  --color-bloom: #e58bb1;
+  --color-machine: #67cfe3;
+  --color-machine-2: #9aa2fb;
+  --color-success: #82c995;
+  --color-danger: #f08a8a;
+
+  /* Type scale: 13px floor for meta, 14px UI, 16px body, generous
+     line-height so dense arena surfaces stay calm. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.65;
 
   --animate-sweep: sweep 60s linear infinite;
   --animate-marquee: marquee 48s linear infinite;
@@ -67,8 +87,8 @@
 
 @utility grid-lines {
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    linear-gradient(rgb(243 241 236 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(243 241 236 / 0.035) 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
 }
@@ -83,23 +103,31 @@ html {
 body {
   overflow-x: clip;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  letter-spacing: -0.006em;
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+h1, h2, h3, h4 {
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::placeholder {
+  color: var(--color-faint);
+  opacity: 1;
 }
 
 ::selection {
-  background: rgb(94 231 255 / 0.3);
-  color: white;
+  background: rgb(103 207 227 / 0.32);
+  color: var(--color-snow);
 }
 
 section[id],
@@ -179,24 +207,37 @@ footer[id] {
 :root {
   --shell: 1280px;
   --shell-wide: 1600px;
-  --prose: 760px;
-  --line: rgb(255 255 255 / 0.09);
-  --line-strong: rgb(255 255 255 / 0.18);
-  --surface: rgb(255 255 255 / 0.025);
+  --prose: 720px;
+  --line: rgb(243 241 236 / 0.09);
+  --line-strong: rgb(243 241 236 / 0.2);
+  --surface: var(--color-surface);
 }
 .shell { margin-inline: auto; width: 100%; max-width: var(--shell); padding-inline: 1.5rem; }
 .shell-wide { margin-inline: auto; width: 100%; max-width: var(--shell-wide); padding-inline: 1.5rem; }
 .prose-measure { max-width: var(--prose); }
-.eyebrow { font-family: var(--font-mono), monospace; font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-fog); }
-.display-1 { font-family: var(--font-serif), Georgia, serif; font-size: clamp(2.75rem, 6vw, 4.75rem); line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; }
-.display-2 { font-family: var(--font-serif), Georgia, serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
-.lead { font-size: 1.125rem; line-height: 1.7; color: var(--color-fog); text-wrap: pretty; }
-.btn { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.625rem; padding: 0.625rem 1.25rem; font-size: 0.9375rem; font-weight: 550; transition: background-color .15s, border-color .15s, color .15s; }
+/* Eyebrows are quiet sans labels, not mono decoration. Mono is reserved
+   for numbers, dates, code and problem letters. */
+.eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--color-mist); }
+/* Serif is display-only: hero, manifesto, pull-quotes. Smaller and
+   tighter than before so headings read as product, not poster. */
+.display-1 { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.625rem, 5.2vw, 4.25rem); line-height: 1.05; letter-spacing: -0.012em; text-wrap: balance; }
+.display-2 { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(1.875rem, 3.4vw, 2.75rem); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.lead { font-size: 1.1875rem; line-height: 1.62; letter-spacing: -0.01em; color: var(--color-fog); text-wrap: pretty; }
+.btn { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.625rem; padding: 0.625rem 1.25rem; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.006em; transition: background-color .15s, border-color .15s, color .15s; }
 .btn-primary { background: var(--color-snow); color: var(--color-ink); }
-.btn-primary:hover { background: #fff; }
-.btn-secondary { border: 1px solid var(--line-strong); color: var(--color-snow); }
-.btn-secondary:hover { border-color: rgb(255 255 255 / 0.4); background: rgb(255 255 255 / 0.04); }
+.btn-primary:hover { background: #fffdf8; }
+.btn-secondary { border: 1px solid var(--line-strong); background: rgb(243 241 236 / 0.03); color: var(--color-snow); }
+.btn-secondary:hover { border-color: rgb(243 241 236 / 0.38); background: rgb(243 241 236 / 0.06); }
 .btn-ghost { color: var(--color-fog); }
-.btn-ghost:hover { color: var(--color-snow); background: rgb(255 255 255 / 0.05); }
-.card { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); }
+.btn-ghost:hover { color: var(--color-snow); background: rgb(243 241 236 / 0.05); }
+.card { border: 1px solid var(--line); border-radius: 0.875rem; background: var(--surface); }
 .ruled { border-top: 1px solid var(--line); }
+
+/* ---- LaTeX maths in problem statements (KaTeX, self-hosted) ----
+   Maths inherits statement colour and sits at statement size
+   (17px/1.8); display equations scroll horizontally on narrow
+   screens instead of overflowing the workspace. */
+.statement-math .katex { font-size: 1.05em; color: inherit; }
+.statement-math-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.35rem; }
+.statement-math-display .katex { font-size: 1.12em; color: inherit; }
+.statement-math-display .katex-display { margin: 0; padding: 0.25rem 0; }

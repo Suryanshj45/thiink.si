@@ -17,18 +17,18 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="relative scroll-mt-20 py-20 sm:py-24">
+    <section id={id} className="relative scroll-mt-20 py-16 sm:py-20">
       <div className="shell">
         <Reveal>
-          <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">
-            <span className="text-white/35">{index}</span>
-            <span className="mx-2 text-white/20">/</span>
+          <p className="eyebrow">
+            <span className="font-mono font-normal text-faint">{index}</span>
+            <span className="mx-2 text-faint">/</span>
             {label}
           </p>
           <h2 className="display-2 mt-5 max-w-3xl">
             {title}
           </h2>
-          {intro && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fog text-pretty">{intro}</p>}
+          {intro && <p className="mt-5 max-w-2xl text-lg text-fog">{intro}</p>}
         </Reveal>
         <div className="mt-12">{children}</div>
       </div>

@@ -18,7 +18,7 @@ export function SIClock() {
       label="From the notebook · The SI Clock"
       title={
         <>
-          How close is <em className="text-duo pr-[0.1em]">superintelligence?</em>
+          How close is <em className="text-human">superintelligence?</em>
         </>
       }
       intro="Five signals of AI progress, scored editorially. Midnight is the moment machines out-think us at everything that matters. Last scored 29 November 2026 — treat it as a dated snapshot, not a live feed."
@@ -26,7 +26,7 @@ export function SIClock() {
       <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <Reveal>
           <div className="relative mx-auto max-w-sm">
-            <div className="absolute inset-6 -z-10 rounded-full bg-[radial-gradient(circle,rgb(255_122_69/0.25),transparent_65%)] blur-2xl" />
+            <div className="absolute inset-6 -z-10 rounded-full bg-[radial-gradient(circle,rgb(255_125_92/0.16),transparent_65%)] blur-2xl" />
             <ClockFace minutesToMidnight={clock.minutesToMidnight} />
           </div>
           <div className="mt-8 text-center">
@@ -35,7 +35,7 @@ export function SIClock() {
               <span className="ml-2 font-mono text-2xl text-fog">PM</span>
             </p>
             <p className="mt-3 text-lg text-snow">{clock.minutesToMidnight} minutes to midnight</p>
-            <p className="mt-1 font-mono text-xs text-white/55">Editorial estimate · Updated {updated}</p>
+            <p className="mt-1 font-mono text-xs text-fog">Editorial estimate · Updated {updated}</p>
           </div>
         </Reveal>
 

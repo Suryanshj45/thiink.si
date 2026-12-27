@@ -141,7 +141,7 @@ function RoundDetails({
       ) : (
         <>
           <section aria-labelledby="timeline-heading" className="space-y-2.5 pt-5">
-            <h2 id="timeline-heading" className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-fog">
+            <h2 id="timeline-heading" className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">
               How this round runs
             </h2>
             <RoundTimeline round={round} />
@@ -559,7 +559,7 @@ function RoleForm({
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <fieldset className="space-y-3">
-        <legend className="mb-3 font-mono text-[11px] uppercase tracking-wider text-fog">Register as</legend>
+        <legend className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-fog">Register as</legend>
         {roles.map((r) => (
           <label
             key={r.key}
@@ -583,7 +583,7 @@ function RoleForm({
           </label>
         ))}
       </fieldset>
-      <p className="text-sm text-white/55">
+      <p className="text-sm text-fog">
         {isZero
           ? "Setters may also be asked to check problems by others, never their own."
           : `You'll be in Div. ${rating !== null && rating >= 1900 ? 1 : 2} (${rating === null ? "unrated" : `rating ${rating}`}). Setters can't see or solve their own problems in the round.`}
