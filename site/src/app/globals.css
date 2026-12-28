@@ -261,3 +261,16 @@ footer[id] {
 .problem-image-dialog::backdrop {
   background: rgb(0 0 0 / 0.9);
 }
+
+/* ---- Landing (reference-inspired, landing page only) ----
+   Cinematic scale borrowed as principle, not identity: fluid display
+   type, edge-to-edge sections alternating ink/paper, one statement
+   per screen, product shown in action. Arena/app surfaces keep the
+   calmer system above. */
+.landing-edge { margin-inline: auto; width: 100%; max-width: 1600px; padding-inline: clamp(1.25rem, 4vw, 4.5rem); }
+.display-hero { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(3.2rem, 7.4vw, 7.5rem); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+.display-section { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 5.8vw, 5.5rem); line-height: 1.02; letter-spacing: -0.018em; text-wrap: balance; }
+.display-loud { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(4.5rem, 13vw, 13rem); line-height: 0.95; letter-spacing: -0.025em; }
+.lead-lg { font-size: clamp(1.125rem, 1.55vw, 1.4375rem); line-height: 1.55; letter-spacing: -0.01em; text-wrap: pretty; }
+.paper { background: #ece8de; color: #101218; }
+.paper .paper-muted { color: #4c4f57; }

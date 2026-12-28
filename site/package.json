@@ -20,7 +20,8 @@
     "check:typography-colour": "node scripts/check-typography-colour.mjs",
     "check:latex-statements": "node scripts/check-latex-statements.mjs",
     "check:component-audit": "node scripts/check-component-audit.mjs",
-    "check:research-framing": "node scripts/check-research-framing.mjs"
+    "check:research-framing": "node scripts/check-research-framing.mjs",
+    "check:landing-redesign": "node scripts/check-landing-redesign.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
