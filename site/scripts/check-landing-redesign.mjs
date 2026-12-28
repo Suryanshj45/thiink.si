@@ -15,6 +15,12 @@ const must = [
   ["src/components/Meaning.tsx", "iπ"],
   ["src/app/globals.css", ".display-hero"],
   ["src/app/globals.css", ".landing-edge"],
+  ["src/components/Hero.tsx", "HeroObject"],
+  ["src/components/landing/HeroObject.tsx", "prefers-reduced-motion"],
+  ["src/components/landing/HeroObject.tsx", "IntersectionObserver"],
+  ["src/components/landing/HeroObject.tsx", "e^iπ = −1"],
+  ["src/app/globals.css", ".depth-card"],
+  ["src/components/landing/ProductDemo.tsx", "onTilt"],
 ];
 for (const [p, s] of must) if (!read(p).includes(s)) { console.error(`MISSING ${p}: ${s}`); fail++; }
 for (const banned of ["DailyPuzzle", "SIClock", "Letters", "Formats", "Ticker"])

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { Reveal } from "../Reveal";
 
 const tasks = [
@@ -53,6 +53,23 @@ const tasks = [
 
 export function ProductDemo() {
   const [active, setActive] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // Pointer tilt: the demo is a physical object on the paper, not a
+  // flat table. Fine pointers only; touch and reduced-motion stay flat.
+  const onTilt = (e: PointerEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el || e.pointerType !== "mouse") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = el.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--ry", `${nx * 5}deg`);
+    el.style.setProperty("--rx", `${-ny * 4}deg`);
+  };
+  const resetTilt = () => {
+    cardRef.current?.style.setProperty("--rx", "0deg");
+    cardRef.current?.style.setProperty("--ry", "0deg");
+  };
   const task = tasks[active];
 
   return (
@@ -71,7 +88,15 @@ export function ProductDemo() {
         </Reveal>
 
         <Reveal>
-          <div className="mt-14 overflow-hidden rounded-[1.75rem] bg-ink text-snow shadow-2xl">
+          <div className="depth-stage relative mt-14">
+            <div aria-hidden="true" className="absolute inset-0 translate-x-4 translate-y-5 rotate-[0.6deg] rounded-[1.75rem] border border-ink/15 bg-[#ddd6c6]" />
+            <div aria-hidden="true" className="absolute inset-0 translate-x-2 translate-y-2.5 rotate-[0.3deg] rounded-[1.75rem] border border-ink/10 bg-[#e4ddcd]" />
+            <div
+              ref={cardRef}
+              onPointerMove={onTilt}
+              onPointerLeave={resetTilt}
+              className="depth-card relative overflow-hidden rounded-[1.75rem] bg-ink text-snow"
+            >
             <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
               <div className="p-6 sm:p-10">
                 <p className="text-sm text-faint">
@@ -112,7 +137,7 @@ export function ProductDemo() {
                 </ul>
               </div>
 
-              <aside className="border-t border-white/10 bg-ink-2 p-6 sm:p-10 lg:border-l lg:border-t-0" aria-live="polite">
+              <aside className="depth-lift border-t border-white/10 bg-ink-2 p-6 sm:p-10 lg:border-l lg:border-t-0" aria-live="polite">
                 <p className="font-serif text-6xl text-human">{task.letter}</p>
                 <h3 className="mt-4 text-2xl font-medium text-snow">{task.title}</h3>
                 <p className="mt-4 leading-relaxed text-fog">{task.detail}</p>
@@ -125,6 +150,7 @@ export function ProductDemo() {
                   editorial until the concept is yours.
                 </p>
               </aside>
+            </div>
             </div>
           </div>
         </Reveal>

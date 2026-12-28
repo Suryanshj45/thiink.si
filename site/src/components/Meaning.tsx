@@ -2,12 +2,13 @@ import { Reveal } from "./Reveal";
 
 export function Meaning() {
   return (
-    <section id="name" className="scroll-mt-20 py-24 sm:py-36">
+    <section id="name" className="relative isolate scroll-mt-20 overflow-hidden py-24 sm:py-36">
+      <span aria-hidden="true" className="iota-watermark parallax-drift pointer-events-none absolute -right-8 top-6 -z-10 text-[26rem] sm:text-[36rem]">ιι</span>
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow">Why two i&rsquo;s</p>
           <p
-            className="display-loud mt-10 text-snow"
+            className="display-loud depth-number mt-10 text-snow"
             aria-label="Euler's identity: e to the i pi plus one equals zero"
           >
             e<sup className="text-human">iπ</sup> + 1 = 0

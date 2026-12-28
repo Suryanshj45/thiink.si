@@ -268,9 +268,66 @@ footer[id] {
    per screen, product shown in action. Arena/app surfaces keep the
    calmer system above. */
 .landing-edge { margin-inline: auto; width: 100%; max-width: 1600px; padding-inline: clamp(1.25rem, 4vw, 4.5rem); }
-.display-hero { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(3.2rem, 7.4vw, 7.5rem); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+.display-hero { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(3.2rem, 6.9vw, 6.9rem); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
 .display-section { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 5.8vw, 5.5rem); line-height: 1.02; letter-spacing: -0.018em; text-wrap: balance; }
 .display-loud { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(4.5rem, 13vw, 13rem); line-height: 0.95; letter-spacing: -0.025em; }
 .lead-lg { font-size: clamp(1.125rem, 1.55vw, 1.4375rem); line-height: 1.55; letter-spacing: -0.01em; text-wrap: pretty; }
 .paper { background: #ece8de; color: #101218; }
 .paper .paper-muted { color: #4c4f57; }
+
+/* ---- Landing depth (original 3D feel, no library) ----
+   Layered shadows + pointer tilt on the product demo, scroll-linked
+   parallax where supported, extruded display numerals. All motion
+   is transform/opacity only and dies under reduced-motion. */
+.depth-stage { perspective: 1400px; }
+.depth-card {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow:
+    0 2px 0 rgb(16 18 24 / 0.9),
+    0 24px 48px -18px rgb(16 18 24 / 0.45),
+    0 64px 120px -32px rgb(16 18 24 / 0.55);
+  will-change: transform;
+}
+.depth-lift { transform: translateZ(38px); }
+.depth-number {
+  text-shadow:
+    0 1px 0 rgb(240 163 94 / 0.35),
+    0 2px 0 rgb(229 139 177 / 0.22),
+    0 3px 0 rgb(103 207 227 / 0.18),
+    0 18px 44px rgb(0 0 0 / 0.55);
+}
+.iota-watermark {
+  font-family: var(--font-serif), Georgia, serif;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(243 241 236 / 0.13);
+  user-select: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-rise {
+      animation: parallax-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .parallax-drift {
+      animation: parallax-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes parallax-rise {
+  from { transform: translateY(56px); }
+  to { transform: translateY(-56px); }
+}
+@keyframes parallax-drift {
+  from { transform: translateY(90px) rotate(-2deg); }
+  to { transform: translateY(-90px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth-card { transform: none; transition: none; }
+  .parallax-rise, .parallax-drift { animation: none; }
+}

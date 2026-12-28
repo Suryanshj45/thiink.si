@@ -61,7 +61,7 @@ export function BaselineBeat() {
         <Reveal>
           <p className="eyebrow">Round 1 · Break the AI · Calibration opener</p>
           <div className="mt-8 flex flex-wrap items-baseline gap-x-6">
-            <span className="display-loud text-snow">6,257</span>
+            <span className="display-loud depth-number parallax-rise inline-block text-snow">6,257</span>
             <span className="font-serif text-4xl text-faint sm:text-6xl">/ 7,500</span>
           </div>
           <h2 className="display-section mt-6 max-w-4xl">
