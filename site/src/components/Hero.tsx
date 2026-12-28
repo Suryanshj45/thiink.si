@@ -1,78 +1,82 @@
 import Link from "next/link";
-import { NeuralField } from "./NeuralField";
+import { HeroObject } from "./landing/HeroObject";
 
-const proof = [
-  { value: "L0–L9", label: "ML + core maths ladder: probability, proof and linear algebra to transformers, evals and research" },
-  { value: "Rated rounds", label: "A–E creative problems, teaching editorial, upsolve queue and topic mastery" },
-  { value: "83%", label: "Published AI baseline on the Round 1 calibration opener (6,257 / 7,500)" },
-];
-
+/**
+ * Hero v3 — radical subtraction. One statement, one object, one action.
+ * Proof numbers live lower (baseline / demo / ladder); the hero keeps
+ * only identity, the Round 1 date line and a scroll cue. On mobile the
+ * object owns the top of the screen and the copy sits below it in a
+ * clear zone — no text over the pillars.
+ */
 export function Hero() {
   return (
     <section id="top" className="relative isolate overflow-hidden">
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(50%_42%_at_24%_40%,rgb(240_163_94/0.08),transparent_70%),radial-gradient(50%_42%_at_78%_56%,rgb(103_207_227/0.07),transparent_70%)]" />
-        <div className="grid-lines absolute inset-0 opacity-40" />
-        <NeuralField className="absolute inset-0 size-full opacity-55 [mask-image:radial-gradient(ellipse_at_72%_46%,black_18%,transparent_68%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-b from-transparent to-ink" />
+      {/* The Euler aperture: a huge mathematical instrument bleeding off
+          the right edge. Canvas depth, pointer parallax, scroll turn —
+          see HeroObject. */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      >
+        <HeroObject className="h-full w-full will-change-transform" />
       </div>
+      {/* Copy-zone fades: left-to-right on desktop, top object fading
+          into ink above the copy on mobile. */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_26%,rgb(10_11_14/0.82)_52%,var(--color-ink)_68%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_22%,rgb(10_11_14/0.5)_50%,transparent_78%)]"
+        aria-hidden="true"
+      />
+      <div className="hero-grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <div className="shell pb-20 pt-16 sm:pb-24 sm:pt-24">
-        <Link
-          href="/arena/"
-          className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/15 bg-ink/70 px-4 py-2 text-sm font-medium text-fog transition hover:border-white/30 hover:text-snow"
-        >
-          <span className="relative flex size-2" aria-hidden="true">
-            <span className="absolute inset-0 animate-pulse-dot rounded-full bg-human-2" />
-          </span>
-          Round 1: Break the AI · 9–11 Jan 2027
-          <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
-            →
-          </span>
-        </Link>
+      <div className="landing-edge relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-end pb-12 pt-[34svh] lg:justify-center lg:pb-24 lg:pt-16">
+        <div className="max-w-4xl">
+          <h1 className="display-hero hero-rise">
+            Critical thinking
+            <br />
+            for the
+            <br />
+            <em className="pr-[0.1em]">
+              <span className="text-duo">superintelligence</span> era.
+            </em>
+          </h1>
 
-        <h1 className="display-1 mt-8 max-w-4xl">
-          Critical thinking
-          <br />
-          <em className="text-duo pr-[0.12em]">for the superintelligence era.</em>
-        </h1>
+          <p className="hero-rise mt-6 max-w-[42rem] sm:mt-7 text-lg leading-relaxed text-fog [animation-delay:120ms] sm:text-[1.1875rem]">
+            thiink.si is a research company working on the problems of the superintelligence era. The Arena is how we build the community for that work.
+          </p>
 
-        <p className="lead mt-7 max-w-2xl">
-          thiink.si is a research company working on the problems of the superintelligence
-          era. The Arena is how we build the community for that work: a training ground where
-          college students master machine learning and the core mathematics beneath it —
-          probability, statistics, proof, real analysis, abstract algebra — through creative
-          rated problems built like realistic company interview decisions, each taught in detail by its
-          editorial.
-        </p>
-
-        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-          <Link
-            href="/signup/?next=%2Farena%2F"
-            className="btn btn-primary min-h-12 px-7"
-          >
-            Create account for Round 1
-          </Link>
-          <Link
-            href="/#curriculum"
-            className="btn btn-secondary min-h-12 px-7"
-          >
-            See the curriculum
-          </Link>
+          <div className="hero-rise mt-7 flex flex-wrap sm:mt-9 items-center gap-x-7 gap-y-4 [animation-delay:240ms]">
+            <Link href="/signup/?next=%2Farena%2F" className="btn btn-primary min-h-13 px-8 text-base">
+              Create account for Round 1
+            </Link>
+            <Link
+              href="/#demo"
+              className="group inline-flex min-h-11 items-center gap-2 font-medium text-fog underline decoration-white/25 underline-offset-8 transition hover:text-snow hover:decoration-white/60"
+            >
+              See a round in action
+              <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+                →
+              </span>
+            </Link>
+          </div>
+          <p className="hero-rise mt-6 text-sm text-mist [animation-delay:340ms]">
+            Round 1: Break the AI · Registration opens 7 Jan · Solve 9–11 Jan 2027 · Free
+          </p>
         </div>
-        <p className="mt-4 text-sm text-mist">
-          Registration opens 7 Jan · Solve 9 Jan 10:00 IST → 11 Jan 10:00 IST · Free
-        </p>
 
-        <dl className="mt-16 grid border-t border-white/10 sm:grid-cols-3">
-          {proof.map((item) => (
-            <div key={item.value} className="border-b border-white/10 py-6 pr-6 sm:border-b-0">
-              <dt className="sr-only">{item.label}</dt>
-              <dd className="text-[1.75rem] font-semibold leading-tight tracking-tight text-snow">{item.value}</dd>
-              <dd className="mt-2 max-w-xs text-sm text-fog">{item.label}</dd>
-            </div>
-          ))}
-        </dl>
+        <a
+          href="#question"
+          aria-label="Scroll to the story"
+          className="group absolute bottom-7 left-[clamp(1.25rem,4vw,4.5rem)] hidden items-center gap-3 text-sm text-faint transition hover:text-snow sm:flex"
+        >
+          <span>Scroll</span>
+          <span
+            aria-hidden="true"
+            className="block h-px w-10 bg-white/25 transition group-hover:w-14 group-hover:bg-white/60"
+          />
+          <span aria-hidden="true" className="scroll-cue-arrow">
+            ↓
+          </span>
+        </a>
       </div>
     </section>
   );

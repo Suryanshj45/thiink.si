@@ -142,10 +142,10 @@ footer[id] {
 
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(18px);
   transition:
-    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -260,4 +260,99 @@ footer[id] {
 }
 .problem-image-dialog::backdrop {
   background: rgb(0 0 0 / 0.9);
+}
+
+/* ---- Landing (reference-inspired, landing page only) ----
+   Cinematic scale borrowed as principle, not identity: fluid display
+   type, edge-to-edge sections alternating ink/paper, one statement
+   per screen, product shown in action. Arena/app surfaces keep the
+   calmer system above. */
+.landing-edge { margin-inline: auto; width: 100%; max-width: 1600px; padding-inline: clamp(1.25rem, 4vw, 4.5rem); }
+.display-hero { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(3.15rem, 8.6vw, 8.25rem); line-height: 0.94; letter-spacing: -0.025em; text-wrap: balance; }
+.display-section { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 5.8vw, 5.5rem); line-height: 1.02; letter-spacing: -0.018em; text-wrap: balance; }
+.display-loud { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(4.5rem, 13vw, 13rem); line-height: 0.95; letter-spacing: -0.025em; }
+.lead-lg { font-size: clamp(1.125rem, 1.55vw, 1.4375rem); line-height: 1.55; letter-spacing: -0.01em; text-wrap: pretty; }
+.paper { background: #ece8de; color: #101218; }
+.paper .paper-muted { color: #4c4f57; }
+
+/* ---- Landing depth (original 3D feel, no library) ----
+   Layered shadows + pointer tilt on the product demo, scroll-linked
+   parallax where supported, extruded display numerals. All motion
+   is transform/opacity only and dies under reduced-motion. */
+.depth-stage { perspective: 1400px; }
+.depth-card {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow:
+    0 2px 0 rgb(16 18 24 / 0.9),
+    0 24px 48px -18px rgb(16 18 24 / 0.45),
+    0 64px 120px -32px rgb(16 18 24 / 0.55);
+  will-change: transform;
+}
+.depth-lift { transform: translateZ(38px); }
+.depth-number {
+  text-shadow:
+    0 1px 0 rgb(240 163 94 / 0.35),
+    0 2px 0 rgb(229 139 177 / 0.22),
+    0 3px 0 rgb(103 207 227 / 0.18),
+    0 18px 44px rgb(0 0 0 / 0.55);
+}
+.iota-watermark {
+  font-family: var(--font-serif), Georgia, serif;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(243 241 236 / 0.13);
+  user-select: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-rise {
+      animation: parallax-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .parallax-drift {
+      animation: parallax-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes parallax-rise {
+  from { transform: translateY(56px); }
+  to { transform: translateY(-56px); }
+}
+@keyframes parallax-drift {
+  from { transform: translateY(90px) rotate(-2deg); }
+  to { transform: translateY(-90px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth-card { transform: none; transition: none; }
+  .parallax-rise, .parallax-drift { animation: none; }
+}
+
+/* ---- Landing hero v3: silence + material ----
+   Film grain + vignette over the hero object so the canvas reads as a
+   photographed instrument, a staggered rise for the few hero elements,
+   and a quiet scroll cue. All motion dies under reduced-motion. */
+.hero-grain {
+  background-image:
+    radial-gradient(ellipse 90% 80% at 68% 46%, transparent 55%, rgb(0 0 0 / 0.5) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise { animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+.scroll-cue-arrow { display: inline-block; animation: scroll-cue 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise, .scroll-cue-arrow { animation: none; }
 }

@@ -1,53 +1,50 @@
 import { Reveal } from "./Reveal";
-import { Section } from "./Section";
-
-const pillars = [
-  {
-    glyph: "i",
-    glyphClass: "text-human",
-    title: "The human i",
-    body: "Judgment, taste, courage, values. The things worth protecting as machines get smarter.",
-  },
-  {
-    glyph: "i",
-    glyphClass: "text-machine",
-    title: "The machine i",
-    body: "Speed, scale, memory, tireless reasoning. The things worth understanding and harnessing.",
-  },
-  {
-    glyph: ".si",
-    glyphClass: "text-duo",
-    title: "SuperIntelligence",
-    body: "Where the two meet and go beyond. Also “sí”: a yes to what comes next, on human terms.",
-  },
-];
 
 export function Meaning() {
   return (
-    <Section
-      id="name"
-      index="03"
-      label="Why two i's"
-      title={
-        <>
-          One i is you. One i is the machine.{" "}
-          <span className="text-fog">Everything interesting happens where they meet.</span>
-        </>
-      }
-    >
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {pillars.map((p, i) => (
-          <Reveal key={p.title} delay={i * 120}>
-            <article className="group relative h-full overflow-hidden card p-8 transition hover:border-white/15 hover:bg-white/[0.035]">
-              <div aria-hidden="true">
-                <span className={`inline-block font-serif text-8xl leading-none ${p.glyphClass}`}>{p.glyph}</span>
-              </div>
-              <h3 className="mt-8 text-xl font-medium">{p.title}</h3>
-              <p className="mt-3 leading-relaxed text-fog">{p.body}</p>
+    <section id="name" className="relative isolate scroll-mt-20 overflow-hidden py-20 sm:py-28">
+      <span aria-hidden="true" className="iota-watermark parallax-drift pointer-events-none absolute -right-8 top-6 -z-10 text-[26rem] sm:text-[36rem]">ιι</span>
+      <div className="landing-edge">
+        <Reveal>
+          <p className="eyebrow">Why two i&rsquo;s</p>
+          <p
+            className="display-loud depth-number mt-10 text-snow"
+            aria-label="Euler's identity: e to the i pi plus one equals zero"
+          >
+            e<sup className="text-human">iπ</sup> + 1 = 0
+          </p>
+          <h2 className="display-section mt-10 max-w-5xl">
+            One i is you. One i is the machine.{" "}
+            <span className="text-fog">Everything interesting happens where they meet.</span>
+          </h2>
+          <div className="mt-14 grid gap-10 border-t border-white/10 pt-10 md:grid-cols-3">
+            <article>
+              <p className="font-serif text-6xl leading-none text-human" aria-hidden="true">i</p>
+              <h3 className="mt-5 text-xl font-medium text-snow">The human i</h3>
+              <p className="mt-2 max-w-sm leading-relaxed text-fog">
+                Judgment, taste, courage, values. The things worth protecting as machines get smarter.
+              </p>
             </article>
-          </Reveal>
-        ))}
+            <article>
+              <p className="font-serif text-6xl leading-none text-machine" aria-hidden="true">i</p>
+              <h3 className="mt-5 text-xl font-medium text-snow">The machine i</h3>
+              <p className="mt-2 max-w-sm leading-relaxed text-fog">
+                Speed, scale, memory, tireless reasoning. The things worth understanding and harnessing.
+              </p>
+            </article>
+            <article>
+              <p className="font-serif text-6xl leading-none" aria-hidden="true">
+                <span className="text-duo">.si</span>
+              </p>
+              <h3 className="mt-5 text-xl font-medium text-snow">SuperIntelligence</h3>
+              <p className="mt-2 max-w-sm leading-relaxed text-fog">
+                Where the two meet and go beyond. Also &ldquo;sí&rdquo;: a yes to what comes next,
+                on human terms. From i to iota, ι — the smallest letter, the largest question.
+              </p>
+            </article>
+          </div>
+        </Reveal>
       </div>
-    </Section>
+    </section>
   );
 }
