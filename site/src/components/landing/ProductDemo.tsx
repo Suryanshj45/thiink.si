@@ -73,7 +73,7 @@ export function ProductDemo() {
   const task = tasks[active];
 
   return (
-    <section id="demo" className="paper scroll-mt-20 py-24 sm:py-36">
+    <section id="demo" className="paper scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow !text-[#6b6e66]">The Arena · Community training ground</p>

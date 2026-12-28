@@ -2,7 +2,7 @@ import { Reveal } from "./Reveal";
 
 export function Meaning() {
   return (
-    <section id="name" className="relative isolate scroll-mt-20 overflow-hidden py-24 sm:py-36">
+    <section id="name" className="relative isolate scroll-mt-20 overflow-hidden py-20 sm:py-28">
       <span aria-hidden="true" className="iota-watermark parallax-drift pointer-events-none absolute -right-8 top-6 -z-10 text-[26rem] sm:text-[36rem]">ιι</span>
       <div className="landing-edge">
         <Reveal>

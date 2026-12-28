@@ -4,7 +4,7 @@ import { WaitlistForm } from "./WaitlistForm";
 
 export function FinalCta() {
   return (
-    <section id="join" className="scroll-mt-20 py-24 sm:py-36">
+    <section id="join" className="scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow">Round 1 · Break the AI</p>

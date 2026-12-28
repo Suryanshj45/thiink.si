@@ -21,8 +21,17 @@ const must = [
   ["src/components/landing/HeroObject.tsx", "e^iπ = −1"],
   ["src/app/globals.css", ".depth-card"],
   ["src/components/landing/ProductDemo.tsx", "onTilt"],
+  // v3: hero silence + material object
+  ["src/components/Hero.tsx", "Scroll"],
+  ["src/components/Hero.tsx", "hero-grain"],
+  ["src/app/globals.css", ".hero-grain"],
+  ["src/components/landing/HeroObject.tsx", "barrel"],
+  ["src/components/landing/HeroObject.tsx", "monolith"],
 ];
 for (const [p, s] of must) if (!read(p).includes(s)) { console.error(`MISSING ${p}: ${s}`); fail++; }
+// v3: the hero stays silent — no pill, proof strip, caption or grid.
+for (const banned of ["grid-lines", "P(human", "83%", "animate-pulse-dot"])
+  if (read("src/components/Hero.tsx").includes(banned)) { console.error(`hero clutter back: ${banned}`); fail++; }
 for (const banned of ["DailyPuzzle", "SIClock", "Letters", "Formats", "Ticker"])
   if (read("src/app/page.tsx").includes(banned)) { console.error(`notebook section back on landing: ${banned}`); fail++; }
 if (fail) process.exit(1);

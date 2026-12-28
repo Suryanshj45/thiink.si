@@ -18,7 +18,7 @@ const faculties = [
 
 export function QuestionBeat() {
   return (
-    <section id="question" className="scroll-mt-20 py-24 sm:py-36">
+    <section id="question" className="scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow">The second problem</p>
@@ -56,7 +56,7 @@ const scoring = [
 
 export function BaselineBeat() {
   return (
-    <section id="baseline" className="scroll-mt-20 py-24 sm:py-36">
+    <section id="baseline" className="scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow">Round 1 · Break the AI · Calibration opener</p>
@@ -115,7 +115,7 @@ const honesty: [string, string][] = [
 
 export function Honesty() {
   return (
-    <section id="honesty" className="scroll-mt-20 py-24 sm:py-36">
+    <section id="honesty" className="scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow">Why trust the score</p>

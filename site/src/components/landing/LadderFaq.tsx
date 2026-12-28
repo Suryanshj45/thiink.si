@@ -11,7 +11,7 @@ export function Ladder({
   companyTracks: readonly Track[];
 }) {
   return (
-    <section id="curriculum" className="paper scroll-mt-20 py-24 sm:py-36">
+    <section id="curriculum" className="paper scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow !text-[#6b6e66]">ML + core maths curriculum</p>
@@ -88,7 +88,7 @@ const faqs: [string, string][] = [
 
 export function Faq() {
   return (
-    <section id="faq" className="paper scroll-mt-20 py-24 sm:py-32">
+    <section id="faq" className="paper scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow !text-[#6b6e66]">Good to know</p>

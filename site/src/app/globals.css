@@ -142,10 +142,10 @@ footer[id] {
 
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(18px);
   transition:
-    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -268,7 +268,7 @@ footer[id] {
    per screen, product shown in action. Arena/app surfaces keep the
    calmer system above. */
 .landing-edge { margin-inline: auto; width: 100%; max-width: 1600px; padding-inline: clamp(1.25rem, 4vw, 4.5rem); }
-.display-hero { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(3.2rem, 6.9vw, 6.9rem); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+.display-hero { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(3.15rem, 8.6vw, 8.25rem); line-height: 0.94; letter-spacing: -0.025em; text-wrap: balance; }
 .display-section { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 5.8vw, 5.5rem); line-height: 1.02; letter-spacing: -0.018em; text-wrap: balance; }
 .display-loud { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(4.5rem, 13vw, 13rem); line-height: 0.95; letter-spacing: -0.025em; }
 .lead-lg { font-size: clamp(1.125rem, 1.55vw, 1.4375rem); line-height: 1.55; letter-spacing: -0.01em; text-wrap: pretty; }
@@ -330,4 +330,29 @@ footer[id] {
 @media (prefers-reduced-motion: reduce) {
   .depth-card { transform: none; transition: none; }
   .parallax-rise, .parallax-drift { animation: none; }
+}
+
+/* ---- Landing hero v3: silence + material ----
+   Film grain + vignette over the hero object so the canvas reads as a
+   photographed instrument, a staggered rise for the few hero elements,
+   and a quiet scroll cue. All motion dies under reduced-motion. */
+.hero-grain {
+  background-image:
+    radial-gradient(ellipse 90% 80% at 68% 46%, transparent 55%, rgb(0 0 0 / 0.5) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise { animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+.scroll-cue-arrow { display: inline-block; animation: scroll-cue 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise, .scroll-cue-arrow { animation: none; }
 }
