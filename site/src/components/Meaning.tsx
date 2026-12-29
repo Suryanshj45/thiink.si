@@ -1,4 +1,5 @@
 import { Reveal } from "./Reveal";
+import { EquationDraw, SplitWords } from "./landing/Motion";
 
 export function Meaning() {
   return (
@@ -11,11 +12,10 @@ export function Meaning() {
             className="display-loud depth-number mt-10 text-snow"
             aria-label="Euler's identity: e to the i pi plus one equals zero"
           >
-            e<sup className="text-human">iπ</sup> + 1 = 0
+            <EquationDraw />
           </p>
           <h2 className="display-section mt-10 max-w-5xl">
-            One i is you. One i is the machine.{" "}
-            <span className="text-fog">Everything interesting happens where they meet.</span>
+            <SplitWords parts={[{ text: "One i is you. One i is the machine." }, { text: "Everything interesting happens where they meet.", className: "text-fog" }]} />
           </h2>
           <div className="mt-14 grid gap-10 border-t border-white/10 pt-10 md:grid-cols-3">
             <article>

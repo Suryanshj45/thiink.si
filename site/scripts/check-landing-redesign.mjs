@@ -4,15 +4,15 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 let fail = 0;
 const must = [
-  ["src/app/page.tsx", "QuestionBeat"],
+  ["src/components/Hero.tsx", "beat-2"],
   ["src/app/page.tsx", "ProductDemo"],
   ["src/app/page.tsx", "BaselineBeat"],
   ["src/app/page.tsx", "Honesty"],
   ["src/app/page.tsx", "Faq"],
-  ["src/components/landing/Story.tsx", "6,257"],
+  ["src/components/landing/Story.tsx", "CountUp"],
   ["src/components/landing/Story.tsx", "No AI-proof claims"],
   ["src/components/landing/ProductDemo.tsx", "sealed problems stay sealed"],
-  ["src/components/Meaning.tsx", "iπ"],
+  ["src/components/landing/Motion.tsx", "iπ"],
   ["src/app/globals.css", ".display-hero"],
   ["src/app/globals.css", ".landing-edge"],
   ["src/components/Hero.tsx", "HeroObject"],
@@ -27,10 +27,23 @@ const must = [
   ["src/app/globals.css", ".hero-grain"],
   ["src/components/landing/HeroObject.tsx", "barrel"],
   ["src/components/landing/HeroObject.tsx", "monolith"],
+  // v4: scroll-film motion
+  ["src/components/Hero.tsx", "hero-scene"],
+  ["src/components/Hero.tsx", "beat-3"],
+  ["src/components/Hero.tsx", "inert"],
+  ["src/components/landing/HeroObject.tsx", "explode"],
+  ["src/components/landing/Motion.tsx", "SplitWords"],
+  ["src/components/landing/Motion.tsx", "CountUp"],
+  ["src/components/landing/Motion.tsx", "EquationDraw"],
+  ["src/components/landing/ProductDemo.tsx", "demo-progress"],
+  ["src/components/landing/LadderFaq.tsx", "faq-body"],
+  ["src/app/globals.css", ".hero-scene"],
+  ["src/app/globals.css", ".split-word"],
+  ["src/app/globals.css", "prefers-reduced-motion"],
 ];
 for (const [p, s] of must) if (!read(p).includes(s)) { console.error(`MISSING ${p}: ${s}`); fail++; }
 // v3: the hero stays silent — no pill, proof strip, caption or grid.
-for (const banned of ["grid-lines", "P(human", "83%", "animate-pulse-dot"])
+for (const banned of ["grid-lines", "animate-pulse-dot"])
   if (read("src/components/Hero.tsx").includes(banned)) { console.error(`hero clutter back: ${banned}`); fail++; }
 for (const banned of ["DailyPuzzle", "SIClock", "Letters", "Formats", "Ticker"])
   if (read("src/app/page.tsx").includes(banned)) { console.error(`notebook section back on landing: ${banned}`); fail++; }

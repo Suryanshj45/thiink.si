@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 /**
  * The Euler aperture — thiink's original hero object (v3, material pass).
@@ -58,7 +58,7 @@ function ramp(u: number): RGB {
   return u < 0.5 ? mix(AMBER, ROSE, u * 2) : mix(ROSE, CYAN, (u - 0.5) * 2);
 }
 
-export function HeroObject({ className = "" }: { className?: string }) {
+export function HeroObject({ className = "", progressRef }: { className?: string; progressRef?: RefObject<number> }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -79,6 +79,8 @@ export function HeroObject({ className = "" }: { className?: string }) {
     let pitch = 0.52;
     let targetYaw = yaw;
     let targetPitch = pitch;
+    let pointerYaw = 0;
+    let pointerPitch = 0;
     let spin = 0;
 
     const resize = () => {
@@ -120,6 +122,12 @@ export function HeroObject({ className = "" }: { className?: string }) {
       const R = wide ? Math.min(h * 0.6, w * 0.38) : mid ? w * 0.42 : w * 0.5;
       // Light sits upper-left; it shifts a little as the object turns.
       const light = -2.3 + yaw * 0.55;
+      // Scene progress: as the pinned hero scrolls, the instrument
+      // opens — ring bands separate along z, pillars drift apart,
+      // the spiral winds wider. Smoothstep so it eases at both ends.
+      const sceneP = progressRef?.current ?? 0;
+      const explode = sceneP * sceneP * (3 - 2 * sceneP);
+      const Z = (z: number) => z * (1 + explode * 1.45) - explode * 0.08;
       const at = (t: number, r: number, z: number) =>
         project({ x: Math.cos(t) * r, y: Math.sin(t) * r, z }, cx, cy, R);
       /** Segment quad between two radii/depths, filled with `fill`. */
@@ -185,11 +193,11 @@ export function HeroObject({ className = "" }: { className?: string }) {
         let c = mix([7, 8, 11], [34, 38, 48], Math.pow(diffuse, 1.6));
         c = mix(c, ramp(0.5 + 0.5 * Math.cos(tm)), 0.08 + spec * 0.3);
         c = mix(c, SNOW, spec * 0.45);
-        quad(t0, t1, 1.07, 0.56, 1.07, -0.42, css(c));
+        quad(t0, t1, 1.07, Z(0.56), 1.07, Z(-0.42), css(c));
       }
 
       // Back plate inside the barrel.
-      discPath(1.07, -0.42);
+      discPath(1.07, Z(-0.42));
       const back = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R * 1.2);
       back.addColorStop(0, "rgb(38 42 54)");
       back.addColorStop(0.55, "rgb(18 20 27)");
@@ -199,7 +207,7 @@ export function HeroObject({ className = "" }: { className?: string }) {
 
       // Coated-glass inner disc: deep glass, diagonal sheen,
       // iridescent coating arcs.
-      discPath(0.405, -0.3);
+      discPath(0.405, Z(-0.3));
       const glass = ctx.createRadialGradient(cx - R * 0.16, cy - R * 0.24, R * 0.04, cx, cy, R * 0.52);
       glass.addColorStop(0, "rgb(72 82 96)");
       glass.addColorStop(0.4, "rgb(30 38 50)");
@@ -208,7 +216,7 @@ export function HeroObject({ className = "" }: { className?: string }) {
       ctx.fillStyle = glass;
       ctx.fill();
       ctx.save();
-      discPath(0.405, -0.3);
+      discPath(0.405, Z(-0.3));
       ctx.clip();
       const sheen = ctx.createLinearGradient(cx - R * 0.45, cy - R * 0.5, cx + R * 0.3, cy + R * 0.45);
       sheen.addColorStop(0, "rgb(243 241 236 / 0.2)");
@@ -226,7 +234,7 @@ export function HeroObject({ className = "" }: { className?: string }) {
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         for (let i = 0; i <= SEGMENTS; i++) {
-          const p = at((i / SEGMENTS) * Math.PI * 2, r, -0.29);
+          const p = at((i / SEGMENTS) * Math.PI * 2, r, Z(-0.29));
           if (i === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         }
@@ -252,7 +260,7 @@ export function HeroObject({ className = "" }: { className?: string }) {
             let c = mix([7, 8, 11], [34, 38, 48], diffuse * 0.8);
             c = mix(c, ramp(0.5 + 0.5 * Math.cos(tm)), 0.05 + bounce * 0.14);
             c = mix([10, 11, 14], c, depth);
-            quad(t0, t1, band.ri, band.z, prev.ro, prev.z, css(c));
+            quad(t0, t1, band.ri, Z(band.z), prev.ro, Z(prev.z), css(c));
           }
         }
         for (let i = 0; i < SEGMENTS; i++) {
@@ -266,7 +274,7 @@ export function HeroObject({ className = "" }: { className?: string }) {
           c = mix(c, ramp(0.5 + 0.5 * Math.cos(tm)), 0.07 + spec * 0.38);
           c = mix(c, SNOW, spec * 0.55);
           c = mix([10, 11, 14], c, depth);
-          quad(t0, t1, band.ro, band.z, band.ri, band.z, css(c));
+          quad(t0, t1, band.ro, Z(band.z), band.ri, Z(band.z), css(c));
         }
         // Specular arc on the band's outer edge, strongest at the light.
         ctx.lineWidth = k === BANDS.length - 1 ? 2.6 : 1.8;
@@ -276,8 +284,8 @@ export function HeroObject({ className = "" }: { className?: string }) {
           const t1 = light - 0.85 + ((i + 1) / 28) * 1.7;
           const a = Math.pow(Math.max(0, Math.cos((t0 + t1) / 2 - light)), 6);
           if (a < 0.03) continue;
-          const p0 = at(t0, band.ro - 0.004, band.z + 0.004);
-          const p1 = at(t1, band.ro - 0.004, band.z + 0.004);
+          const p0 = at(t0, band.ro - 0.004, Z(band.z) + 0.004);
+          const p1 = at(t1, band.ro - 0.004, Z(band.z) + 0.004);
           ctx.strokeStyle = css(SNOW, a * 0.75 * depth);
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
@@ -289,7 +297,7 @@ export function HeroObject({ className = "" }: { className?: string }) {
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         for (let i = 0; i <= SEGMENTS; i++) {
-          const p = at((i / SEGMENTS) * Math.PI * 2, band.ri + 0.003, band.z);
+          const p = at((i / SEGMENTS) * Math.PI * 2, band.ri + 0.003, Z(band.z));
           if (i === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         }
@@ -306,8 +314,8 @@ export function HeroObject({ className = "" }: { className?: string }) {
           const t = (i / 72) * Math.PI * 2 + spin * 0.25;
           if (litOnly && Math.cos(t - light) < 0.55) continue;
           const inner = i % 6 === 0 ? 0.995 : 1.012;
-          const a = at(t, inner, bezel.z + 0.005);
-          const b = at(t, 1.058, bezel.z + 0.005);
+          const a = at(t, inner, Z(bezel.z) + 0.005);
+          const b = at(t, 1.058, Z(bezel.z) + 0.005);
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
         }
@@ -321,7 +329,7 @@ export function HeroObject({ className = "" }: { className?: string }) {
         const t = u * turns + spin * 0.6;
         const r = 0.05 + u * 0.88;
         return project(
-          { x: Math.cos(t) * r, y: Math.sin(t) * r, z: 0.1 + Math.sin(t * 0.5) * 0.3 },
+          { x: Math.cos(t) * r, y: Math.sin(t) * r, z: Z(0.1 + Math.sin(t * 0.5) * 0.3) },
           cx, cy, R,
         );
       };
@@ -343,7 +351,7 @@ export function HeroObject({ className = "" }: { className?: string }) {
       // The point e^{iπ} = −1, marked on the spiral's first half-turn.
       const markT = Math.PI + spin * 0.6;
       const mark = project(
-        { x: Math.cos(markT) * 0.27, y: Math.sin(markT) * 0.27, z: 0.1 + Math.sin(markT * 0.5) * 0.3 },
+        { x: Math.cos(markT) * 0.27, y: Math.sin(markT) * 0.27, z: Z(0.1 + Math.sin(markT * 0.5) * 0.3) },
         cx, cy, R,
       );
       const markGlow = ctx.createRadialGradient(mark.x, mark.y, 0, mark.x, mark.y, 16);
@@ -368,9 +376,10 @@ export function HeroObject({ className = "" }: { className?: string }) {
       const baseY = cy + R * 0.46;
       const halfTop = R * 0.037;
       const halfBase = R * 0.054;
+      const separation = R * (0.115 + explode * 0.12);
       const monoliths: [number, RGB][] = [
-        [cx - R * 0.115, AMBER],
-        [cx + R * 0.115, CYAN],
+        [cx - separation, AMBER],
+        [cx + separation, CYAN],
       ];
       for (const [px, color] of monoliths) {
         // Floor reflection, fading down.
@@ -482,8 +491,11 @@ export function HeroObject({ className = "" }: { className?: string }) {
       if (time - lastDraw >= 33) {
         lastDraw = time;
         spin += 0.0032;
-        yaw += (targetYaw - yaw) * 0.09;
-        pitch += (targetPitch - pitch) * 0.09;
+        const sceneP = progressRef?.current ?? 0;
+        targetYaw = -0.42 + pointerYaw + sceneP * 1.02;
+        targetPitch = 0.52 + pointerPitch - sceneP * 0.22;
+        yaw += (targetYaw - yaw) * 0.07;
+        pitch += (targetPitch - pitch) * 0.07;
         draw();
       }
       raf = requestAnimationFrame(frame);
@@ -501,14 +513,8 @@ export function HeroObject({ className = "" }: { className?: string }) {
     const onPointer = (e: PointerEvent) => {
       const nx = e.clientX / window.innerWidth - 0.5;
       const ny = e.clientY / window.innerHeight - 0.5;
-      targetYaw = -0.42 + nx * 0.85;
-      targetPitch = 0.52 + ny * 0.5;
-    };
-    const onScroll = () => {
-      const p = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
-      targetYaw = -0.42 + p * 1.15;
-      canvas.style.transform = `translateY(${p * 7}%) scale(${1 - p * 0.07})`;
-      canvas.style.opacity = `${1 - p * 0.35}`;
+      pointerYaw = nx * 0.55;
+      pointerPitch = ny * 0.34;
     };
     const onVisibility = () => (document.hidden ? stop() : start());
 
@@ -527,7 +533,6 @@ export function HeroObject({ className = "" }: { className?: string }) {
     });
     io.observe(canvas);
     window.addEventListener("pointermove", onPointer, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     start();
     return () => {
@@ -535,10 +540,9 @@ export function HeroObject({ className = "" }: { className?: string }) {
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [progressRef]);
 
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import { Reveal } from "../Reveal";
+import { SplitWords } from "./Motion";
 
 type Row = readonly [string, string, string];
 type Track = readonly [string, string];
@@ -11,13 +15,12 @@ export function Ladder({
   companyTracks: readonly Track[];
 }) {
   return (
-    <section id="curriculum" className="paper scroll-mt-20 py-20 sm:py-28">
+    <section id="curriculum" className="paper paper-sheet scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow !text-[#6b6e66]">ML + core maths curriculum</p>
           <h2 className="display-section mt-6 max-w-5xl">
-            All of ML, and the maths under it.{" "}
-            <span className="text-[#6b6e66]">One interesting problem at a time.</span>
+            <SplitWords parts={[{ text: "All of ML, and the maths under it." }, { text: "One interesting problem at a time.", className: "text-[#6b6e66]" }]} />
           </h2>
           <p className="lead-lg paper-muted mt-7 max-w-3xl">
             Like Codeforces teaches DSA through problems, the Arena teaches ML concepts and
@@ -27,19 +30,20 @@ export function Ladder({
           </p>
         </Reveal>
 
-        <Reveal>
-          <ol className="mt-14 border-t border-black/15">
-            {curriculum.map(([level, title, body]) => (
+        <ol className="mt-14 border-t border-black/15">
+            {curriculum.map(([level, title, body], i) => (
+              <Reveal key={level} delay={Math.min(i, 6) * 70}>
               <li
-                key={level}
-                className="group grid items-baseline gap-1 border-b border-black/15 py-5 transition hover:bg-black/[0.03] sm:grid-cols-[5rem_1fr_1.2fr] sm:gap-6 sm:px-3"
+                className="ladder-row group grid items-baseline gap-1 border-b border-black/15 py-5 hover:bg-black/[0.03] sm:grid-cols-[5rem_1fr_1.2fr] sm:gap-6 sm:px-3"
               >
                 <span className="font-mono text-sm font-semibold text-[#b35a1e]">{level}</span>
                 <span className="font-serif text-3xl leading-tight">{title}</span>
                 <span className="paper-muted leading-relaxed">{body}</span>
               </li>
+              </Reveal>
             ))}
           </ol>
+        <Reveal>
 
           <div className="mt-16 grid gap-10 md:grid-cols-3">
             {companyTracks.map(([title, body]) => (
@@ -87,25 +91,39 @@ const faqs: [string, string][] = [
 ];
 
 export function Faq() {
+  const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="paper scroll-mt-20 py-20 sm:py-28">
+    <section id="faq" className="paper paper-sheet scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow !text-[#6b6e66]">Good to know</p>
-          <h2 className="display-section mt-6">Questions, answered plainly.</h2>
+          <h2 className="display-section mt-6">
+            <SplitWords parts={[{ text: "Questions, answered plainly." }]} />
+          </h2>
         </Reveal>
         <Reveal>
           <div className="mt-12 border-t border-black/15">
-            {faqs.map(([q, a]) => (
-              <details key={q} className="group border-b border-black/15">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-5 font-serif text-2xl leading-snug marker:hidden sm:text-3xl [&::-webkit-details-marker]:hidden">
-                  {q}
-                  <span aria-hidden="true" className="shrink-0 text-3xl font-light text-[#b35a1e] transition group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="paper-muted max-w-3xl pb-7 text-lg leading-relaxed">{a}</p>
-              </details>
+            {faqs.map(([q, a], i) => (
+              <div key={q} className="faq-item border-b border-black/15" data-open={open === i}>
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={open === i}
+                    onClick={() => setOpen(open === i ? null : i)}
+                    className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-6 py-5 text-left font-serif text-2xl leading-snug sm:text-3xl"
+                  >
+                    {q}
+                    <span aria-hidden="true" className="faq-icon shrink-0 text-3xl font-light text-[#b35a1e]">
+                      +
+                    </span>
+                  </button>
+                </h3>
+                <div className="faq-body" aria-hidden={open !== i}>
+                  <div>
+                    <p className="paper-muted max-w-3xl pb-7 text-lg leading-relaxed">{a}</p>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         </Reveal>

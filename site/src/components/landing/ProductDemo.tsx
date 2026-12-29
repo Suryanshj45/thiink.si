@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { SplitWords } from "./Motion";
 import { Reveal } from "../Reveal";
 
 const tasks = [
@@ -53,7 +54,27 @@ const tasks = [
 
 export function ProductDemo() {
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // The demo plays itself like the reference product table: tasks
+  // cycle while in view, pause on hover/focus/touch, and never
+  // auto-play under reduced motion.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!inView || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setActive((a) => (a + 1) % tasks.length), 4600);
+    return () => window.clearInterval(id);
+  }, [inView, paused, active]);
   // Pointer tilt: the demo is a physical object on the paper, not a
   // flat table. Fine pointers only; touch and reduced-motion stay flat.
   const onTilt = (e: PointerEvent<HTMLDivElement>) => {
@@ -73,12 +94,12 @@ export function ProductDemo() {
   const task = tasks[active];
 
   return (
-    <section id="demo" className="paper scroll-mt-20 py-20 sm:py-28">
+    <section id="demo" ref={sectionRef} className="paper paper-sheet scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow !text-[#6b6e66]">The Arena · Community training ground</p>
           <h2 className="display-section mt-6 max-w-4xl">
-            Check the machine&rsquo;s work.
+            <SplitWords parts={[{ text: "Check the machine’s work." }]} />
           </h2>
           <p className="lead-lg paper-muted mt-7 max-w-3xl">
             Five tasks, 48 hours, AI allowed. Each one is built around a place where machines
@@ -94,7 +115,10 @@ export function ProductDemo() {
             <div
               ref={cardRef}
               onPointerMove={onTilt}
-              onPointerLeave={resetTilt}
+              onPointerLeave={() => { resetTilt(); setPaused(false); }}
+              onPointerEnter={() => setPaused(true)}
+              onFocus={() => setPaused(true)}
+              onBlur={() => setPaused(false)}
               className="depth-card relative overflow-hidden rounded-[1.75rem] bg-ink text-snow"
             >
             <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
@@ -114,12 +138,13 @@ export function ProductDemo() {
                         type="button"
                         aria-pressed={i === active}
                         onClick={() => setActive(i)}
-                        className={`grid w-full grid-cols-[3rem_1fr] items-baseline gap-4 border-b border-white/8 px-3 py-5 text-left transition md:grid-cols-[3rem_1fr_1fr] ${
+                        className={`demo-row relative grid w-full grid-cols-[3rem_1fr] items-baseline gap-4 border-b border-white/8 px-3 py-5 text-left md:grid-cols-[3rem_1fr_1fr] ${
                           i === active ? "bg-white/[0.06]" : "hover:bg-white/[0.03]"
                         }`}
                       >
+                        <span aria-hidden="true" className={`absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded bg-duo transition-all duration-500 ${i === active ? "opacity-100 scale-y-100" : "opacity-0 scale-y-50"}`} />
                         <span
-                          className={`font-serif text-3xl ${i === active ? "text-human" : "text-faint"}`}
+                          className={`font-serif text-3xl transition-colors duration-300 ${i === active ? "text-human" : "text-faint"}`}
                         >
                           {t.letter}
                         </span>
@@ -137,8 +162,12 @@ export function ProductDemo() {
                 </ul>
               </div>
 
-              <aside className="depth-lift border-t border-white/10 bg-ink-2 p-6 sm:p-10 lg:border-l lg:border-t-0" aria-live="polite">
-                <p className="font-serif text-6xl text-human">{task.letter}</p>
+              <aside className="depth-lift relative border-t border-white/10 bg-ink-2 p-6 sm:p-10 lg:border-l lg:border-t-0" aria-live="polite">
+                {!paused && inView && (
+                  <span key={`progress-${active}`} aria-hidden="true" className="demo-progress absolute inset-x-0 top-0 h-0.5 bg-duo" />
+                )}
+                <div key={task.letter} className="demo-detail-enter">
+                <p className="demo-letter-enter font-serif text-6xl text-human">{task.letter}</p>
                 <h3 className="mt-4 text-2xl font-medium text-snow">{task.title}</h3>
                 <p className="mt-4 leading-relaxed text-fog">{task.detail}</p>
                 <p className="mt-8 text-xs font-semibold uppercase tracking-[0.08em] text-faint">
@@ -149,6 +178,7 @@ export function ProductDemo() {
                   Solve with AI, log your decisions, defend it live. Then upsolve with the
                   editorial until the concept is yours.
                 </p>
+                </div>
               </aside>
             </div>
             </div>
