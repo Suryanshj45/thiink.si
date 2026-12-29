@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { HeroObject } from "./landing/HeroObject";
+import { HeroObjectPhoto } from "./landing/HeroObjectPhoto";
 
 const faculties = [
   ["Judgment", "Choosing what to build, what to measure and what to refuse."],
@@ -13,8 +13,8 @@ const faculties = [
 /**
  * Hero v4 — a pinned scroll scene, not a banner.
  * ~320svh section, sticky viewport; smoothed scroll progress drives
- * three copy beats and the complex-plane object (turns side-on,
- * hairline rings lifting apart like pages of the plane). Beat 1 identity + CTA, beat 2
+ * three copy beats and the photoreal hero object (slow parallax
+ * turn/scale drift). Beat 1 identity + CTA, beat 2
  * the second problem, beat 3 the faculty the Arena trains. Reference
  * scroll-film grammar in thiink's own identity; nothing copied.
  * Inactive beats are aria-hidden + inert. Reduced motion / no-JS
@@ -63,8 +63,8 @@ export function Hero() {
         <style>{`.hero-scene{height:auto!important}.hero-sticky{position:relative!important;height:auto!important}.hero-beat{position:relative!important;opacity:1!important;transform:none!important;filter:none!important;padding-block:4rem}`}</style>
       </noscript>
       <div className="hero-sticky sticky top-0 h-[100svh] overflow-hidden">
-        <div className="hero-object-wrap pointer-events-none absolute inset-0" aria-hidden="true">
-          <HeroObject progressRef={progressRef} className="h-full w-full will-change-transform" />
+        <div className="hero-object-wrap pointer-events-none absolute inset-0 mix-blend-screen" aria-hidden="true">
+          <HeroObjectPhoto progressRef={progressRef} className="h-full w-full will-change-transform" />
         </div>
         <div
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_22%,rgb(10_11_14/0.82)_52%,var(--color-ink)_70%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_20%,rgb(10_11_14/0.5)_50%,transparent_80%)]"

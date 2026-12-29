@@ -392,7 +392,8 @@ footer[id] {
 /* Pinned hero scene. --p is smoothed scroll progress 0..1 set by JS;
    beats crossfade/translate/blur from it, so motion is scrubbed to
    scroll position (reversible), not triggered once. */
-.hero-scene { --p: 0; height: 320svh; }
+.hero-scene { --p: 0; height: 320svh; background: var(--color-ink); }
+.hero-sticky { background: var(--color-ink); }
 .hero-object-wrap {
   transform:
     translateX(calc(var(--p) * -4.5%))
@@ -419,6 +420,20 @@ footer[id] {
   transform: translateX(calc(clamp(0, calc(0.84 + var(--row) * 0.045 - var(--p)), 0.1) * -260px));
 }
 .scene-rail-fill { transform-origin: left; transform: scaleX(var(--p)); }
+/* v9 photoreal hero object: black render screen-blended into ink,
+   bleeding off the right edge desktop, owning the top on mobile. */
+.hero-photo-img {
+  height: 118svh; width: auto; max-width: none;
+  right: -13vw; top: -9svh;
+  -webkit-mask-image: radial-gradient(72% 72% at 50% 50%, black 58%, transparent 98%);
+  mask-image: radial-gradient(72% 72% at 50% 50%, black 58%, transparent 98%);
+}
+@media (max-width: 1023px) {
+  .hero-photo-img {
+    height: auto; width: 124vw;
+    right: auto; left: 50%; margin-left: -62vw; top: -16vw;
+  }
+}
 @media (max-width: 1023px) {
   .hero-scene { height: 300svh; }
   .beat-3 { padding-top: 16svh; }

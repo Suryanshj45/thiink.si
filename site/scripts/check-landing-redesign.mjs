@@ -54,6 +54,14 @@ const must = [
   ["src/components/landing/useScrollScene.ts", "prefers-reduced-motion"],
   ["src/app/globals.css", ".ladder-face"],
   ["src/app/globals.css", ".honesty-scene"],
+  // v9: photoreal hero object options, screen-blend, preview switch
+  ["src/components/Hero.tsx", "HeroObjectPhoto"],
+  ["src/components/landing/HeroObjectPhoto.tsx", "mix-blend-screen"],
+  ["src/components/landing/HeroObjectPhoto.tsx", "prefers-reduced-motion"],
+  ["src/components/landing/HeroObjectPhoto.tsx", "heroA"],
+  ["src/components/landing/HeroObjectPhoto.tsx", "heroB"],
+  ["src/components/landing/HeroObjectPhoto.tsx", "heroC"],
+  ["src/app/globals.css", ".hero-photo-img"],
 ];
 for (const [p, s] of must) if (!read(p).includes(s)) { console.error(`MISSING ${p}: ${s}`); fail++; }
 // v3: the hero stays silent — no pill, proof strip, caption or grid.
