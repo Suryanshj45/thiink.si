@@ -25,8 +25,11 @@ const must = [
   ["src/components/Hero.tsx", "Scroll"],
   ["src/components/Hero.tsx", "hero-grain"],
   ["src/app/globals.css", ".hero-grain"],
-  ["src/components/landing/HeroObject.tsx", "barrel"],
-  ["src/components/landing/HeroObject.tsx", "monolith"],
+  // v8: plane of light — hairline rings, light traces, no toy object
+  ["src/components/landing/HeroObject.tsx", "hairline"],
+  ["src/components/landing/HeroObject.tsx", "light trace"],
+  ["src/components/landing/HeroObjectGL.tsx", "light trace"],
+  ["src/components/landing/HeroObjectGL.tsx", "spiral"],
   // v4: scroll-film motion
   ["src/components/Hero.tsx", "hero-scene"],
   ["src/components/Hero.tsx", "beat-3"],
@@ -58,5 +61,10 @@ for (const banned of ["grid-lines", "animate-pulse-dot"])
   if (read("src/components/Hero.tsx").includes(banned)) { console.error(`hero clutter back: ${banned}`); fail++; }
 for (const banned of ["DailyPuzzle", "SIClock", "Letters", "Formats", "Ticker"])
   if (read("src/app/page.tsx").includes(banned)) { console.error(`notebook section back on landing: ${banned}`); fail++; }
+
+// v8: the old instrument must not return — no bands, barrel or blocks.
+for (const f of ["src/components/landing/HeroObject.tsx", "src/components/landing/HeroObjectGL.tsx"])
+  for (const banned of ["monolith", "sdRoundBox", "BANDS"])
+    if (read(f).includes(banned)) { console.error(`toy hero object back in ${f}: ${banned}`); fail++; }
 if (fail) process.exit(1);
 console.log("landing-redesign guard ok");

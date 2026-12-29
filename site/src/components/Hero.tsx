@@ -13,8 +13,8 @@ const faculties = [
 /**
  * Hero v4 — a pinned scroll scene, not a banner.
  * ~320svh section, sticky viewport; smoothed scroll progress drives
- * three copy beats and the Euler aperture (turns side-on, ring bands
- * separate like an instrument opening). Beat 1 identity + CTA, beat 2
+ * three copy beats and the complex-plane object (turns side-on,
+ * hairline rings lifting apart like pages of the plane). Beat 1 identity + CTA, beat 2
  * the second problem, beat 3 the faculty the Arena trains. Reference
  * scroll-film grammar in thiink's own identity; nothing copied.
  * Inactive beats are aria-hidden + inert. Reduced motion / no-JS

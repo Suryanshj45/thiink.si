@@ -4,18 +4,18 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { HeroObjectGL } from "./HeroObjectGL";
 
 /**
- * The Euler aperture — thiink's original hero object (v3, material pass).
+ * The complex plane, drawn in light — thiink's hero object (v8).
  *
- * A complex-plane instrument rendered as a physical object, not a
- * wireframe: six thick extruded ring bands of dark metal/glass with
- * per-segment light shading, stepped barrel walls between them, a
- * coated-glass inner disc, specular arcs where the light catches, depth
- * fog, a contact shadow, and the twin iota pillars as tapered
- * glass/metal monoliths — one i human (amber), one i machine (cyan) —
- * with rim light and floor reflections. The Euler spiral e^{iθ} winds
- * through the aperture to the marked point e^{iπ} = −1. Pointer moves
- * the viewing angle; scrolling turns the instrument as the hero leaves.
- * Pure canvas, no library, no image asset, nothing copied.
+ * Redesigned after Suryansh's verdict on the v6 instrument: thick
+ * metal bands and solid glass pillars read old and toy-like
+ * against the site's quiet serif type. What remains is minimal and
+ * mathematical: hairline glass rings at varied depth, one faint
+ * glass disc carrying the Euler spiral e^{iθ} as a fine filament to
+ * the marked point e^{iπ} = −1, hairline Re/Im axes, a tilted orbit
+ * ring, and the twin iota as two vertical light traces — amber
+ * human, cyan machine — each ending in a point of light, not a
+ * block. Pointer moves the viewing angle; scrolling lifts the rings
+ * apart as the hero leaves. Pure canvas here; WebGL is primary.
  *
  * Performance/accessibility contract:
  * - DPR capped (1.25 small screens, 1.4 otherwise); redraws throttled
@@ -28,20 +28,20 @@ import { HeroObjectGL } from "./HeroObjectGL";
 type Pt = { x: number; y: number; z: number };
 type RGB = [number, number, number];
 
-const SEGMENTS = 96;
-const AMBER: RGB = [240, 163, 94];
-const ROSE: RGB = [229, 139, 177];
-const CYAN: RGB = [103, 207, 227];
+const SEGMENTS = 128;
+const AMBER: RGB = [235, 173, 117];
+const ROSE: RGB = [224, 158, 184];
+const CYAN: RGB = [133, 209, 224];
 const SNOW: RGB = [243, 241, 236];
 
-/** Thick ring bands, back to front: outer/inner radius and depth. */
-const BANDS = [
-  { ro: 0.47, ri: 0.405, z: -0.2 },
-  { ro: 0.59, ri: 0.515, z: -0.04 },
-  { ro: 0.71, ri: 0.625, z: 0.12 },
-  { ro: 0.84, ri: 0.745, z: 0.28 },
-  { ro: 0.98, ri: 0.875, z: 0.44 },
-  { ro: 1.07, ri: 0.985, z: 0.56 },
+/** Hairline rings, back to front: radius and depth. */
+const RINGS = [
+  { r: 0.3, z: -0.34 },
+  { r: 0.46, z: -0.2 },
+  { r: 0.62, z: -0.07 },
+  { r: 0.78, z: 0.07 },
+  { r: 0.93, z: 0.2 },
+  { r: 1.06, z: 0.34 },
 ] as const;
 
 function mix(a: RGB, b: RGB, t: number): RGB {
@@ -75,9 +75,9 @@ function CanvasHeroObject({ className = "", progressRef }: { className?: string;
     let running = false;
     let visible = true;
     let lastDraw = 0;
-    // Viewing angle: eases toward pointer + scroll targets.
-    let yaw = -0.42;
-    let pitch = 0.52;
+    // Near-frontal, slight tilt: a plane of light, not a lens barrel.
+    let yaw = -0.34;
+    let pitch = 0.36;
     let targetYaw = yaw;
     let targetPitch = pitch;
     let pointerYaw = 0;
@@ -96,7 +96,6 @@ function CanvasHeroObject({ className = "", progressRef }: { className?: string;
     };
 
     const project = (p: Pt, cx: number, cy: number, scale: number) => {
-      // Rotate around X (pitch) then Y (yaw); weak perspective.
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
       const cyaw = Math.cos(yaw);
@@ -107,50 +106,24 @@ function CanvasHeroObject({ className = "", progressRef }: { className?: string;
       const z2 = -p.x * syaw + z1 * cyaw;
       const f = 3.4;
       const s = (f / (f + z2)) * scale;
-      return { x: cx + x2 * s, y: cy + y1 * s, z: z2, s };
+      return { x: cx + x2 * s, y: cy - y1 * s, z: z2, s };
     };
 
     const draw = () => {
       if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
-      // Full-bleed canvas (no wrapper edge to seam against the ink);
-      // the instrument is placed right on desktop, top on mobile so
-      // the copy below it sits in a clear zone.
       const wide = w >= 1024;
       const mid = !wide && w >= 640;
       const cx = wide ? w * 0.735 : mid ? w * 0.62 : w * 0.58;
       const cy = wide ? h * 0.52 : mid ? h * 0.27 : h * 0.2;
-      const R = wide ? Math.min(h * 0.6, w * 0.38) : mid ? w * 0.42 : w * 0.5;
-      // Light sits upper-left; it shifts a little as the object turns.
+      const R = wide ? Math.min(h * 0.47, w * 0.295) : mid ? w * 0.42 : w * 0.5;
       const light = -2.3 + yaw * 0.55;
-      // Scene progress: as the pinned hero scrolls, the instrument
-      // opens — ring bands separate along z, pillars drift apart,
-      // the spiral winds wider. Smoothstep so it eases at both ends.
       const sceneP = progressRef?.current ?? 0;
       const explode = sceneP * sceneP * (3 - 2 * sceneP);
-      const Z = (z: number) => z * (1 + explode * 1.45) - explode * 0.08;
+      const Z = (z: number) => z * (1 + explode * 1.7);
       const at = (t: number, r: number, z: number) =>
         project({ x: Math.cos(t) * r, y: Math.sin(t) * r, z }, cx, cy, R);
-      /** Segment quad between two radii/depths, filled with `fill`. */
-      const quad = (
-        t0: number, t1: number,
-        rA: number, zA: number, rB: number, zB: number,
-        fill: string,
-      ) => {
-        const a = at(t0, rA, zA);
-        const b = at(t1, rA, zA);
-        const c = at(t1, rB, zB);
-        const d = at(t0, rB, zB);
-        ctx.fillStyle = fill;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.lineTo(c.x, c.y);
-        ctx.lineTo(d.x, d.y);
-        ctx.closePath();
-        ctx.fill();
-      };
-      const discPath = (r: number, z: number) => {
+      const ringPath = (r: number, z: number) => {
         ctx.beginPath();
         for (let i = 0; i <= SEGMENTS; i++) {
           const p = at((i / SEGMENTS) * Math.PI * 2, r, z);
@@ -162,365 +135,226 @@ function CanvasHeroObject({ className = "", progressRef }: { className?: string;
 
       // Ambient glow: amber left (human), cyan right (machine), quiet.
       for (const [gx, color] of [
-        [0.3, "rgb(240 163 94 / 0.1)"],
-        [0.74, "rgb(103 207 227 / 0.09)"],
+        [0.34, "rgb(235 173 117 / 0.055)"],
+        [0.72, "rgb(133 209 224 / 0.05)"],
       ] as const) {
-        const g = ctx.createRadialGradient(w * gx, cy, 0, w * gx, cy, R * 1.3);
+        const g = ctx.createRadialGradient(w * gx, cy, 0, w * gx, cy, R * 1.35);
         g.addColorStop(0, color);
         g.addColorStop(1, "transparent");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
       }
-
-      // Contact shadow: the instrument rests in space, it does not float
-      // as lines on a page.
-      const shadow = ctx.createRadialGradient(cx, cy + R * 0.92, 0, cx, cy + R * 0.92, R * 0.95);
-      shadow.addColorStop(0, "rgb(0 0 0 / 0.6)");
-      shadow.addColorStop(0.6, "rgb(0 0 0 / 0.28)");
+      // Soft shadow beneath the plane.
+      const shadow = ctx.createRadialGradient(cx, cy + R * 0.98, 0, cx, cy + R * 0.98, R * 0.9);
+      shadow.addColorStop(0, "rgb(0 0 0 / 0.5)");
       shadow.addColorStop(1, "transparent");
       ctx.fillStyle = shadow;
       ctx.beginPath();
-      ctx.ellipse(cx, cy + R * 0.92, R * 0.95, R * 0.16, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + R * 0.98, R * 0.9, R * 0.13, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Outer barrel wall: the side of the instrument, from the front
-      // bezel back into darkness. Per-segment radial shading.
-      for (let i = 0; i < SEGMENTS; i++) {
-        const t0 = (i / SEGMENTS) * Math.PI * 2;
-        const t1 = ((i + 1) / SEGMENTS) * Math.PI * 2;
-        const tm = (t0 + t1) / 2;
-        const diffuse = 0.5 + 0.5 * Math.cos(tm - light);
-        const spec = Math.pow(Math.max(0, Math.cos(tm - light)), 14);
-        let c = mix([7, 8, 11], [34, 38, 48], Math.pow(diffuse, 1.6));
-        c = mix(c, ramp(0.5 + 0.5 * Math.cos(tm)), 0.08 + spec * 0.3);
-        c = mix(c, SNOW, spec * 0.45);
-        quad(t0, t1, 1.07, Z(0.56), 1.07, Z(-0.42), css(c));
-      }
-
-      // Back plate inside the barrel.
-      discPath(1.07, Z(-0.42));
-      const back = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R * 1.2);
-      back.addColorStop(0, "rgb(38 42 54)");
-      back.addColorStop(0.55, "rgb(18 20 27)");
-      back.addColorStop(1, "rgb(6 7 10)");
-      ctx.fillStyle = back;
-      ctx.fill();
-
-      // Coated-glass inner disc: deep glass, diagonal sheen,
-      // iridescent coating arcs.
-      discPath(0.405, Z(-0.3));
-      const glass = ctx.createRadialGradient(cx - R * 0.16, cy - R * 0.24, R * 0.04, cx, cy, R * 0.52);
-      glass.addColorStop(0, "rgb(72 82 96)");
-      glass.addColorStop(0.4, "rgb(30 38 50)");
-      glass.addColorStop(0.75, "rgb(20 24 36)");
-      glass.addColorStop(1, "rgb(8 10 15)");
+      // Glass disc: near-invisible, a diagonal sheen where light lands.
+      ringPath(0.94, Z(-0.46) - explode * 0.34);
+      const glass = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.42, R * 0.08, cx, cy, R * 1.05);
+      glass.addColorStop(0, "rgb(52 60 74 / 0.22)");
+      glass.addColorStop(0.5, "rgb(24 28 38 / 0.14)");
+      glass.addColorStop(1, "rgb(12 14 20 / 0.1)");
       ctx.fillStyle = glass;
       ctx.fill();
       ctx.save();
-      discPath(0.405, Z(-0.3));
+      ringPath(0.94, Z(-0.46) - explode * 0.34);
       ctx.clip();
-      const sheen = ctx.createLinearGradient(cx - R * 0.45, cy - R * 0.5, cx + R * 0.3, cy + R * 0.45);
-      sheen.addColorStop(0, "rgb(243 241 236 / 0.2)");
-      sheen.addColorStop(0.35, "rgb(103 207 227 / 0.07)");
-      sheen.addColorStop(0.62, "rgb(229 139 177 / 0.06)");
-      sheen.addColorStop(1, "transparent");
+      const sheen = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.5, cy + R);
+      sheen.addColorStop(0.3, "transparent");
+      sheen.addColorStop(0.47, "rgb(243 241 236 / 0.09)");
+      sheen.addColorStop(0.55, "rgb(133 209 224 / 0.05)");
+      sheen.addColorStop(0.68, "transparent");
       ctx.fillStyle = sheen;
-      ctx.fillRect(cx - R * 0.6, cy - R * 0.6, R * 1.2, R * 1.2);
-      for (const [r, color, alpha] of [
-        [0.34, CYAN, 0.22],
-        [0.26, ROSE, 0.16],
-        [0.17, AMBER, 0.18],
-      ] as const) {
-        ctx.strokeStyle = css(color, alpha);
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        for (let i = 0; i <= SEGMENTS; i++) {
-          const p = at((i / SEGMENTS) * Math.PI * 2, r, Z(-0.29));
-          if (i === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
-      }
+      ctx.fillRect(cx - R * 1.2, cy - R * 1.2, R * 2.4, R * 2.4);
       ctx.restore();
 
-      // Ring bands with stepped barrel walls between them, back to
-      // front. Each segment is shaded by its angle to the light:
-      // dark metal away from it, tinted glass toward it, a hard
-      // specular streak where the surface turns through the light.
-      BANDS.forEach((band, k) => {
-        const depth = 0.5 + (k / (BANDS.length - 1)) * 0.5; // depth fog
-        if (k > 0) {
-          // Barrel wall stepping down to the previous (inner) band.
-          const prev = BANDS[k - 1];
-          for (let i = 0; i < SEGMENTS; i++) {
-            const t0 = (i / SEGMENTS) * Math.PI * 2;
-            const t1 = ((i + 1) / SEGMENTS) * Math.PI * 2;
-            const tm = (t0 + t1) / 2;
-            const diffuse = 0.5 + 0.5 * Math.cos(tm - light);
-            const bounce = Math.max(0, Math.sin(tm)) ** 2; // floor bounce below
-            let c = mix([7, 8, 11], [34, 38, 48], diffuse * 0.8);
-            c = mix(c, ramp(0.5 + 0.5 * Math.cos(tm)), 0.05 + bounce * 0.14);
-            c = mix([10, 11, 14], c, depth);
-            quad(t0, t1, band.ri, Z(band.z), prev.ro, Z(prev.z), css(c));
-          }
+      // Euler spiral e^{iθ} on the glass: fine filament, three turns,
+      // amber to cyan, e^{iπ} = −1 marked at the first half-turn.
+      const spiralZ = Z(-0.44) - explode * 0.34;
+      const spiralPt = (theta: number) => {
+        const r = 0.06 + 0.115 * theta;
+        const t = theta + spin * 0.35;
+        return project({ x: Math.cos(t) * r, y: Math.sin(t) * r, z: spiralZ }, cx, cy, R);
+      };
+      ctx.lineCap = "round";
+      for (const [width, alpha] of [[3.5, 0.07], [1.2, 0.72]] as const) {
+        for (let i = 0; i < 160; i++) {
+          const u0 = i / 160;
+          const u1 = (i + 1) / 160;
+          const p0 = spiralPt(u0 * Math.PI * 6);
+          const p1 = spiralPt(u1 * Math.PI * 6);
+          ctx.strokeStyle = css(ramp(u0), alpha);
+          ctx.lineWidth = width * (0.5 + u0 * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
         }
+      }
+      const mark = spiralPt(Math.PI);
+      const markGlow = ctx.createRadialGradient(mark.x, mark.y, 0, mark.x, mark.y, 15);
+      markGlow.addColorStop(0, "rgb(243 241 236 / 0.55)");
+      markGlow.addColorStop(1, "transparent");
+      ctx.fillStyle = markGlow;
+      ctx.beginPath();
+      ctx.arc(mark.x, mark.y, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f3f1ec";
+      ctx.beginPath();
+      ctx.arc(mark.x, mark.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "600 12px ui-monospace, monospace";
+      ctx.fillStyle = "rgb(243 241 236 / 0.75)";
+      ctx.fillText("e^iπ = −1", mark.x - 30, mark.y - 14);
+
+      // Re / Im axes: hairlines through the origin.
+      ctx.strokeStyle = css(SNOW, 0.08);
+      ctx.lineWidth = 1;
+      for (const [a, b] of [
+        [{ x: -1.06, y: 0, z: 0.02 }, { x: 1.06, y: 0, z: 0.02 }],
+        [{ x: 0, y: -1.06, z: 0.02 }, { x: 0, y: 1.06, z: 0.02 }],
+      ] as const) {
+        const p0 = project(a, cx, cy, R);
+        const p1 = project(b, cx, cy, R);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
+
+      // Hairline rings, back to front. Snow edge-light, tinted only
+      // where the human/machine ramp passes; strongest at the light.
+      RINGS.forEach((ring, k) => {
+        const depth = 0.45 + (k / (RINGS.length - 1)) * 0.55;
+        ctx.lineCap = "round";
         for (let i = 0; i < SEGMENTS; i++) {
           const t0 = (i / SEGMENTS) * Math.PI * 2;
           const t1 = ((i + 1) / SEGMENTS) * Math.PI * 2;
           const tm = (t0 + t1) / 2;
-          const cosL = Math.cos(tm - light);
-          const diffuse = 0.5 + 0.5 * cosL;
-          const spec = Math.pow(Math.max(0, cosL), 20);
-          let c = mix([9, 11, 15], [34, 38, 50], Math.pow(diffuse, 2.1));
-          c = mix(c, ramp(0.5 + 0.5 * Math.cos(tm)), 0.07 + spec * 0.38);
-          c = mix(c, SNOW, spec * 0.55);
-          c = mix([10, 11, 14], c, depth);
-          quad(t0, t1, band.ro, Z(band.z), band.ri, Z(band.z), css(c));
-        }
-        // Specular arc on the band's outer edge, strongest at the light.
-        ctx.lineWidth = k === BANDS.length - 1 ? 2.6 : 1.8;
-        ctx.lineCap = "round";
-        for (let i = 0; i < 28; i++) {
-          const t0 = light - 0.85 + (i / 28) * 1.7;
-          const t1 = light - 0.85 + ((i + 1) / 28) * 1.7;
-          const a = Math.pow(Math.max(0, Math.cos((t0 + t1) / 2 - light)), 6);
-          if (a < 0.03) continue;
-          const p0 = at(t0, band.ro - 0.004, Z(band.z) + 0.004);
-          const p1 = at(t1, band.ro - 0.004, Z(band.z) + 0.004);
-          ctx.strokeStyle = css(SNOW, a * 0.75 * depth);
+          const lit = 0.5 + 0.5 * Math.cos(tm - light);
+          const tint = mix(SNOW, ramp(0.5 + 0.5 * Math.cos(tm)), 0.38);
+          const p0 = at(t0, ring.r, Z(ring.z));
+          const p1 = at(t1, ring.r, Z(ring.z));
+          ctx.strokeStyle = css(tint, depth * (0.12 + lit * lit * 0.5));
+          ctx.lineWidth = k === RINGS.length - 1 ? 1.6 : 1.1;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
           ctx.stroke();
         }
-        // Inner-edge ambient occlusion: a dark line where band meets wall.
-        ctx.strokeStyle = "rgb(0 0 0 / 0.45)";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        for (let i = 0; i <= SEGMENTS; i++) {
-          const p = at((i / SEGMENTS) * Math.PI * 2, band.ri + 0.003, Z(band.z));
-          if (i === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
       });
+      // Engraved ticks on the outer ring, lit side only.
+      ctx.strokeStyle = css(SNOW, 0.4);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i < 72; i++) {
+        const t = (i / 72) * Math.PI * 2;
+        if (Math.cos(t - light) < 0.35) continue;
+        const a = at(t, i % 6 === 0 ? 1.015 : 1.03, Z(0.34));
+        const b = at(t, 1.06, Z(0.34));
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
+      ctx.stroke();
 
-      // Tick marks engraved on the front bezel — instrument, not ornament.
-      const bezel = BANDS[BANDS.length - 1];
-      for (const [alpha, litOnly] of [[0.32, false], [0.85, true]] as const) {
-        ctx.strokeStyle = css(SNOW, alpha);
-        ctx.lineWidth = 1.1;
+      // Tilted orbit filament, slowly precessing.
+      ctx.lineCap = "round";
+      const orbitTilt = 0.62 + Math.sin(spin * 2.2) * 0.08;
+      for (let i = 0; i < SEGMENTS; i++) {
+        const t0 = (i / SEGMENTS) * Math.PI * 2;
+        const t1 = ((i + 1) / SEGMENTS) * Math.PI * 2;
+        const pt = (t: number) => {
+          const x = Math.cos(t) * 0.55;
+          const y = Math.sin(t) * 0.55 * Math.cos(orbitTilt);
+          const z = Math.sin(t) * 0.55 * Math.sin(orbitTilt) + 0.06;
+          const ca = Math.cos(spin * 1.4);
+          const sa = Math.sin(spin * 1.4);
+          return project({ x: x * ca + z * sa, y, z: -x * sa + z * ca }, cx, cy, R);
+        };
+        const p0 = pt(t0);
+        const p1 = pt(t1);
+        ctx.strokeStyle = css(ramp(0.5 + 0.5 * Math.cos((t0 + t1) / 2)), 0.26);
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        for (let i = 0; i < 72; i++) {
-          const t = (i / 72) * Math.PI * 2 + spin * 0.25;
-          if (litOnly && Math.cos(t - light) < 0.55) continue;
-          const inner = i % 6 === 0 ? 0.995 : 1.012;
-          const a = at(t, inner, Z(bezel.z) + 0.005);
-          const b = at(t, 1.058, Z(bezel.z) + 0.005);
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-        }
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
         ctx.stroke();
       }
 
-      // Euler spiral e^{iθ}: a lit filament winding out through the
-      // aperture, tapered, amber (human) to cyan (machine).
-      const turns = Math.PI * 4;
-      const spiralPt = (u: number) => {
-        const t = u * turns + spin * 0.6;
-        const r = 0.05 + u * 0.88;
-        return project(
-          { x: Math.cos(t) * r, y: Math.sin(t) * r, z: Z(0.1 + Math.sin(t * 0.5) * 0.3) },
-          cx, cy, R,
-        );
-      };
-      ctx.lineCap = "round";
-      for (const [width, alpha] of [[6, 0.14], [2.3, 0.95]] as const) {
-        for (let i = 0; i < 140; i++) {
-          const u0 = i / 140;
-          const u1 = (i + 1) / 140;
-          const p0 = spiralPt(u0);
-          const p1 = spiralPt(u1);
-          ctx.strokeStyle = css(ramp(u0), alpha);
-          ctx.lineWidth = width * (0.45 + u0 * 0.75);
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.stroke();
-        }
-      }
-      // The point e^{iπ} = −1, marked on the spiral's first half-turn.
-      const markT = Math.PI + spin * 0.6;
-      const mark = project(
-        { x: Math.cos(markT) * 0.27, y: Math.sin(markT) * 0.27, z: Z(0.1 + Math.sin(markT * 0.5) * 0.3) },
-        cx, cy, R,
-      );
-      const markGlow = ctx.createRadialGradient(mark.x, mark.y, 0, mark.x, mark.y, 16);
-      markGlow.addColorStop(0, "rgb(243 241 236 / 0.5)");
-      markGlow.addColorStop(1, "transparent");
-      ctx.fillStyle = markGlow;
+      // Origin point.
+      const origin = project({ x: 0, y: 0, z: 0.02 }, cx, cy, R);
+      ctx.fillStyle = css(SNOW, 0.9);
       ctx.beginPath();
-      ctx.arc(mark.x, mark.y, 16, 0, Math.PI * 2);
+      ctx.arc(origin.x, origin.y, 2.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#f3f1ec";
-      ctx.beginPath();
-      ctx.arc(mark.x, mark.y, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = "600 12px ui-monospace, monospace";
-      ctx.fillStyle = "rgb(243 241 236 / 0.8)";
-      ctx.fillText("e^iπ = −1", mark.x - 30, mark.y - 15);
 
-      // Twin iota monoliths in the foreground: tapered glass/metal
-      // slabs with a lit core, side face, top cap, rim light, sphere
-      // dot, floor reflection and contact shadow.
-      const topY = cy - R * 0.4;
-      const baseY = cy + R * 0.46;
-      const halfTop = R * 0.037;
-      const halfBase = R * 0.054;
-      const separation = R * (0.115 + explode * 0.12);
-      const monoliths: [number, RGB][] = [
+      // Twin iota light traces: a fine vertical filament brightening
+      // toward a point of light. The letter i drawn, not built.
+      const separation = R * (0.10 + explode * 0.12);
+      const traces: [number, RGB][] = [
         [cx - separation, AMBER],
         [cx + separation, CYAN],
       ];
-      for (const [px, color] of monoliths) {
-        // Floor reflection, fading down.
-        const refl = ctx.createLinearGradient(0, baseY, 0, baseY + R * 0.18);
-        refl.addColorStop(0, css(color, 0.22));
-        refl.addColorStop(1, css(color, 0));
-        ctx.fillStyle = refl;
-        ctx.beginPath();
-        ctx.moveTo(px - halfBase, baseY);
-        ctx.lineTo(px + halfBase, baseY);
-        ctx.lineTo(px + halfTop * 1.15, baseY + R * 0.18);
-        ctx.lineTo(px - halfTop * 1.15, baseY + R * 0.18);
-        ctx.closePath();
-        ctx.fill();
-        // Contact shadow.
-        const cs = ctx.createRadialGradient(px, baseY + 6, 0, px, baseY + 6, R * 0.17);
-        cs.addColorStop(0, "rgb(0 0 0 / 0.65)");
-        cs.addColorStop(1, "transparent");
-        ctx.fillStyle = cs;
-        ctx.beginPath();
-        ctx.ellipse(px, baseY + 6, R * 0.17, R * 0.035, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Side face (right, turned away from the light).
-        const dx = R * 0.03;
-        const dy = -R * 0.022;
-        ctx.fillStyle = css(mix(color, [6, 7, 10], 0.78));
-        ctx.beginPath();
-        ctx.moveTo(px + halfTop, topY);
-        ctx.lineTo(px + halfTop + dx, topY + dy);
-        ctx.lineTo(px + halfBase + dx, baseY + dy);
-        ctx.lineTo(px + halfBase, baseY);
-        ctx.closePath();
-        ctx.fill();
-        // Front face: dark glass at the base rising to lit colour.
-        const face = ctx.createLinearGradient(0, baseY, 0, topY);
-        face.addColorStop(0, css(mix(color, [8, 9, 12], 0.82)));
-        face.addColorStop(0.55, css(mix(color, [8, 9, 12], 0.58)));
-        face.addColorStop(1, css(mix(color, [8, 9, 12], 0.22)));
-        ctx.fillStyle = face;
-        ctx.beginPath();
-        ctx.moveTo(px - halfTop, topY);
-        ctx.lineTo(px + halfTop, topY);
-        ctx.lineTo(px + halfBase, baseY);
-        ctx.lineTo(px - halfBase, baseY);
-        ctx.closePath();
-        ctx.fill();
-        // Lit core inside the glass.
-        const core = ctx.createLinearGradient(0, baseY, 0, topY);
-        core.addColorStop(0, css(color, 0.12));
-        core.addColorStop(1, css(color, 0.75));
-        ctx.fillStyle = core;
-        ctx.beginPath();
-        ctx.moveTo(px - halfTop * 0.42, topY + R * 0.02);
-        ctx.lineTo(px + halfTop * 0.42, topY + R * 0.02);
-        ctx.lineTo(px + halfBase * 0.42, baseY);
-        ctx.lineTo(px - halfBase * 0.42, baseY);
-        ctx.closePath();
-        ctx.fill();
-        // Top cap catching the light.
-        ctx.fillStyle = css(mix(color, SNOW, 0.45));
-        ctx.beginPath();
-        ctx.moveTo(px - halfTop, topY);
-        ctx.lineTo(px - halfTop + dx, topY + dy);
-        ctx.lineTo(px + halfTop + dx, topY + dy);
-        ctx.lineTo(px + halfTop, topY);
-        ctx.closePath();
-        ctx.fill();
-        // Rim light: bright on the lit (left) edge, faint on the right.
+      for (const [px, color] of traces) {
+        const topY = cy - R * 0.34;
+        const baseY = cy + R * 0.36;
+        // Halo.
+        const halo = ctx.createLinearGradient(0, baseY, 0, topY);
+        halo.addColorStop(0, css(color, 0.05));
+        halo.addColorStop(1, css(color, 0.16));
+        ctx.strokeStyle = halo;
+        ctx.lineWidth = 9;
         ctx.lineCap = "round";
-        ctx.strokeStyle = css(mix(color, SNOW, 0.55), 0.95);
-        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(px - halfTop, topY);
-        ctx.lineTo(px - halfBase, baseY);
+        ctx.moveTo(px, baseY);
+        ctx.lineTo(px, topY);
         ctx.stroke();
-        ctx.strokeStyle = css(color, 0.4);
-        ctx.lineWidth = 1.4;
+        // Filament.
+        const filament = ctx.createLinearGradient(0, baseY, 0, topY);
+        filament.addColorStop(0, css(color, 0.35));
+        filament.addColorStop(0.75, css(color, 0.95));
+        filament.addColorStop(1, css(mix(color, SNOW, 0.45), 1));
+        ctx.strokeStyle = filament;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.moveTo(px + halfTop + dx, topY + dy);
-        ctx.lineTo(px + halfBase + dx, baseY + dy);
+        ctx.moveTo(px, baseY);
+        ctx.lineTo(px, cy - R * 0.22);
         ctx.stroke();
-        // Sphere dot above: radial shading, highlight toward the light.
-        const dotR = R * 0.033;
-        const dotY = topY - R * 0.13;
-        const sphere = ctx.createRadialGradient(
-          px - dotR * 0.4, dotY - dotR * 0.45, dotR * 0.15,
-          px, dotY, dotR * 1.15,
-        );
-        sphere.addColorStop(0, css(mix(color, SNOW, 0.75)));
-        sphere.addColorStop(0.45, css(color));
-        sphere.addColorStop(1, css(mix(color, [6, 7, 10], 0.72)));
-        ctx.fillStyle = sphere;
+        // Point of light.
+        const dotGlow = ctx.createRadialGradient(px, topY, 0, px, topY, R * 0.075);
+        dotGlow.addColorStop(0, css(color, 0.65));
+        dotGlow.addColorStop(1, css(color, 0));
+        ctx.fillStyle = dotGlow;
         ctx.beginPath();
-        ctx.arc(px, dotY, dotR, 0, Math.PI * 2);
+        ctx.arc(px, topY, R * 0.075, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = css(mix(color, SNOW, 0.55));
+        ctx.beginPath();
+        ctx.arc(px, topY, 4.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Environment reflection: a soft diagonal window streak across
-      // the glass and chromatic rim arcs (amber/cyan fringing) so the
-      // aperture reads as coated optics, not flat rings.
-      ctx.save();
-      discPath(0.98, Z(0.56));
-      ctx.clip();
-      const streak = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.4, cy + R);
-      streak.addColorStop(0.32, "transparent");
-      streak.addColorStop(0.46, "rgb(243 241 236 / 0.10)");
-      streak.addColorStop(0.52, "rgb(103 207 227 / 0.08)");
-      streak.addColorStop(0.62, "transparent");
-      ctx.fillStyle = streak;
-      ctx.fillRect(cx - R * 1.1, cy - R * 1.1, R * 2.2, R * 2.2);
-      ctx.restore();
-      for (const [color, offset, alpha] of [[AMBER, -0.006, 0.35], [CYAN, 0.006, 0.35]] as const) {
-        ctx.strokeStyle = css(color, alpha);
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        for (let i = 0; i <= SEGMENTS; i++) {
-          const t = (i / SEGMENTS) * Math.PI * 2;
-          const pt = at(t, 1.07 + offset, Z(0.56));
-          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
-        }
-        ctx.stroke();
-      }
-
-      // Depth fog: edges of the instrument dissolve into the ink.
-      const fog = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.32);
+      // Depth fog: edges dissolve into the ink.
+      const fog = ctx.createRadialGradient(cx, cy, R * 0.78, cx, cy, R * 1.24);
       fog.addColorStop(0, "transparent");
-      fog.addColorStop(1, "rgb(10 11 14 / 0.62)");
+      fog.addColorStop(1, "rgb(10 11 14 / 0.34)");
       ctx.fillStyle = fog;
       ctx.fillRect(0, 0, w, h);
     };
 
     const frame = (time: number) => {
       if (!running) return;
-      // ~30fps cap: slow instrument, half the paint cost.
       if (time - lastDraw >= 33) {
         lastDraw = time;
         spin += 0.0032;
         const sceneP = progressRef?.current ?? 0;
-        targetYaw = -0.42 + pointerYaw + sceneP * 1.02;
-        targetPitch = 0.52 + pointerPitch - sceneP * 0.22;
+        targetYaw = -0.34 + pointerYaw + sceneP * 0.92;
+        targetPitch = 0.36 + pointerPitch - sceneP * 0.18;
         yaw += (targetYaw - yaw) * 0.07;
         pitch += (targetPitch - pitch) * 0.07;
         draw();
@@ -538,10 +372,8 @@ function CanvasHeroObject({ className = "", progressRef }: { className?: string;
     };
 
     const onPointer = (e: PointerEvent) => {
-      const nx = e.clientX / window.innerWidth - 0.5;
-      const ny = e.clientY / window.innerHeight - 0.5;
-      pointerYaw = nx * 0.55;
-      pointerPitch = ny * 0.34;
+      pointerYaw = (e.clientX / window.innerWidth - 0.5) * 0.45;
+      pointerPitch = (e.clientY / window.innerHeight - 0.5) * 0.28;
     };
     const onVisibility = () => (document.hidden ? stop() : start());
 
@@ -575,9 +407,9 @@ function CanvasHeroObject({ className = "", progressRef }: { className?: string;
 }
 
 /**
- * Hero object entry: WebGL aperture first (true reflection /
- * refraction / environment), canvas aperture as fallback when
- * WebGL is unavailable, fails to compile, or loses its context.
+ * Hero object entry: WebGL plane of light first (fresnel glass,
+ * refraction, environment), canvas version as fallback when WebGL
+ * is unavailable, fails to compile, or loses its context.
  */
 export function HeroObject({
   className = "",

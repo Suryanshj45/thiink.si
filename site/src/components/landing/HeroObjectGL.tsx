@@ -3,20 +3,25 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 /**
- * The Euler aperture in WebGL (v6) — the material pass the canvas
- * version could not do: a raymarched instrument (six metal ring
- * bands, coated-glass disc, twin iota monoliths, orbit filaments)
- * shaded with true environment reflection, fresnel, refraction
- * through the glass and pillars, iridescent coating shift and
- * specular key light. The environment is procedural (dark studio,
- * warm human window left, cyan machine window right) — no HDR
- * asset, no library, nothing copied.
+ * The complex plane, drawn in light (v8) — thiink's hero object
+ * redesigned to match the site's silence. The v6 instrument (thick
+ * metal bands, barrel, solid glass pillars with sphere dots)
+ * read as a toy against the quiet serif type, so it is gone.
+ *
+ * What remains is mathematical and minimal: hairline glass rings at
+ * varied depth, one large faint glass disc carrying the Euler
+ * spiral e^{iθ} as a fine lit filament with the point e^{iπ} = −1
+ * marked, hairline Re/Im axes, a tilted orbit ring, and the twin
+ * iota as two vertical light traces — amber human, cyan machine —
+ * each ending in a point of light, not a block. Raymarched SDF,
+ * procedural studio environment, fresnel sheen on the glass,
+ * refraction through the disc. No library, no asset, nothing copied.
  *
  * Contract: render scale < 1 (soft upscale reads photographic and
  * halves fragment cost), ~30fps cap, pauses off-screen / hidden
  * tab, one static frame under prefers-reduced-motion, decorative
  * aria-hidden. Any failure (no WebGL, shader compile, context
- * lost) calls onFail and the caller swaps in the canvas aperture.
+ * lost) calls onFail and the caller swaps in the canvas version.
  */
 
 const VERT = `
@@ -35,9 +40,11 @@ uniform float uExplode;
 uniform float uTime;
 uniform float uSep;
 
-const vec3 AMBER = vec3(0.94, 0.64, 0.37);
-const vec3 ROSE = vec3(0.90, 0.55, 0.69);
-const vec3 CYAN = vec3(0.40, 0.81, 0.89);
+/* Desaturated human/machine ramp — colour as a whisper, snow leads. */
+const vec3 AMBER = vec3(0.92, 0.68, 0.46);
+const vec3 ROSE = vec3(0.88, 0.62, 0.72);
+const vec3 CYAN = vec3(0.52, 0.82, 0.88);
+const vec3 SNOW = vec3(0.95, 0.94, 0.92);
 
 vec3 ramp(float u) {
   return u < 0.5 ? mix(AMBER, ROSE, u * 2.0) : mix(ROSE, CYAN, (u - 0.5) * 2.0);
@@ -52,96 +59,83 @@ float sdCylinderZ(vec3 p, float R, float halfH) {
   vec2 d = vec2(length(p.xy) - R, abs(p.z) - halfH);
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
 }
-float sdRoundBox(vec3 p, vec3 b, float r) {
-  vec3 q = abs(p) - b;
-  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+  vec3 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;
 }
 
 /* Scene SDF. Returns (distance, material):
-   1 metal bands/barrel, 2 coated glass, 3 amber pillar/sphere,
-   4 cyan pillar/sphere, 5 orbit filament. */
+   1 hairline ring, 2 glass disc, 3 amber light trace,
+   4 cyan light trace, 5 orbit filament, 6 axis hairline,
+   7 origin point. */
 vec2 map(vec3 p) {
   vec3 q = rotY(uYaw) * rotX(uPitch) * p;
   float ex = uExplode;
   vec2 res = vec2(1e5, 0.0);
-  /* Six extruded ring bands; scroll separates them along z. */
+  /* Hairline rings, each at its own depth; scroll separates them
+     along z like pages of the plane lifting apart. */
   float radii[6];
-  radii[0] = 0.47; radii[1] = 0.59; radii[2] = 0.71;
-  radii[3] = 0.84; radii[4] = 0.98; radii[5] = 1.07;
+  radii[0] = 0.30; radii[1] = 0.46; radii[2] = 0.62;
+  radii[3] = 0.78; radii[4] = 0.93; radii[5] = 1.06;
   for (int i = 0; i < 6; i++) {
     float fi = float(i);
-    float z = (-0.20 + fi * 0.152) * (1.0 + ex * 1.5) - ex * 0.10;
-    float tube = 0.040 + fi * 0.0022;
-    float d = sdTorus(q - vec3(0.0, 0.0, z), radii[i] - tube, tube);
+    float z = (-0.34 + fi * 0.136) * (1.0 + ex * 1.7);
+    float tube = i == 5 ? 0.0040 : 0.0023 + fi * 0.00028;
+    float d = sdTorus(q - vec3(0.0, 0.0, z), radii[i], tube);
     if (d < res.x) res = vec2(d, 1.0);
   }
-  /* Barrel shell behind the bands. */
-  float barrel = max(abs(length(q.xy) - 1.085) - 0.016,
-                     abs(q.z + 0.08 * (1.0 + ex)) - 0.60 * (1.0 + ex * 0.7));
-  if (barrel < res.x) res = vec2(barrel, 6.0);
-  /* Coated-glass inner disc. */
-  float glass = sdCylinderZ(q - vec3(0.0, 0.0, -0.30 - ex * 0.25), 0.42, 0.028);
+  /* One large, faint glass disc behind the rings — the plane itself. */
+  float glass = sdCylinderZ(q - vec3(0.0, 0.0, -0.46 - ex * 0.34), 0.94, 0.005);
   if (glass < res.x) res = vec2(glass, 2.0);
-  /* Orbit filaments inside the aperture (the e^{i\\theta} winding,
-     read as lit orbits), tilted against the ring plane. */
-  vec3 oq = rotX(0.55 + uTime * 0.05) * rotY(uTime * 0.11) * q;
-  float orbit1 = sdTorus(oq - vec3(0.0, 0.0, 0.02), 0.34, 0.0042);
-  float orbit2 = sdTorus(rotX(-0.4) * q - vec3(0.0, 0.0, 0.10), 0.22, 0.0036);
-  float orbit = min(orbit1, orbit2);
+  /* Re / Im axes: hairlines through the origin, in the ring plane. */
+  float axis = min(
+    sdCapsule(q, vec3(-1.06, 0.0, 0.02), vec3(1.06, 0.0, 0.02), 0.0021),
+    sdCapsule(q, vec3(0.0, -1.06, 0.02), vec3(0.0, 1.06, 0.02), 0.0021));
+  if (axis < res.x) res = vec2(axis, 6.0);
+  /* Tilted orbit filament, slowly precessing. */
+  vec3 oq = rotX(0.62 + sin(uTime * 0.07) * 0.08) * rotY(uTime * 0.045) * q;
+  float orbit = sdTorus(oq - vec3(0.0, 0.0, 0.06), 0.55, 0.0020);
   if (orbit < res.x) res = vec2(orbit, 5.0);
-  /* Twin iota monoliths + sphere dots, foreground, unrotated so
-     they stand while the instrument turns behind them. */
+  /* Origin point. */
+  float origin = length(q - vec3(0.0, 0.0, 0.02)) - 0.011;
+  if (origin < res.x) res = vec2(origin, 7.0);
+  /* Twin iota light traces, foreground and unrotated so they stand
+     while the plane turns behind them: a fine vertical filament of
+     light ending in a point — the letter i drawn, not built. */
   for (int i = 0; i < 2; i++) {
     float sgn = i == 0 ? -1.0 : 1.0;
-    vec3 c = vec3(sgn * uSep, -0.05, 0.78);
-    vec3 lp = p - c;
-    lp.x *= 1.0 + (0.42 - lp.y) * 0.28; /* taper toward the top */
-    float pillar = sdRoundBox(lp, vec3(0.040, 0.37, 0.058), 0.026);
-    float sphere = length(p - vec3(sgn * uSep, 0.48, 0.78)) - 0.047;
-    float d = min(pillar, sphere);
+    float trace = sdCapsule(p,
+      vec3(sgn * uSep, -0.44, 0.72), vec3(sgn * uSep, 0.27, 0.72), 0.0052);
+    float point = length(p - vec3(sgn * uSep, 0.415, 0.72)) - 0.0165;
+    float d = min(trace, point);
     if (d < res.x) res = vec2(d, i == 0 ? 3.0 : 4.0);
   }
   return res;
 }
 
 vec3 calcNormal(vec3 p) {
-  vec2 e = vec2(0.0016, -0.0016);
+  vec2 e = vec2(0.0014, -0.0014);
   return normalize(
     e.xyy * map(p + e.xyy).x + e.yyx * map(p + e.yyx).x +
     e.yxy * map(p + e.yxy).x + e.xxx * map(p + e.xxx).x);
 }
 
 /* Procedural studio environment: dark room, warm window left
-   (human), cyan window right (machine), soft top light. This is
-   what the metal reflects and the glass refracts. */
+   (human), cyan window right (machine), soft top light. Only the
+   glass and ring edges catch it — quietly. */
 vec3 env(vec3 d) {
-  vec3 col = mix(vec3(0.015, 0.017, 0.024), vec3(0.05, 0.06, 0.085),
+  vec3 col = mix(vec3(0.012, 0.014, 0.02), vec3(0.04, 0.048, 0.068),
                  smoothstep(-0.7, 0.9, d.y));
-  float warm = pow(max(dot(d, normalize(vec3(-0.75, 0.35, 0.55))), 0.0), 6.0);
-  float cool = pow(max(dot(d, normalize(vec3(0.8, 0.15, 0.5))), 0.0), 6.0);
-  float top = pow(max(dot(d, normalize(vec3(-0.25, 0.95, 0.35))), 0.0), 18.0);
-  /* Hard window streaks: the bright rectangles real optics catch. */
-  float streak = smoothstep(0.985, 0.999,
+  float warm = pow(max(dot(d, normalize(vec3(-0.75, 0.35, 0.55))), 0.0), 7.0);
+  float cool = pow(max(dot(d, normalize(vec3(0.8, 0.15, 0.5))), 0.0), 7.0);
+  float top = pow(max(dot(d, normalize(vec3(-0.25, 0.95, 0.35))), 0.0), 22.0);
+  float streak = smoothstep(0.988, 0.999,
       dot(d, normalize(vec3(-0.45, 0.62, 0.64))));
-  float streak2 = smoothstep(0.99, 0.9995,
-      dot(d, normalize(vec3(0.55, 0.45, 0.7))));
-  col += AMBER * warm * 0.55 + CYAN * cool * 0.5;
-  col += vec3(0.9, 0.92, 0.95) * top * 0.85;
-  col += vec3(1.0, 0.98, 0.94) * streak * 2.6;
-  col += CYAN * streak2 * 1.4;
+  col += AMBER * warm * 0.4 + CYAN * cool * 0.36;
+  col += SNOW * top * 0.7;
+  col += vec3(1.0, 0.99, 0.96) * streak * 1.9;
   return col;
-}
-
-float softShadow(vec3 ro, vec3 rd) {
-  float res = 1.0;
-  float t = 0.03;
-  for (int i = 0; i < 18; i++) {
-    float h = map(ro + rd * t).x;
-    res = min(res, 9.0 * h / t);
-    t += clamp(h, 0.02, 0.16);
-    if (res < 0.02 || t > 2.6) break;
-  }
-  return clamp(res, 0.0, 1.0);
 }
 
 void main() {
@@ -151,13 +145,26 @@ void main() {
   vec3 ro = vec3(0.0, 0.0, 3.4);
   vec3 rd = normalize(vec3(q * 0.32, -1.0));
 
-  /* Ambient glow + contact shadow behind the instrument. */
-  float glowL = exp(-length(q - vec2(-0.55, 0.1)) * 2.3);
-  float glowR = exp(-length(q - vec2(0.6, 0.05)) * 2.3);
-  vec3 bg = AMBER * glowL * 0.055 + CYAN * glowR * 0.05;
-  float shadow = exp(-pow((q.y + 1.02) * 3.4, 2.0)) * exp(-pow(q.x * 0.85, 2.0));
-  float bgAlpha = clamp(glowL + glowR, 0.0, 1.0) * 0.22 + shadow * 0.5;
+  /* Ambient: a breath of colour behind the plane, a soft shadow
+     beneath it, and the halo each light trace casts. Traces sit at
+     z = 0.72, so in q-space they project at x = ±uSep / 0.856. */
+  float glowL = exp(-length(q - vec2(-0.5, 0.08)) * 2.5);
+  float glowR = exp(-length(q - vec2(0.55, 0.04)) * 2.5);
+  vec3 bg = AMBER * glowL * 0.032 + CYAN * glowR * 0.03;
+  float shadow = exp(-pow((q.y + 1.04) * 3.6, 2.0)) * exp(-pow(q.x * 0.9, 2.0));
+  float bgAlpha = clamp(glowL + glowR, 0.0, 1.0) * 0.16 + shadow * 0.42;
   bg *= 1.0 - shadow * 0.7;
+  for (int i = 0; i < 2; i++) {
+    float sgn = i == 0 ? -1.0 : 1.0;
+    vec2 a = vec2(sgn * uSep / 0.856, -0.44 / 0.856);
+    vec2 b = vec2(sgn * uSep / 0.856, 0.415 / 0.856);
+    vec2 pa = q - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    float halo = exp(-length(pa - ba * h) * 26.0);
+    vec3 tint = i == 0 ? AMBER : CYAN;
+    bg += tint * halo * 0.085;
+    bgAlpha += halo * 0.10;
+  }
 
   float t = 0.0;
   float mat = 0.0;
@@ -165,12 +172,12 @@ void main() {
   for (int i = 0; i < ${steps}; i++) {
     vec3 p = ro + rd * t;
     vec2 h = map(p);
-    if (h.x < 0.0012 * (1.0 + t)) { hit = true; mat = h.y; break; }
-    t += h.x * 0.92;
+    if (h.x < 0.0016 * (1.0 + t * 0.5)) { hit = true; mat = h.y; break; }
+    t += h.x * 0.95;
     if (t > 7.0) break;
   }
   if (!hit) {
-    gl_FragColor = vec4(bg, bgAlpha);
+    gl_FragColor = vec4(bg, clamp(bgAlpha, 0.0, 1.0));
     return;
   }
 
@@ -181,69 +188,74 @@ void main() {
   fres = 0.04 + 0.96 * fres;
   vec3 keyDir = normalize(vec3(-0.55, 0.75, 0.65));
   float diff = max(dot(n, keyDir), 0.0);
-  float spec = pow(max(dot(reflect(-keyDir, n), v), 0.0), 90.0);
+  float spec = pow(max(dot(reflect(-keyDir, n), v), 0.0), 110.0);
   vec3 refl = env(reflect(rd, n));
+  vec3 local = rotY(uYaw) * rotX(uPitch) * p;
+  float ang = atan(local.y, local.x);
   vec3 col = vec3(0.0);
+  float alpha = 1.0;
 
   if (mat < 1.5) {
-    /* Dark machined metal: tinted F0 from the human/machine ramp,
-       sharp environment reflection, engraved bezel ticks. */
-    vec3 local = rotY(uYaw) * rotX(uPitch) * p;
-    float ang = atan(local.y, local.x);
-    float tick = smoothstep(0.93, 0.995, sin(ang * 60.0)) *
-                 smoothstep(1.005, 1.045, length(local.xy)) *
-                 (1.0 - smoothstep(1.055, 1.085, length(local.xy))) *
-                 step(0.52, local.z);
-    vec3 f0 = mix(vec3(0.32, 0.34, 0.40), ramp(0.5 + 0.5 * cos(ang)), 0.42);
-    float sh = softShadow(p + n * 0.012, keyDir);
-    col = vec3(0.028, 0.032, 0.042) * (0.35 + diff * sh);
-    col += refl * mix(f0, vec3(1.0), fres) * 0.92;
-    col += vec3(1.0, 0.98, 0.94) * spec * sh * 1.6;
-    col += vec3(0.95) * tick * (0.02 + diff * 0.07);
-    col += ramp(0.5 + 0.5 * cos(ang)) * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.16;
+    /* Hairline ring: snow edge-light, tinted only where the human /
+       machine ramp passes, engraved ticks on the outer ring. */
+    vec3 tint = mix(SNOW, ramp(0.5 + 0.5 * cos(ang)), 0.38);
+    float tick = smoothstep(0.94, 0.995, sin(ang * 72.0)) *
+                 smoothstep(1.03, 1.055, length(local.xy));
+    col = tint * (0.10 + diff * 0.34);
+    col += refl * (0.22 + fres * 0.7);
+    col += SNOW * spec * 1.5;
+    col += SNOW * tick * 0.10;
   } else if (mat < 2.5) {
-    /* Coated glass: refraction bends the studio, reflection rides
-       on top, coating colour shifts with viewing angle. */
+    /* Glass plane: near-invisible until light catches it. The Euler
+       spiral is drawn on the glass as a fine filament,
+       r = 0.06 + 0.115·θ over three turns, with e^{iπ} marked. */
+    float gr = length(local.xy);
+    float theta = ang < 0.0 ? ang + 6.28318 : ang;
+    float spiral = 0.0;
+    for (int k = 0; k < 3; k++) {
+      float d = gr - (0.06 + 0.115 * (theta + 6.28318 * float(k)));
+      spiral += exp(-d * d / 0.00011);
+    }
+    spiral = clamp(spiral, 0.0, 1.0) * smoothstep(0.94, 0.80, gr);
+    vec2 markPos = vec2(cos(3.14159), sin(3.14159)) * (0.06 + 0.115 * 3.14159);
+    float mark = exp(-pow(length(local.xy - markPos), 2.0) / 0.00022);
+    float grid = (0.5 + 0.5 * sin(gr * 52.0)) * 0.012;
     vec3 refr = env(refract(rd, n, 1.0 / 1.45));
-    vec3 coat = ramp(clamp(fres * 1.6, 0.0, 1.0));
-    vec3 glocal = rotY(uYaw) * rotX(uPitch) * p;
-    float gr = length(glocal.xy);
-    float coatRings = 0.5 + 0.5 * sin(gr * 46.0 - 1.2);
-    col = refr * vec3(0.62, 0.78, 0.9) * (0.9 + coatRings * 0.55);
-    col += coat * coatRings * 0.10;
-    col += vec3(0.02, 0.04, 0.06) * smoothstep(0.42, 0.0, gr);
-    col += refl * (0.25 + fres * 1.5);
-    col += coat * fres * 0.55;
-    col += vec3(1.0) * spec * 2.2;
+    col = vec3(0.010, 0.012, 0.017) + refr * 0.22;
+    col += refl * (0.05 + fres * 0.85);
+    col += SNOW * grid;
+    col += ramp(clamp(gr / 0.94, 0.0, 1.0)) * spiral * 0.52;
+    col += SNOW * (spiral * 0.10 + mark * 0.75 + spec * 1.2);
+    /* Alpha fades at the rim so the plane dissolves into the ink
+       instead of ending in a hard black circle. */
+    alpha = mix(0.78, 0.22, smoothstep(0.5, 0.94, gr)) + spiral * 0.25 + mark * 0.2;
   } else if (mat < 4.5) {
-    /* Iota monoliths: coloured glass with a lit core. */
+    /* Iota light trace: filament brightening toward its point. */
     vec3 tint = mat < 3.5 ? AMBER : CYAN;
-    vec3 refr = env(refract(rd, n, 1.0 / 1.5));
-    float core = smoothstep(-0.45, 0.42, p.y);
-    float edge = smoothstep(0.015, 0.055, abs(abs(p.x) - uSep));
-    col = refr * tint * 0.7;
-    col += refl * (0.14 + fres * 1.5);
-    col += tint * mix(0.03, 0.42, core) * (1.0 - edge * 0.45);
-    col *= 0.55 + core * 0.65;
-    col += vec3(1.0) * spec * 1.8;
-  } else if (mat > 5.5) {
-    /* Barrel shell: near-black housing, faint reflection only. */
-    col = vec3(0.012, 0.014, 0.02) * (0.4 + diff);
-    col += refl * 0.16;
-    col += vec3(1.0) * spec * 0.25;
+    float rise = smoothstep(-0.44, 0.42, p.y);
+    col = tint * mix(0.30, 1.05, rise);
+    col += SNOW * (spec * 1.2 + rise * rise * 0.22);
+    col += refl * fres * 0.5;
+  } else if (mat < 5.5) {
+    /* Orbit filament. */
+    col = ramp(clamp(0.5 + p.x * 1.3, 0.0, 1.0)) * 0.24 + SNOW * spec * 0.4;
+  } else if (mat < 6.5) {
+    /* Axis hairline: present, never loud. */
+    col = SNOW * (0.22 + diff * 0.12) + refl * 0.15;
+    alpha = 0.55;
   } else {
-    /* Orbit filament: emissive, amber (human) to cyan (machine). */
-    vec3 tint = ramp(clamp(0.5 + p.x * 1.4, 0.0, 1.0));
-    col = tint * 0.85 + vec3(0.03);
+    /* Origin point. */
+    col = SNOW * 0.85 + spec;
   }
 
   /* Depth fog into the ink + filmic tone map. */
-  float fog = smoothstep(2.6, 5.2, t);
-  col = mix(col, vec3(0.012, 0.014, 0.02), fog * 0.55);
-  col = col * 1.35;
+  float fog = smoothstep(2.7, 5.4, t);
+  col = mix(col, vec3(0.012, 0.014, 0.02), fog * 0.5);
+  col = col * 1.3;
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
-  col = pow(clamp(col, 0.0, 1.0), vec3(0.86));
-  gl_FragColor = vec4(col, 1.0);
+  col = pow(clamp(col, 0.0, 1.0), vec3(0.88));
+  alpha = clamp(alpha, 0.0, 1.0);
+  gl_FragColor = vec4(col * alpha, alpha);
 }
 `;
 
@@ -292,7 +304,7 @@ export function HeroObjectGL({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = window.innerWidth < 640;
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
-    const fs = compile(gl, gl.FRAGMENT_SHADER, frag(small ? 40 : 56));
+    const fs = compile(gl, gl.FRAGMENT_SHADER, frag(small ? 48 : 64));
     if (!vs || !fs) {
       failRef.current();
       return;
@@ -331,8 +343,9 @@ export function HeroObjectGL({
     let visible = true;
     let lastDraw = 0;
     const start = performance.now();
-    let yaw = 0.42;
-    let pitch = -0.52;
+    /* Near-frontal, slight tilt: a plane of light, not a lens barrel. */
+    let yaw = 0.34;
+    let pitch = -0.36;
     let pointerYaw = 0;
     let pointerPitch = 0;
     let cssW = 0;
@@ -356,10 +369,10 @@ export function HeroObjectGL({
       const wide = cssW >= 1024;
       const mid = !wide && cssW >= 640;
       const aspect = cssW / cssH;
-      /* Same placement as the canvas aperture: right on desktop,
+      /* Same placement as the canvas version: right on desktop,
          top on mobile so copy sits in a clear zone. */
-      const cx = wide ? 0.52 * aspect : mid ? 0.26 * aspect : 0.18 * aspect;
-      const cy = wide ? -0.04 : mid ? 0.44 : 0.52;
+      const cx = wide ? 0.56 * aspect : mid ? 0.26 * aspect : 0.14 * aspect;
+      const cy = wide ? -0.04 : mid ? 0.44 : 0.46;
       const R = wide
         ? Math.min(1.2, 0.76 * aspect)
         : mid
@@ -369,12 +382,12 @@ export function HeroObjectGL({
       const explode = sceneP * sceneP * (3 - 2 * sceneP);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform2f(uCenter, cx, cy);
-      gl.uniform1f(uScale, R * (wide ? 0.74 : 0.7));
+      gl.uniform1f(uScale, R * (wide ? 0.70 : 0.78));
       gl.uniform1f(uYaw, yaw);
       gl.uniform1f(uPitch, pitch);
       gl.uniform1f(uExplode, explode);
       gl.uniform1f(uTime, (now - start) / 1000);
-      gl.uniform1f(uSep, 0.125 + explode * 0.13);
+      gl.uniform1f(uSep, 0.115 + explode * 0.14);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -385,8 +398,8 @@ export function HeroObjectGL({
       if (now - lastDraw >= 33) {
         lastDraw = now;
         const sceneP = progressRef?.current ?? 0;
-        const targetYaw = 0.42 + pointerYaw - sceneP * 1.02;
-        const targetPitch = -0.52 + pointerPitch + sceneP * 0.22;
+        const targetYaw = 0.34 + pointerYaw - sceneP * 0.92;
+        const targetPitch = -0.36 + pointerPitch + sceneP * 0.18;
         yaw += (targetYaw - yaw) * 0.07;
         pitch += (targetPitch - pitch) * 0.07;
         draw(now);
@@ -403,8 +416,8 @@ export function HeroObjectGL({
       cancelAnimationFrame(raf);
     };
     const onPointer = (e: PointerEvent) => {
-      pointerYaw = (e.clientX / window.innerWidth - 0.5) * -0.55;
-      pointerPitch = (e.clientY / window.innerHeight - 0.5) * -0.34;
+      pointerYaw = (e.clientX / window.innerWidth - 0.5) * -0.45;
+      pointerPitch = (e.clientY / window.innerHeight - 0.5) * -0.28;
     };
     const onVisibility = () => (document.hidden ? stop() : startLoop());
     const onLost = (e: Event) => {
