@@ -870,3 +870,18 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
   .ladder-fallback { display: block; }
   .honesty-rail { transform: none; }
 }
+
+/* ---- Final comparison polish v7 (PR #26) ----
+   Reference wins by silence + legibility. Fixes found in final
+   audit: .btn display overrode max-sm:hidden so Join free crowded
+   the mobile hero nav; overlay nav links washed out over light
+   sections; inactive drum/honesty cards were too faint to read. */
+.nav-overlay {
+  background: linear-gradient(180deg, rgb(10 11 14 / 0.84), rgb(10 11 14 / 0.42) 62%, transparent);
+}
+@media (max-width: 639px) {
+  .nav-overlay .btn-primary { display: none; }
+}
+.ladder-face[data-state="near"] { opacity: 0.68; }
+.ladder-face[data-state="far"] { opacity: 0.3; }
+.honesty-scene[data-motion="true"] .honesty-card[data-state="idle"] { opacity: 0.72; }
