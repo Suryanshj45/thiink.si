@@ -336,7 +336,7 @@ export function ProblemForm({
           }}
           className={`${inputClass} min-h-40 resize-y font-mono text-sm leading-relaxed`}
         />
-        <details className="mt-3 rounded-md border border-white/10 bg-white/[0.02] px-4 py-3 text-sm leading-6 text-fog">
+        <details className="disclosure mt-3 rounded-md border border-white/10 bg-white/[0.02] px-4 py-3 text-sm leading-6 text-fog">
           <summary className="cursor-pointer font-medium text-snow">
             LaTeX and formatting syntax
           </summary>

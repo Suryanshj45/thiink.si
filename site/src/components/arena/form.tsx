@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { SplitWords } from "@/components/Motion";
 
 export const inputClass =
-  "w-full min-w-0 rounded-lg border border-white/15 bg-ink/60 px-4 py-3 text-base text-snow placeholder:text-faint transition focus:border-machine/60 focus:outline-2 focus:outline-offset-2 focus:outline-machine aria-[invalid=true]:border-danger/70";
+  "field-input w-full min-w-0 rounded-lg border border-white/15 bg-ink/60 px-4 py-3 text-base text-snow placeholder:text-faint transition focus:border-machine/60 focus:outline-2 focus:outline-offset-2 focus:outline-machine aria-[invalid=true]:border-danger/70";
 
 export function describedBy(id: string, error?: string | null, hint?: ReactNode) {
   const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean);
@@ -72,7 +73,7 @@ export function PrimaryButton({
       {...props}
       disabled={busy || props.disabled}
       aria-busy={busy || undefined}
-      className={`btn btn-primary w-full px-6 py-3 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`btn btn-primary btn-shine w-full px-6 py-3 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       {children}
     </button>
@@ -88,13 +89,13 @@ export function SecondaryButton({ className = "", ...props }: ButtonHTMLAttribut
   );
 }
 
-export const primaryLinkClass = "btn btn-primary text-sm";
+export const primaryLinkClass = "btn btn-primary btn-shine text-sm";
 
 export const secondaryLinkClass = "btn btn-secondary text-sm";
 
 export function Panel({ title, lead, children }: { title?: ReactNode; lead?: ReactNode; children: ReactNode }) {
   return (
-    <section className="card p-5 sm:p-7">
+    <section className="card mount-fade p-5 sm:p-7">
       {title && <h2 className="text-[1.375rem] font-semibold leading-tight tracking-tight text-snow">{title}</h2>}
       {lead && <p className="mt-2 text-fog">{lead}</p>}
       <div className={title || lead ? "mt-6" : ""}>{children}</div>
@@ -109,7 +110,7 @@ export function Notice({ tone, children }: { tone: "error" | "info" | "success";
     success: "border-success/30 bg-success/10 text-success",
   };
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border px-4 py-3 text-sm leading-relaxed ${tones[tone]}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`notice-in rounded-lg border px-4 py-3 text-sm leading-relaxed ${tones[tone]}`}>
       {children}
     </div>
   );
@@ -127,8 +128,10 @@ export function AuthCard({
   footer?: ReactNode;
 }) {
   return (
-    <section className="card p-6 sm:p-8">
-      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-snow">{title}</h1>
+    <section className="card auth-card mount-fade p-6 sm:p-8">
+      <h1 className="auth-title relative text-snow">
+        {typeof title === "string" ? <SplitWords parts={[{ text: title }]} /> : title}
+      </h1>
       {lead && <p className="mt-2 text-fog">{lead}</p>}
       {children && <div className="mt-8">{children}</div>}
       {footer && <div className="mt-8 border-t border-white/8 pt-6 text-sm text-fog">{footer}</div>}

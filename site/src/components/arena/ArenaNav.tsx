@@ -13,7 +13,7 @@ export function ArenaNav({ variant = "pill" }: { variant?: "pill" | "bar" }) {
   const bar = variant === "bar";
   const pathname = usePathname();
   return (
-    <header className="sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/90 backdrop-blur-md">
+    <header className="site-nav sticky inset-x-0 top-0 z-50 border-b border-white/10">
       <nav
         aria-label="Arena"
         className={`flex h-14 w-full items-center justify-between gap-3 ${bar ? "shell-wide" : "shell"}`}
@@ -82,7 +82,7 @@ function Account() {
         </Link>
         <Link
           href={withNext("/signup/", next)}
-          className="btn btn-primary px-4 text-sm"
+          className="btn btn-primary btn-shine px-4 text-sm"
         >
           Sign up
         </Link>
@@ -167,7 +167,7 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
       {open && (
         <div
           id={menuId}
-          className="card absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-ink-2 p-2 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.8)]"
+          className="card account-menu absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-ink-2 p-2 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.8)]"
         >
           <p className="truncate px-3 pb-2 pt-1 text-xs text-fog">Signed in as {session.user.email}</p>
           {session.status === "error" && (

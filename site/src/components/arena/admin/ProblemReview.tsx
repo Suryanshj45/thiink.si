@@ -78,7 +78,7 @@ export function ProblemReview({
         {outcomePill(problem, kind, problem.attempts.length >= models.length * TRIES_PER_MODEL)}
       </div>
 
-      <details open className="mt-4">
+      <details open className="disclosure mt-4">
         <summary className="cursor-pointer text-sm text-snow">Problem statement</summary>
         <div className="mt-3 text-sm">
           <ProblemStatement statement={problem.statement} title={problem.title} />
@@ -89,7 +89,7 @@ export function ProblemReview({
         </div>
       </details>
 
-      <details className="mt-3">
+      <details className="disclosure mt-3">
         <summary className="cursor-pointer text-sm text-snow">Answer and reference solution (organizers only)</summary>
         <dl className="mt-4 space-y-4 text-sm">
           <div>

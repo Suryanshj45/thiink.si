@@ -4,7 +4,7 @@ import { Wordmark } from "./Wordmark";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 py-14">
+    <footer className="site-footer border-t border-white/10 py-14">
       <div className="shell flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
         <div>
           <Wordmark className="text-3xl" />
@@ -15,7 +15,7 @@ export function Footer() {
           <ul className="space-y-1" aria-label="Explore">
             {site.nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-11 items-center text-fog transition hover:text-snow">
+                <Link href={item.href} className="footer-link inline-flex min-h-11 items-center text-fog hover:text-snow">
                   {item.label}
                 </Link>
               </li>
@@ -24,7 +24,7 @@ export function Footer() {
           <ul className="space-y-1">
             {site.socials.map((s) => (
               <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-fog transition hover:text-snow">
+                <a href={s.href} target="_blank" rel="noreferrer" className="footer-link inline-flex min-h-11 items-center text-fog hover:text-snow">
                   {s.label}
                 </a>
               </li>
@@ -32,22 +32,22 @@ export function Footer() {
           </ul>
           <ul className="space-y-1">
             <li>
-              <Link href="/privacy/" className="inline-flex min-h-11 items-center text-fog transition hover:text-snow">
+              <Link href="/privacy/" className="footer-link inline-flex min-h-11 items-center text-fog hover:text-snow">
                 Privacy
               </Link>
             </li>
             <li>
-              <Link href="/rules/" className="inline-flex min-h-11 items-center text-fog transition hover:text-snow">
+              <Link href="/rules/" className="footer-link inline-flex min-h-11 items-center text-fog hover:text-snow">
                 Arena rules
               </Link>
             </li>
             <li>
-              <Link href="/manifesto/" className="inline-flex min-h-11 items-center text-fog transition hover:text-snow">
+              <Link href="/manifesto/" className="footer-link inline-flex min-h-11 items-center text-fog hover:text-snow">
                 Manifesto
               </Link>
             </li>
             <li>
-              <a href={`mailto:${site.contact}`} className="inline-flex min-h-11 items-center text-fog transition hover:text-snow">
+              <a href={`mailto:${site.contact}`} className="footer-link inline-flex min-h-11 items-center text-fog hover:text-snow">
                 Contact
               </a>
             </li>

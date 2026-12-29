@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { PageHero } from "@/components/PageHero";
 import { site } from "@/content/site";
 
 const description =
@@ -32,8 +33,9 @@ export const metadata: Metadata = {
 };
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
+  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
   return (
-    <section className="border-t border-white/8 py-8">
+    <section id={id} className="border-t border-white/8 py-8">
       <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>
       <div className="mt-4 space-y-4 leading-relaxed text-fog [&_a]:text-snow [&_a]:underline [&_a]:underline-offset-4 [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-snow">
         {children}
@@ -47,17 +49,15 @@ export default function RulesPage() {
     <>
       <Nav />
       <main id="main" tabIndex={-1} className="shell pb-24 pt-14 outline-none sm:pt-20">
+        <PageHero
+          eyebrow="thiink.si Arena"
+          title="Arena rules"
+          lead={<>The Arena trains the human intelligence AI can&apos;t fake. These rules cover the founding round, <strong className="text-snow">Round 1: Break the AI</strong>, and the two kinds of rounds we run. Each round states its kind before you register; where a round page and these rules differ, the round page wins for that round.</>}
+        />
         <div className="prose-measure">
-          <p className="eyebrow">thiink.si Arena</p>
-          <h1 className="display-1 mt-5">Arena rules</h1>
-          <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
-            The Arena trains the human intelligence AI can&apos;t fake. These rules cover the founding round,
-            <strong className="text-snow"> Round 1: Break the AI</strong>, and the two kinds of rounds we run.
-            Each round states its kind before you register; where a round page and these rules differ, the round
-            page wins for that round.
-          </p>
 
-          <div className="mt-12">
+          <nav aria-label="On this page" className="mini-toc mt-10"><a href="#round-1-break-the-ai-the-founding-calibration-ro">Round 1</a><a href="#scoring-decision-log-and-live-defence">Scoring, decision log and live defence</a><a href="#fair-play">Fair play</a><a href="#two-kinds-of-rounds">Two kinds of rounds</a><a href="#round-zero-is-retired">Round Zero is retired</a></nav>
+        <div className="editorial-blocks mt-4">
             <Block title="Round 1: Break the AI — the founding calibration round">
               <ul className="space-y-2">
                 <li><strong>Registration</strong> opens Thursday 7 January 2027. You need a thiink.si account with a claimed handle, and you must be 18 or over.</li>

@@ -81,17 +81,17 @@ export function ContestHeader({
   const active = "text-snow underline decoration-machine/60 underline-offset-8";
 
   return (
-    <header className="sticky top-14 z-30 -mx-3 border-b border-white/[0.07] bg-ink/95 px-3 backdrop-blur-md sm:-mx-5 sm:px-5 xl:-mx-6 xl:px-6">
+    <header className="contest-header sticky top-14 z-30 -mx-3 border-b border-white/[0.07] px-3 sm:-mx-5 sm:px-5 xl:-mx-6 xl:px-6">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <h1 className="min-w-0 truncate text-lg font-semibold leading-tight text-snow sm:text-xl">
             {round.title}
           </h1>
-          <span className="text-[13px] text-fog">
+          <span className={`chip ${live ? "chip-live" : adminPreview ? "chip-human" : ""}`}>
+            {live && <span aria-hidden="true" className="chip-dot animate-pulse-dot" />}
             {live ? "Live" : adminPreview ? "Organizer preview" : PHASE_LABELS[round.phase]}
-            {" · "}
-            {round.ai_allowed ? "AI tools allowed" : "No AI tools"}
           </span>
+          <span className="text-[13px] text-fog">{round.ai_allowed ? "AI tools allowed" : "No AI tools"}</span>
         </div>
         {clock && (
           <p role="timer" aria-label={`${clock.label} ${clock.value}`} className="flex items-baseline gap-2 text-right">
@@ -207,7 +207,7 @@ export function ProblemNav({
                 aria-current={active ? "true" : undefined}
                 aria-keyshortcuts={p.letter}
                 aria-label={`Problem ${p.letter}: ${p.title}, ${meta.label}`}
-                className={`flex w-full items-start gap-3 rounded-md px-2.5 py-2.5 text-left transition hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-machine ${
+                className={`problem-nav-item flex w-full items-start gap-3 rounded-md px-2.5 py-2.5 text-left transition hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-machine ${
                   active ? "bg-white/[0.045]" : ""
                 }`}
               >

@@ -109,7 +109,7 @@ export function CheckDesk() {
 
 function Rules() {
   return (
-    <div className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-sm sm:grid-cols-2">
+    <div className="grid gap-4 card p-5 text-sm sm:grid-cols-2">
       <div>
         <p className="font-medium text-snow">Allowed</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-fog">
@@ -151,7 +151,7 @@ function CheckList({ data }: { data: Checks }) {
 
   return (
     <div className="space-y-10">
-      <header className="max-w-2xl space-y-3">
+      <header className="work-hero mount-fade max-w-2xl space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight text-snow sm:text-4xl">Your checks</h1>
         <p className="text-fog">
           Problems that beat every model, sent to you to confirm a human can solve them in time. You see the statement
@@ -179,7 +179,7 @@ function CheckList({ data }: { data: Checks }) {
                   <li key={c.problem_id}>
                     <Link
                       href={checkPath(c.problem_id)}
-                      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/30"
+                      className="card card-hover flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-4"
                     >
                       <span className="min-w-0">
                         <span className="block break-words font-medium text-snow">{c.title}</span>
@@ -471,7 +471,7 @@ function AnswerForm({
 
   if (pending !== null) {
     return (
-      <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+      <div className="space-y-4 card p-5">
         <p className="text-snow">
           {pending ? (
             <>
@@ -495,7 +495,7 @@ function AnswerForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-4 card p-5">
       <Field id={`${id}-answer`} label="Your answer" hint={hint} error={error}>
         <input
           id={`${id}-answer`}

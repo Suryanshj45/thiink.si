@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 import { Wordmark } from "./Wordmark";
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-fog transition-colors hover:bg-white/[0.05] hover:text-snow";
+  "nav-link inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-fog transition-colors hover:bg-white/[0.05] hover:text-snow";
 
 export function Nav() {
   const pathname = usePathname();
@@ -28,7 +28,7 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header className="sticky inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/90 backdrop-blur-md">
+    <header className="site-nav sticky inset-x-0 top-0 z-50 border-b border-white/10">
       <nav aria-label="Main" className="shell py-2">
         <div className="flex items-center justify-between gap-2">
           <Link href="/" className="inline-flex min-h-11 items-center px-2 text-xl" aria-label="thiink.si home">
@@ -57,7 +57,7 @@ export function Nav() {
             </Link>
             <Link
               href="/signup/?next=%2Farena%2F"
-              className="btn btn-primary min-h-11 px-4 text-sm"
+              className="btn btn-primary btn-shine min-h-11 px-4 text-sm"
             >
               Join free
             </Link>
@@ -77,7 +77,7 @@ export function Nav() {
           </div>
         </div>
         {open && (
-          <ul id={menuId} className="border-t border-white/10 px-2 pb-2 pt-2 lg:hidden">
+          <ul id={menuId} className="menu-sheet border-t border-white/10 px-2 pb-2 pt-2 lg:hidden">
             {site.nav.map((item) => (
               <li key={item.href}>
                 <Link

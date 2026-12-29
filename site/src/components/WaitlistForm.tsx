@@ -78,7 +78,7 @@ export function WaitlistForm({ cta = "Get the brief" }: { cta?: string }) {
 
   return (
     <form onSubmit={onSubmit} className="w-full">
-      <div className="flex flex-col gap-2 rounded-[1.75rem] border border-white/12 bg-white/[0.04] p-2 backdrop-blur-md transition focus-within:border-white/30 sm:flex-row sm:rounded-full">
+      <div className="flex flex-col gap-2 rounded-[1.75rem] border border-white/12 bg-white/[0.04] p-2 backdrop-blur-md transition focus-within:border-machine/50 focus-within:shadow-[0_0_0_4px_rgb(103_207_227/0.12)] sm:flex-row sm:rounded-full">
         <label htmlFor={`${id}-email`} className="sr-only">
           Email address
         </label>
@@ -106,7 +106,7 @@ export function WaitlistForm({ cta = "Get the brief" }: { cta?: string }) {
         <button
           type="submit"
           disabled={status === "loading"}
-          className="btn btn-primary px-6 disabled:opacity-70"
+          className="btn btn-primary btn-shine px-6 disabled:opacity-70"
         >
           {status === "loading" ? "Sending…" : cta}
         </button>

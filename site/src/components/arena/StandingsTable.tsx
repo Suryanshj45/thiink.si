@@ -34,8 +34,9 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
   }
   if (state.data.length === 0) {
     return (
-      <div className="py-2">
-        <p className={compact ? "text-sm leading-6 text-fog" : "text-fog"}>
+      <div className={compact ? "py-2" : "card mount-fade px-6 py-8 text-center"}>
+        {!compact && <p aria-hidden="true" className="iota-watermark text-6xl">ιι</p>}
+        <p className={compact ? "text-sm leading-6 text-fog" : "mt-3 text-fog"}>
           {compact ? "No submissions yet — first answer takes the lead." : "No answers yet. The first accepted answer takes the lead — it could be yours."}
         </p>
       </div>
@@ -45,7 +46,7 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
   if (compact) {
     return (
       <div>
-        <table className="w-full text-left text-sm">
+        <table className="data-table w-full text-left text-sm">
           <thead>
             <tr className="text-xs text-fog">
               <th scope="col" className="py-2 pr-2 font-medium">#</th>
@@ -80,8 +81,8 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-md border border-white/10">
-        <table className="w-full min-w-[34rem] text-left text-sm">
+      <div className="card overflow-x-auto contest-scroll">
+        <table className="data-table w-full min-w-[34rem] text-left text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-semibold uppercase tracking-[0.08em] text-mist">
               <th scope="col" className="px-4 py-3 font-medium">Rank</th>
