@@ -54,13 +54,14 @@ const must = [
   ["src/components/landing/useScrollScene.ts", "prefers-reduced-motion"],
   ["src/app/globals.css", ".ladder-face"],
   ["src/app/globals.css", ".honesty-scene"],
-  // v9: photoreal hero object options, screen-blend, preview switch
+  // v9 final: Suryansh picked B complex-plane torus; static import, LCP
   ["src/components/Hero.tsx", "HeroObjectPhoto"],
   ["src/components/landing/HeroObjectPhoto.tsx", "mix-blend-screen"],
   ["src/components/landing/HeroObjectPhoto.tsx", "prefers-reduced-motion"],
-  ["src/components/landing/HeroObjectPhoto.tsx", "heroA"],
   ["src/components/landing/HeroObjectPhoto.tsx", "heroB"],
-  ["src/components/landing/HeroObjectPhoto.tsx", "heroC"],
+  ["src/components/landing/HeroObjectPhoto.tsx", "heroBSmall"],
+  ["src/components/landing/HeroObjectPhoto.tsx", 'fetchPriority="high"'],
+  ["src/components/landing/HeroObjectPhoto.tsx", 'data-hero-photo="b"'],
   ["src/app/globals.css", ".hero-photo-img"],
 ];
 for (const [p, s] of must) if (!read(p).includes(s)) { console.error(`MISSING ${p}: ${s}`); fail++; }
@@ -74,5 +75,8 @@ for (const banned of ["DailyPuzzle", "SIClock", "Letters", "Formats", "Ticker"])
 for (const f of ["src/components/landing/HeroObject.tsx", "src/components/landing/HeroObjectGL.tsx"])
   for (const banned of ["monolith", "sdRoundBox", "BANDS"])
     if (read(f).includes(banned)) { console.error(`toy hero object back in ${f}: ${banned}`); fail++; }
+// v9 final: A/C options and the preview switch must not return.
+for (const banned of ["heroA", "heroC", "URLSearchParams", "?hero="])
+  if (read("src/components/landing/HeroObjectPhoto.tsx").includes(banned)) { console.error(`hero option/switch back: ${banned}`); fail++; }
 if (fail) process.exit(1);
 console.log("landing-redesign guard ok");
