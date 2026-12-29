@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { Faq, Ladder } from "@/components/landing/LadderFaq";
 import { ProductDemo } from "@/components/landing/ProductDemo";
-import { BaselineBeat, Honesty, QuestionBeat } from "@/components/landing/Story";
+import { BaselineBeat, Honesty } from "@/components/landing/Story";
 import { Meaning } from "@/components/Meaning";
 import { companyTracks, curriculum } from "@/components/MLCurriculum";
 import { Nav } from "@/components/Nav";
@@ -62,10 +62,9 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }}
       />
-      <Nav />
+      <Nav overlay />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <QuestionBeat />
         <ProductDemo />
         <BaselineBeat />
         <Ladder curriculum={curriculum} companyTracks={companyTracks} />

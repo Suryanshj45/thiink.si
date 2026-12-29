@@ -153,7 +153,7 @@ export function ProblemTabs({
             aria-current={active ? "true" : undefined}
             aria-keyshortcuts={p.letter}
             aria-label={`Problem ${p.letter}: ${p.title}${p.points !== null ? `, ${p.points.toLocaleString()} points` : ""}, ${meta.label}`}
-            className={`flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-4 font-mono text-sm transition focus-visible:-outline-offset-2 ${
+            className={`problem-tab flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-4 font-mono text-sm transition focus-visible:-outline-offset-2 ${
               active
                 ? "border-machine text-snow"
                 : "border-transparent text-fog hover:border-white/25 hover:text-snow"

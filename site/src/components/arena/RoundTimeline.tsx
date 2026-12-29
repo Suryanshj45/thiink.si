@@ -137,7 +137,8 @@ export function RoundTimeline({
           <li
             key={step.key}
             aria-current={state === "now" ? "step" : undefined}
-            className={`rounded-md border p-3.5 ${
+            data-state={state}
+            className={`timeline-step border p-4 pt-5 ${
               state === "now" ? "border-machine/50 bg-machine/[0.07]" : "border-white/10 bg-white/[0.03]"
             }`}
           >

@@ -43,7 +43,7 @@ function Console() {
           <li key={r.id}>
             <Link
               href={adminRoundPath(r.id)}
-              className="block rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-white/30"
+              className="card card-hover block p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0">
@@ -84,7 +84,7 @@ function Console() {
 
   return (
     <div className="space-y-10">
-      <header className="space-y-3">
+      <header className="work-hero mount-fade space-y-3">
         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">Organizer console</p>
         <h1 className="text-3xl font-semibold tracking-tight text-snow sm:text-4xl">Rounds</h1>
         <p className="max-w-2xl text-fog">

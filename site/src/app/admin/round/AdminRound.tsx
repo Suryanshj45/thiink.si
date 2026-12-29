@@ -208,7 +208,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
 
   return (
     <div className="space-y-10">
-      <header className="space-y-3">
+      <header className="work-hero mount-fade space-y-3">
         <Link href="/admin/" className="text-sm text-fog transition hover:text-snow">
           ← Organizer console
         </Link>
@@ -222,9 +222,9 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
           {problems.length > 0 &&
             ` (${problems.filter((p) => p.letter).length} lettered for the solve round)`}
         </p>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-fog">
+        <div className="card p-4 text-sm text-fog">
           <p>
-            <span className="text-snow">{PHASE_LABELS[round.phase]}</span>
+            <span className={`chip ${round.phase === "draft" ? "chip-human" : round.phase === "solving" ? "chip-live" : ""}`}>{PHASE_LABELS[round.phase]}</span>
             {round.phase === "draft"
               ? " — hidden from contestants and the public; only organizers can see this round and its problems."
               : " — visible to contestants."}{" "}
@@ -284,7 +284,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
               onAssigned={reload}
             />
             {registrations.length > 0 && (
-              <details className="mt-6">
+              <details className="disclosure mt-6">
                 <summary className="cursor-pointer text-sm text-snow">Registrants ({registrations.length})</summary>
                 <ul className="mt-3 divide-y divide-white/8 text-sm">
                   {registrations.map((g) => (
@@ -315,7 +315,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
         </div>
 
         {problems.length > 0 && (
-        <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+        <div className="space-y-4 card p-5">
           <div>
             <h3 className="text-sm text-snow">Models in the gauntlet</h3>
             <p className="mt-1 text-sm text-fog">

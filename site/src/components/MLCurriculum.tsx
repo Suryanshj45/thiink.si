@@ -15,16 +15,16 @@ export const curriculum = [
 ] as const;
 
 export const companyTracks = [
-  ["Product companies", "ML breadth, metrics, experimentation, ranking/recsys, plus a DSA bridge problem."],
-  ["AI labs", "Deep learning depth, transformers, training dynamics, evals, implementing papers from scratch."],
-  ["Startups", "Messy data, modelling tradeoffs, cost/latency, debugging models in production."],
+  ["Product companies", "Metrics, experimentation, ranking/recsys, DSA bridge."],
+  ["AI labs", "Transformers, training dynamics, evals, papers from scratch."],
+  ["Startups", "Messy data, tradeoffs, cost/latency, production debugging."],
 ] as const;
 
 export function CurriculumList() {
   return (
     <ol className="grid gap-x-10 md:grid-cols-2">
       {curriculum.map(([level, title, body]) => (
-        <li key={level} className="flex gap-4 border-t border-white/8 py-4">
+        <li key={level} className="row-hover flex gap-4 rounded-lg border-t border-white/8 py-4">
           <span className="w-8 shrink-0 font-mono text-sm text-machine">{level}</span>
           <div>
             <p className="font-medium text-snow">{title}</p>
@@ -40,7 +40,7 @@ export function CompanyTracks() {
   return (
     <div className="grid gap-8 md:grid-cols-3">
       {companyTracks.map(([title, body]) => (
-        <div key={title} className="border-t border-white/10 pt-5">
+        <div key={title} className="card card-hover p-5">
           <h3 className="font-medium text-snow">{title}</h3>
           <p className="mt-2 text-sm leading-relaxed text-fog">{body}</p>
         </div>

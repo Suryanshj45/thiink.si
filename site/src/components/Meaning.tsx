@@ -1,4 +1,5 @@
 import { Reveal } from "./Reveal";
+import { EquationDraw, SplitWords } from "./landing/Motion";
 
 export function Meaning() {
   return (
@@ -11,25 +12,24 @@ export function Meaning() {
             className="display-loud depth-number mt-10 text-snow"
             aria-label="Euler's identity: e to the i pi plus one equals zero"
           >
-            e<sup className="text-human">iπ</sup> + 1 = 0
+            <EquationDraw />
           </p>
           <h2 className="display-section mt-10 max-w-5xl">
-            One i is you. One i is the machine.{" "}
-            <span className="text-fog">Everything interesting happens where they meet.</span>
+            <SplitWords parts={[{ text: "One i is you. One i is the machine." }, { text: "Everything interesting happens where they meet.", className: "text-fog" }]} />
           </h2>
           <div className="mt-14 grid gap-10 border-t border-white/10 pt-10 md:grid-cols-3">
             <article>
               <p className="font-serif text-6xl leading-none text-human" aria-hidden="true">i</p>
               <h3 className="mt-5 text-xl font-medium text-snow">The human i</h3>
               <p className="mt-2 max-w-sm leading-relaxed text-fog">
-                Judgment, taste, courage, values. The things worth protecting as machines get smarter.
+                Judgment, taste, courage, values.
               </p>
             </article>
             <article>
               <p className="font-serif text-6xl leading-none text-machine" aria-hidden="true">i</p>
               <h3 className="mt-5 text-xl font-medium text-snow">The machine i</h3>
               <p className="mt-2 max-w-sm leading-relaxed text-fog">
-                Speed, scale, memory, tireless reasoning. The things worth understanding and harnessing.
+                Speed, scale, memory, tireless reasoning.
               </p>
             </article>
             <article>
@@ -38,8 +38,8 @@ export function Meaning() {
               </p>
               <h3 className="mt-5 text-xl font-medium text-snow">SuperIntelligence</h3>
               <p className="mt-2 max-w-sm leading-relaxed text-fog">
-                Where the two meet and go beyond. Also &ldquo;sí&rdquo;: a yes to what comes next,
-                on human terms. From i to iota, ι — the smallest letter, the largest question.
+                Where the two meet. From i to iota, ι — the smallest
+                letter, the largest question.
               </p>
             </article>
           </div>

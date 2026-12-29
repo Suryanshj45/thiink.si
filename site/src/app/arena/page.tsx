@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArenaShell } from "@/components/arena/ArenaShell";
+import { PageHero } from "@/components/PageHero";
+import { Reveal } from "@/components/Reveal";
 import { primaryLinkClass, secondaryLinkClass } from "@/components/arena/form";
 import { CompanyTracks, CurriculumList } from "@/components/MLCurriculum";
 import { site } from "@/content/site";
@@ -56,12 +58,11 @@ const FAQ = [
 function StaticRoundOne() {
   return (
     <section aria-labelledby="static-round1-heading" className="space-y-10 pb-16">
-      <header className="max-w-3xl space-y-4">
-        <p className="eyebrow">thiink.si Arena · Community training ground · Round 1 calibration opener</p>
-        <h1 id="static-round1-heading" className="display-1 text-snow">
-          Break the AI
-        </h1>
-        <p className="lead max-w-2xl">
+      <PageHero
+        id="static-round1-heading"
+        eyebrow="thiink.si Arena · Community training ground · Round 1 calibration opener"
+        title="Break the AI"
+        lead={<>
           The Arena is where thiink.si — a research company working on the problems of the
           superintelligence era — builds its community. Master ML concepts and the mathematics
           beneath them through creative rated problems built like realistic company decisions,
@@ -69,8 +70,9 @@ function StaticRoundOne() {
           machine. Registration opens <strong className="text-snow">Thursday 7 January 2027</strong>. Solving runs{" "}
           <strong className="text-snow">Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST</strong>.
           AI tools allowed. Published AI-only baseline: <strong className="text-snow">6,257 / 7,500 (83%)</strong>.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-1">
+        </>}
+      >
+        <div className="flex flex-wrap gap-3 pt-7">
           <Link href="/signup/?next=%2Farena%2F" className={primaryLinkClass}>
             Create account for Round 1
           </Link>
@@ -81,14 +83,15 @@ function StaticRoundOne() {
             Arena rules
           </Link>
         </div>
-      </header>
+      </PageHero>
 
+      <Reveal>
       <div className="grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="tasks-heading">
           <h2 id="tasks-heading" className="text-2xl font-semibold tracking-tight text-snow">Five tasks</h2>
           <ul className="mt-4 divide-y divide-white/8 border-t border-white/10">
             {TASKS.map(([title, points, text]) => (
-              <li key={title} className="flex items-baseline justify-between gap-4 py-3">
+              <li key={title} className="row-hover flex items-baseline justify-between gap-4 rounded-lg py-3">
                 <div>
                   <p className="font-medium text-snow">{title}</p>
                   <p className="mt-0.5 text-sm text-fog">{text}</p>
@@ -102,17 +105,20 @@ function StaticRoundOne() {
 
         <section aria-labelledby="faq-heading">
           <h2 id="faq-heading" className="text-2xl font-semibold tracking-tight text-snow">Questions</h2>
-          <dl className="mt-4 space-y-5">
+          <div className="mt-2 divide-y divide-white/8 border-t border-white/10">
             {FAQ.map(([q, a]) => (
-              <div key={q}>
-                <dt className="font-medium text-snow">{q}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-fog">{a}</dd>
-              </div>
+              <details key={q} className="disclosure group">
+                <summary className="cursor-pointer py-2 font-medium text-snow marker:hidden">{q}</summary>
+                <p className="pb-4 text-sm leading-relaxed text-fog">{a}</p>
+              </details>
             ))}
-          </dl>
+          </div>
         </section>
       </div>
 
+      </Reveal>
+
+      <Reveal>
       <section aria-labelledby="curriculum-heading" className="space-y-6">
         <header className="max-w-3xl space-y-3">
           <h2 id="curriculum-heading" className="text-2xl font-semibold tracking-tight text-snow">The ladder: ML + core maths, L0–L9</h2>
@@ -129,6 +135,7 @@ function StaticRoundOne() {
           <div className="mt-6"><CompanyTracks /></div>
         </div>
       </section>
+      </Reveal>
     </section>
   );
 }

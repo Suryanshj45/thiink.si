@@ -452,7 +452,7 @@ function Registered({
         )}
       </div>
       {confirming && (
-        <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="space-y-3 card p-4">
           <p className="text-sm text-snow">Leave this round? You can register again while registration is open.</p>
           <div className="flex flex-wrap gap-3">
             <SecondaryButton type="button" onClick={leave} disabled={busy}>
@@ -562,7 +562,7 @@ function RoleForm({
         {roles.map((r) => (
           <label
             key={r.key}
-            className="flex cursor-pointer gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition has-checked:border-machine/50 has-checked:bg-machine/[0.07] has-disabled:cursor-not-allowed has-disabled:opacity-70"
+            className="flex cursor-pointer gap-3 card p-4 transition has-checked:border-machine/50 has-checked:bg-machine/[0.07] has-disabled:cursor-not-allowed has-disabled:opacity-70"
           >
             <input
               type="checkbox"

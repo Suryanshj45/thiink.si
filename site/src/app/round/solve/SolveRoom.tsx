@@ -527,7 +527,7 @@ function SubmitPanel({
     >
       <section
         aria-labelledby={`submit-heading-${problem.problem_id}`}
-        className="max-h-[min(72dvh,42rem)] overflow-y-auto overscroll-contain rounded-lg border border-white/10 bg-ink-2 p-3 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.85)] contest-scroll sm:p-4 xl:max-h-none xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none"
+        className="submit-dock max-h-[min(72dvh,42rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-ink-2 p-3 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.85)] contest-scroll sm:p-4 xl:max-h-none xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none"
       >
         <div className="sticky top-0 z-10 -mt-1 flex min-h-11 items-center justify-between gap-3 bg-ink-2 py-1 xl:static xl:mt-0 xl:min-h-0 xl:bg-transparent xl:py-0">
           <h2

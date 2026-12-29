@@ -30,7 +30,7 @@ export function CheckerTimer({
   const low = left !== null && left <= 10 * 60_000;
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <div className="card p-5">
       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">Time left</p>
       <p
         role="timer"

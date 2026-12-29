@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { PageHero } from "@/components/PageHero";
+import { Reveal } from "@/components/Reveal";
 import { site } from "@/content/site";
 
 const description =
@@ -31,8 +33,9 @@ export const metadata: Metadata = {
 };
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
+  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
   return (
-    <section className="border-t border-white/8 py-8">
+    <section id={id} className="border-t border-white/8 py-8">
       <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>
       <div className="mt-4 space-y-4 leading-relaxed text-fog [&_a]:text-snow [&_a]:underline [&_a]:underline-offset-4 [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-snow">
         {children}
@@ -54,13 +57,8 @@ export default function ManifestoPage() {
     <>
       <Nav />
       <main id="main" tabIndex={-1} className="shell pb-24 pt-14 outline-none sm:pt-20">
-        <div className="prose-measure"><p className="eyebrow">Manifesto</p>
-        <h1 className="display-1 mt-5">
-          Why thiink.si exists
-        </h1>
-        <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
-          thiink.si is a research company working on the problems of the superintelligence era. The Arena is how we build the community — and the critical thinking — that work will need.
-        </p>
+        <PageHero eyebrow="Manifesto" title="Why thiink.si exists" lead="thiink.si is a research company working on the problems of the superintelligence era. The Arena is how we build the community — and the critical thinking — that work will need." />
+        <div className="prose-measure">
 
         <div className="mt-12 space-y-4 text-lg leading-relaxed text-fog [&_strong]:text-snow">
           <p>
@@ -94,7 +92,8 @@ export default function ManifestoPage() {
           </p>
         </div>
 
-        <div className="mt-12">
+        <nav aria-label="On this page" className="mini-toc mt-10"><a href="#what-we-train-ml-concepts-on-a-core-maths-spine">What we train</a><a href="#honest-about-the-baseline">Honest about the baseline</a><a href="#round-1-break-the-ai">Round 1</a></nav>
+        <div className="editorial-blocks mt-4">
           <Block title="What we train: ML concepts on a core-maths spine">
             <ul className="space-y-2">
               <li><strong>L0–L1 Foundations</strong> — probability, statistics, proof, linear algebra, gradients, convexity.</li>
@@ -117,7 +116,7 @@ export default function ManifestoPage() {
               That&apos;s the point of calibration: your score, your decision log, and your defence are the signal.
             </p>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="data-table w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-white/10 text-xs font-semibold uppercase tracking-[0.08em] text-fog">
                     <th className="py-2 pr-4 font-normal">Task</th>
@@ -162,7 +161,7 @@ export default function ManifestoPage() {
           </Block>
         </div>
 
-        <div className="card mt-12 p-8">
+        <Reveal><div className="card card-hover mt-12 p-8">
           <p className="font-serif text-3xl leading-tight tracking-tight">
             Critical thinking for the superintelligence era.
             <br />
@@ -183,7 +182,7 @@ export default function ManifestoPage() {
             </Link>
           </div>
           <p className="mt-8 font-serif text-xl italic text-fog">— Suryansh, founder</p>
-        </div>
+        </div></Reveal>
         </div>
       </main>
       <Footer />

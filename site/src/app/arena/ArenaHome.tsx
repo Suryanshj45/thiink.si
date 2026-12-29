@@ -16,6 +16,8 @@ import {
   type RoundListItem,
 } from "@/lib/rounds";
 import { useSession } from "@/lib/session";
+import { Chip } from "@/components/PageHero";
+import { Reveal } from "@/components/Reveal";
 import { supabase } from "@/lib/supabase";
 
 const loadRounds = () => unwrap(supabase().rpc("list_rounds")) as Promise<RoundListItem[]>;
@@ -53,7 +55,7 @@ export function ArenaHome() {
         <RoundSections rounds={state.data.filter((r) => r.kind !== "round_zero")} now={now} />
       )}
 
-      <section aria-labelledby="how-heading" className="space-y-4">
+      <Reveal><section aria-labelledby="how-heading" className="space-y-4">
         <h2 id="how-heading" className="text-2xl font-semibold tracking-tight text-snow">
           How a round works
         </h2>
@@ -72,22 +74,21 @@ export function ArenaHome() {
               text: "Top finishers defend live. Final standings and an editorial show where humans matched, beat or fell short of the baseline.",
             },
           ].map((step) => (
-            <li key={step.title} className="border-t border-white/10 pt-5">
+            <li key={step.title} className="card card-hover p-5">
               <p className="font-medium text-snow">{step.title}</p>
               <p className="mt-2 text-sm text-fog">{step.text}</p>
             </li>
           ))}
         </ol>
-      </section>
-
-      <section aria-labelledby="scoring-heading" className="border-t border-white/10 pt-8">
+      </section></Reveal>
+      <Reveal><section aria-labelledby="scoring-heading" className="border-t border-white/10 pt-8">
         <h2 id="scoring-heading" className="text-2xl font-semibold tracking-tight text-snow">How scoring stays honest</h2>
         <div className="mt-4 grid gap-4 text-sm leading-relaxed text-fog sm:grid-cols-3">
           <p><strong className="text-snow">Tasks — 7,500.</strong> Five Round 1 tasks, checked offline against sealed criteria. In-platform verdicts are provisional.</p>
           <p><strong className="text-snow">Decision log — 1,000.</strong> Required for top-10 eligibility. We score judgment and verification, not just the final artefact.</p>
           <p><strong className="text-snow">Live defence — 1,000.</strong> Top finishers explain and adapt. Speed-to-baseline is a badge and tiebreak, not the whole game.</p>
         </div>
-      </section>
+      </section></Reveal>
     </div>
   );
 }
@@ -95,7 +96,7 @@ export function ArenaHome() {
 function RoundSections({ rounds, now }: { rounds: RoundListItem[]; now: number }) {
   if (rounds.length === 0) {
     return (
-      <section className="card max-w-2xl space-y-3 p-6 sm:p-8">
+      <section className="card card-hover mount-fade max-w-2xl space-y-3 p-6 sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-snow">Registration opens 7 January</h2>
         <p className="text-fog">
           Round 1 tasks and the AI baseline are ready. Create an account now so registration is one tap
@@ -150,7 +151,7 @@ function RoundCard({ round, now, live }: { round: RoundListItem; now: number; li
 
   return (
     <li
-      className={`card p-5 sm:p-6 ${live ? "border-machine/40" : ""}`}
+      className={`card card-hover p-5 sm:p-6 ${live ? "border-machine/40" : ""}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
@@ -159,13 +160,10 @@ function RoundCard({ round, now, live }: { round: RoundListItem; now: number; li
           </p>
           <h3 className="mt-1 break-words text-xl font-semibold tracking-tight text-snow">{round.title}</h3>
         </div>
-        <span
-          className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs ${
-            live ? "border-machine/60 text-machine" : "border-white/15 text-fog"
-          }`}
-        >
+        <Chip tone={live ? "live" : round.phase === "draft" ? "human" : "neutral"}>
+          {live && <span aria-hidden="true" className="chip-dot animate-pulse-dot" />}
           {live ? "Live" : PHASE_LABELS[round.phase]}
-        </span>
+        </Chip>
       </div>
 
       <p className="mt-3 text-sm text-fog">

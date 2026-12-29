@@ -178,7 +178,7 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
 
   return (
     <div className="space-y-10">
-      <header className="space-y-3">
+      <header className="work-hero mount-fade space-y-3">
         <Link href={roundPath(round.id)} className="text-sm text-fog transition hover:text-snow">
           ← {round.title}
         </Link>
@@ -312,7 +312,7 @@ function ProblemCard({
   }
 
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <article className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h3 className="break-words font-medium text-snow">{problem.title}</h3>
@@ -326,7 +326,7 @@ function ProblemCard({
 
       {problem.attempts.length > 0 && <GauntletReport attempts={problem.attempts} />}
 
-      <details className="mt-4">
+      <details className="disclosure mt-4">
         <summary className="cursor-pointer text-sm text-snow">Show the full problem</summary>
         <dl className="mt-4 space-y-4 text-sm">
           <div>

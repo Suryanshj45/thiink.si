@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { StandingsTable } from "@/components/arena/StandingsTable";
+import { Chip, PageHero } from "@/components/PageHero";
 import { AuthCard, Loading, Notice, SecondaryButton, primaryLinkClass, secondaryLinkClass } from "@/components/arena/form";
 import {
   adminRoundPath,
@@ -49,28 +50,26 @@ export function StandingsView() {
 
   return (
     <div className="space-y-8">
-      <header className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">
-          {round.kind === "round_zero" ? "Round zero" : "Rated round"} · #{round.id} · {PHASE_LABELS[round.phase]}
-        </p>
-        <h1 className="break-words text-3xl font-semibold tracking-tight text-snow sm:text-4xl">
-          {round.title} — standings
-        </h1>
-        <p className="text-fog">
+      <PageHero
+        tone="medium"
+        eyebrow={<>{round.kind === "round_zero" ? "Round zero" : "Rated round"} · #{round.id} · <Chip tone={round.phase === "solving" ? "live" : round.phase === "draft" ? "human" : "neutral"}>{PHASE_LABELS[round.phase]}</Chip></>}
+        title={`${round.title} — standings`}
+        lead={<>
           {round.solve_starts_at
             ? `Solve round ${formatWhen(round.solve_starts_at)}${round.solve_ends_at ? ` to ${formatWhen(round.solve_ends_at)}` : ""}.`
             : "The solve date is announced once the problems survive the model gauntlet."}{" "}
           {round.ai_allowed
             ? "AI tools are allowed; final scoring is offline against the published AI-only baseline, plus decision log and defence."
             : "Every problem here already beat the machines; this board is humans only."}
-        </p>
+        </>}
+      >
         {adminPreview && (
           <Notice tone="info">
             Organizer preview — draft round, hidden from contestants and the public. The board fills once solvers
             submit during the solve window.
           </Notice>
         )}
-        <div className="flex flex-wrap gap-3 pt-1">
+        <div className="flex flex-wrap gap-3 pt-6">
           {isAdmin && (
             <Link href={adminRoundPath(round.id)} className={primaryLinkClass}>
               Organizer console
@@ -86,7 +85,7 @@ export function StandingsView() {
             All rounds
           </Link>
         </div>
-      </header>
+      </PageHero>
       <StandingsTable roundId={round.id} myUserId={myUserId} />
     </div>
   );

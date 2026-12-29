@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { PageHero } from "@/components/PageHero";
 import { site } from "@/content/site";
 
 const description = `What ${site.name} collects, why, and how to remove it.`;
@@ -34,8 +35,9 @@ const UPDATED = "27 December 2026";
 const analyticsEnabled = Boolean(process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN);
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
+  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
   return (
-    <section className="border-t border-white/8 py-8">
+    <section id={id} className="border-t border-white/8 py-8">
       <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>
       <div className="mt-4 space-y-4 leading-relaxed text-fog [&_a]:text-snow [&_a]:underline [&_a]:underline-offset-4 [&_code]:font-mono [&_code]:text-sm [&_code]:text-snow [&_li]:ml-5 [&_li]:list-disc">
         {children}
@@ -49,16 +51,11 @@ export default function PrivacyPage() {
     <>
       <Nav />
       <main id="main" tabIndex={-1} className="shell pb-24 pt-14 outline-none sm:pt-20">
-        <div className="prose-measure"><p className="eyebrow">Updated {UPDATED}</p>
-        <h1 className="display-1 mt-5">Privacy</h1>
-        <p className="mt-6 text-lg leading-relaxed text-fog text-pretty">
-          The short version: thiink.si collects as little as it can. No ads, no tracking cookies, and we never sell
-          your data. If you only read the site, we learn almost nothing about you. If you join the arena, we store
-          what the contest needs to run — your account, your handle, and your entries — and you can ask us to delete
-          it.
-        </p>
+        <PageHero eyebrow={`Updated ${UPDATED}`} title="Privacy" lead="The short version: thiink.si collects as little as it can. No ads, no tracking cookies, and we never sell your data. If you only read the site, we learn almost nothing about you. If you join the arena, we store what the contest needs to run — your account, your handle, and your entries — and you can ask us to delete it." />
+        <div className="prose-measure">
 
-        <div className="mt-12">
+        <nav aria-label="On this page" className="mini-toc mt-10"><a href="#reading-the-site">Reading the site</a><a href="#stays-on-your-device">Stays on your device</a><a href="#the-newsletter">The newsletter</a><a href="#arena-accounts">Arena accounts</a><a href="#email">Email</a><a href="#how-long-we-keep-it">How long we keep it</a><a href="#your-choices-export-and-deletion">Your choices</a><a href="#children">Children</a><a href="#changes-and-contact">Changes and contact</a></nav>
+        <div className="editorial-blocks mt-4">
           <Block title="Reading the site">
             <p>
               thiink.si is hosted on Cloudflare Pages. Like any web host, Cloudflare may log visitors&apos; IP
