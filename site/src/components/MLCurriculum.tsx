@@ -15,9 +15,9 @@ export const curriculum = [
 ] as const;
 
 export const companyTracks = [
-  ["Product companies", "ML breadth, metrics, experimentation, ranking/recsys, plus a DSA bridge problem."],
-  ["AI labs", "Deep learning depth, transformers, training dynamics, evals, implementing papers from scratch."],
-  ["Startups", "Messy data, modelling tradeoffs, cost/latency, debugging models in production."],
+  ["Product companies", "Metrics, experimentation, ranking/recsys, DSA bridge."],
+  ["AI labs", "Transformers, training dynamics, evals, papers from scratch."],
+  ["Startups", "Messy data, tradeoffs, cost/latency, production debugging."],
 ] as const;
 
 export function CurriculumList() {

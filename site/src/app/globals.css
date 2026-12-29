@@ -773,3 +773,100 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
   .demo-toggle button { transition: none; }
 }
 @media print { .footer-giant { display: none; } .honesty-rail { display: block; } }
+
+/* ---- Landing gaps v6: drum, horizontal scene, pacing ----
+   Ladder levels ride a 3D drum scrubbed by scroll (--sp from
+   useScrollScene); honesty commitments travel sideways through a
+   pinned scene. Both collapse to their static forms (plain list /
+   snap rail) without JS or under reduced-motion: the pinned
+   heights and transforms only exist under [data-motion="true"],
+   which the hook never sets for reduced-motion users. */
+.ladder-sticky, .honesty-sticky { padding-block: 5rem; }
+.ladder-drum { display: none; }
+.ladder-scene:not([data-motion="true"]) .ladder-index,
+.honesty-scene:not([data-motion="true"]) .honesty-meter { display: none; }
+.ladder-scene[data-motion="true"] { height: 320svh; }
+.ladder-scene[data-motion="true"] .ladder-sticky {
+  position: sticky; top: 0; min-height: 100svh;
+  display: flex; align-items: center; padding-block: 4.5rem 3rem;
+}
+.ladder-scene[data-motion="true"] .ladder-fallback { display: none; }
+.ladder-scene[data-motion="true"] .ladder-drum {
+  display: block; position: relative;
+  height: clamp(300px, 44svh, 400px);
+  perspective: 1150px;
+}
+.ladder-drum-inner {
+  position: absolute; left: 50%; top: 50%;
+  width: min(460px, 88%); height: 98px;
+  margin: -49px 0 0 calc(min(460px, 88%) / -2);
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--sp, 0) * -324deg));
+  will-change: transform;
+}
+.ladder-face {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; gap: 1.25rem;
+  padding-inline: 1.75rem; border-radius: 1.25rem;
+  background: linear-gradient(180deg, #1a1d26, #101218 55%, #0a0b0e);
+  border: 1px solid rgb(243 241 236 / 0.14);
+  box-shadow: 0 24px 48px -20px rgb(16 18 24 / 0.55);
+  backface-visibility: hidden;
+  transform: rotateX(calc(var(--i) * 36deg)) translateZ(158px);
+  transition: opacity 0.45s var(--ease-expo);
+}
+.ladder-face[data-state="active"] { opacity: 1; }
+.ladder-face[data-state="near"] { opacity: 0.55; }
+.ladder-face[data-state="far"] { opacity: 0.22; }
+.ladder-progress {
+  transform-origin: left;
+  transform: scaleX(calc(0.1 + var(--sp, 0) * 0.9));
+}
+@media (max-width: 1023px) {
+  .ladder-scene[data-motion="true"] { height: 300svh; }
+  .ladder-scene[data-motion="true"] .ladder-sticky { padding-block: 4rem 1.5rem; }
+  .ladder-scene .display-section { font-size: clamp(2.1rem, 10vw, 3rem); }
+  .ladder-scene .lead-lg { font-size: 1rem; margin-top: 0.75rem; }
+  .ladder-scene[data-motion="true"] .ladder-drum { height: clamp(205px, 28svh, 260px); }
+  .ladder-drum-inner { height: 84px; margin-top: -42px; }
+  .ladder-face { transform: rotateX(calc(var(--i) * 36deg)) translateZ(136px); padding-inline: 1.25rem; }
+}
+
+.honesty-scene[data-motion="true"] { height: 260svh; }
+.honesty-scene[data-motion="true"] .honesty-sticky {
+  position: sticky; top: 0; min-height: 100svh;
+  display: flex; align-items: center; overflow: hidden;
+  padding-block: 4.5rem 3rem;
+}
+.honesty-scene[data-motion="true"] .honesty-rail {
+  overflow: visible; scroll-snap-type: none; mask-image: none;
+  transform: translateX(calc(var(--sp, 0) * var(--honesty-shift, 0px)));
+  will-change: transform;
+}
+.honesty-card { transition: opacity 0.35s var(--ease-expo), transform 0.35s var(--ease-expo); }
+.honesty-scene[data-motion="true"] .honesty-card[data-state="idle"] {
+  opacity: 0.58; transform: scale(0.972);
+}
+.honesty-scene[data-motion="true"] .honesty-card[data-state="active"] {
+  opacity: 1; transform: scale(1);
+}
+.honesty-progress {
+  transform-origin: left;
+  transform: scaleX(calc(0.25 + var(--sp, 0) * 0.75));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ladder-scene, .honesty-scene { height: auto !important; }
+  .ladder-sticky, .honesty-sticky { position: relative !important; min-height: 0 !important; }
+  .ladder-drum { display: none !important; }
+  .ladder-fallback { display: block !important; }
+  .honesty-rail { transform: none !important; }
+  .honesty-card { transition: none; opacity: 1 !important; transform: none !important; }
+}
+@media print {
+  .ladder-scene, .honesty-scene { height: auto; }
+  .ladder-drum { display: none; }
+.ladder-scene:not([data-motion="true"]) .ladder-index,
+.honesty-scene:not([data-motion="true"]) .honesty-meter { display: none; }
+  .ladder-fallback { display: block; }
+  .honesty-rail { transform: none; }
+}

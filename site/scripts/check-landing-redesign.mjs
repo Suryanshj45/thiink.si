@@ -40,6 +40,17 @@ const must = [
   ["src/app/globals.css", ".hero-scene"],
   ["src/app/globals.css", ".split-word"],
   ["src/app/globals.css", "prefers-reduced-motion"],
+  // v6: remaining gaps — WebGL material, ladder drum, honesty scene
+  ["src/components/landing/HeroObject.tsx", "HeroObjectGL"],
+  ["src/components/landing/HeroObjectGL.tsx", "refract"],
+  ["src/components/landing/HeroObjectGL.tsx", "webglcontextlost"],
+  ["src/components/landing/HeroObjectGL.tsx", "prefers-reduced-motion"],
+  ["src/components/landing/LadderFaq.tsx", "ladder-drum"],
+  ["src/components/landing/LadderFaq.tsx", "ladder-fallback"],
+  ["src/components/landing/Story.tsx", "honesty-scene"],
+  ["src/components/landing/useScrollScene.ts", "prefers-reduced-motion"],
+  ["src/app/globals.css", ".ladder-face"],
+  ["src/app/globals.css", ".honesty-scene"],
 ];
 for (const [p, s] of must) if (!read(p).includes(s)) { console.error(`MISSING ${p}: ${s}`); fail++; }
 // v3: the hero stays silent — no pill, proof strip, caption or grid.

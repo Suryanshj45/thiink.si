@@ -59,6 +59,11 @@ for (const file of walk("src").filter((f) => f.endsWith(".tsx"))) {
   if (read(file).includes("hero-scene")) {
     console.error(`pinned scene outside landing: ${file}`); fail++;
   }
+  if (/src\/app\/(round\/solve|round\/set|check|admin)\//.test(file) &&
+      (read(file).includes("ladder-scene") || read(file).includes("honesty-scene") ||
+       read(file).includes("useScrollScene"))) {
+    console.error(`scroll scene on work surface: ${file}`); fail++;
+  }
   // Work surfaces must not import scroll-reveal choreography.
   if (/src\/app\/(round\/solve|round\/set|check|admin)\//.test(file) && read(file).includes("SplitWords")) {
     console.error(`masked reveal on work surface: ${file}`); fail++;

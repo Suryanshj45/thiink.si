@@ -13,8 +13,8 @@ export function FinalCta() {
             <SplitWords parts={[{ text: "Be there when" }, { text: "Round 1", className: "text-duo italic pr-[0.12em]" }, { text: "opens." }]} />
           </h2>
           <p className="lead-lg mt-8 max-w-2xl text-fog">
-            Registration opens 7 January 2027. Solve 9–11 January, against a published
-            AI baseline of 6,257 / 7,500. Then climb the ML ladder from ML-1.
+            Registration 7 January 2027. Solve 9–11 January against the
+            published baseline. Then climb from ML-1.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link href="/signup/?next=%2Farena%2F" className="btn btn-primary btn-shine min-h-13 px-8 text-base">

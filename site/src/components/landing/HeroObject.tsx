@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { HeroObjectGL } from "./HeroObjectGL";
 
 /**
  * The Euler aperture — thiink's original hero object (v3, material pass).
@@ -58,7 +59,7 @@ function ramp(u: number): RGB {
   return u < 0.5 ? mix(AMBER, ROSE, u * 2) : mix(ROSE, CYAN, (u - 0.5) * 2);
 }
 
-export function HeroObject({ className = "", progressRef }: { className?: string; progressRef?: RefObject<number> }) {
+function CanvasHeroObject({ className = "", progressRef }: { className?: string; progressRef?: RefObject<number> }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -571,4 +572,27 @@ export function HeroObject({ className = "", progressRef }: { className?: string
   }, [progressRef]);
 
   return <canvas ref={ref} className={className} aria-hidden="true" />;
+}
+
+/**
+ * Hero object entry: WebGL aperture first (true reflection /
+ * refraction / environment), canvas aperture as fallback when
+ * WebGL is unavailable, fails to compile, or loses its context.
+ */
+export function HeroObject({
+  className = "",
+  progressRef,
+}: {
+  className?: string;
+  progressRef?: RefObject<number>;
+}) {
+  const [glFailed, setGlFailed] = useState(false);
+  if (glFailed) return <CanvasHeroObject className={className} progressRef={progressRef} />;
+  return (
+    <HeroObjectGL
+      className={className}
+      progressRef={progressRef}
+      onFail={() => setGlFailed(true)}
+    />
+  );
 }

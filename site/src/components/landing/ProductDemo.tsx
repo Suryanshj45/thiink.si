@@ -103,9 +103,8 @@ export function ProductDemo() {
             <SplitWords parts={[{ text: "Check the machine’s work." }]} />
           </h2>
           <p className="lead-lg paper-muted mt-7 max-w-3xl">
-            Five tasks, 48 hours, AI allowed. Each one is built around a place where machines
-            are fluent and wrong — and where human judgment is the difference. Task archetypes
-            below; the sealed problems stay sealed.
+            Five tasks. 48 hours. AI allowed. Archetypes below — the
+            sealed problems stay sealed.
           </p>
         </Reveal>
 
@@ -205,8 +204,7 @@ export function ProductDemo() {
                 </p>
                 <p className="mt-2 leading-relaxed text-snow">{task.teaches}</p>
                 <p className="mt-8 border-t border-white/10 pt-5 text-sm leading-relaxed text-faint">
-                  Solve with AI, log your decisions, defend it live. Then upsolve with the
-                  editorial until the concept is yours.
+                  Solve with AI. Log decisions. Defend live. Upsolve.
                 </p>
                 </div>
               </aside>
