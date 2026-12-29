@@ -62,7 +62,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }}
       />
-      <Nav />
+      <Nav overlay />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <ProductDemo />

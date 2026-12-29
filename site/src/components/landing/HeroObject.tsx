@@ -462,7 +462,7 @@ export function HeroObject({ className = "", progressRef }: { className?: string
         ctx.lineTo(px + halfBase + dx, baseY + dy);
         ctx.stroke();
         // Sphere dot above: radial shading, highlight toward the light.
-        const dotR = R * 0.042;
+        const dotR = R * 0.033;
         const dotY = topY - R * 0.13;
         const sphere = ctx.createRadialGradient(
           px - dotR * 0.4, dotY - dotR * 0.45, dotR * 0.15,
@@ -475,6 +475,32 @@ export function HeroObject({ className = "", progressRef }: { className?: string
         ctx.beginPath();
         ctx.arc(px, dotY, dotR, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Environment reflection: a soft diagonal window streak across
+      // the glass and chromatic rim arcs (amber/cyan fringing) so the
+      // aperture reads as coated optics, not flat rings.
+      ctx.save();
+      discPath(0.98, Z(0.56));
+      ctx.clip();
+      const streak = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.4, cy + R);
+      streak.addColorStop(0.32, "transparent");
+      streak.addColorStop(0.46, "rgb(243 241 236 / 0.10)");
+      streak.addColorStop(0.52, "rgb(103 207 227 / 0.08)");
+      streak.addColorStop(0.62, "transparent");
+      ctx.fillStyle = streak;
+      ctx.fillRect(cx - R * 1.1, cy - R * 1.1, R * 2.2, R * 2.2);
+      ctx.restore();
+      for (const [color, offset, alpha] of [[AMBER, -0.006, 0.35], [CYAN, 0.006, 0.35]] as const) {
+        ctx.strokeStyle = css(color, alpha);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i <= SEGMENTS; i++) {
+          const t = (i / SEGMENTS) * Math.PI * 2;
+          const pt = at(t, 1.07 + offset, Z(0.56));
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
       }
 
       // Depth fog: edges of the instrument dissolve into the ink.

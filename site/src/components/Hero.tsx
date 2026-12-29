@@ -62,7 +62,7 @@ export function Hero() {
       <noscript>
         <style>{`.hero-scene{height:auto!important}.hero-sticky{position:relative!important;height:auto!important}.hero-beat{position:relative!important;opacity:1!important;transform:none!important;filter:none!important;padding-block:4rem}`}</style>
       </noscript>
-      <div className="hero-sticky sticky top-[4.5rem] h-[calc(100svh-4.5rem)] overflow-hidden">
+      <div className="hero-sticky sticky top-0 h-[100svh] overflow-hidden">
         <div className="hero-object-wrap pointer-events-none absolute inset-0" aria-hidden="true">
           <HeroObject progressRef={progressRef} className="h-full w-full will-change-transform" />
         </div>
@@ -74,30 +74,20 @@ export function Hero() {
 
         <div className="hero-beat beat-1 landing-edge absolute inset-0 flex flex-col justify-end pb-14 pt-[32svh] lg:justify-center lg:pb-24 lg:pt-16" {...beatProps(0)}>
           <div className="max-w-4xl">
-            <h1 className="display-hero hero-rise">
-              Critical thinking
-              <br />
-              for the
-              <br />
-              <em className="pr-[0.1em]">
-                <span className="text-duo">superintelligence</span> era.
-              </em>
+            <h1 className="hero-rise">
+              <span className="display-hero block max-lg:text-[clamp(2.55rem,11vw,4.2rem)]">Critical thinking.</span>
+              <span className="mt-4 block font-serif text-[clamp(1.7rem,3.4vw,3rem)] italic leading-tight text-fog">
+                For the <span className="text-duo pr-[0.08em]">superintelligence</span> era.
+              </span>
             </h1>
-            <p className="hero-rise mt-6 max-w-[42rem] text-lg leading-relaxed text-fog [animation-delay:120ms] sm:mt-7 sm:text-[1.1875rem]">
+            <p className="hero-rise mt-7 max-w-[34rem] text-base leading-relaxed text-fog [animation-delay:120ms] sm:text-lg">
               thiink.si is a research company working on the problems of the superintelligence era. The Arena is how we build the community for that work.
             </p>
             <div className="hero-rise mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 [animation-delay:240ms] sm:mt-9">
               <Link href="/signup/?next=%2Farena%2F" className="btn btn-primary btn-shine min-h-13 px-8 text-base">
                 Create account for Round 1
               </Link>
-              <Link href="/#demo" className="group inline-flex min-h-11 items-center gap-2 font-medium text-fog underline decoration-white/25 underline-offset-8 transition hover:text-snow hover:decoration-white/60">
-                See a round in action
-                <span aria-hidden="true" className="transition group-hover:translate-x-0.5">→</span>
-              </Link>
             </div>
-            <p className="hero-rise mt-6 text-sm text-mist [animation-delay:340ms]">
-              Round 1: Break the AI · Registration opens 7 Jan · Solve 9–11 Jan 2027 · Free
-            </p>
           </div>
         </div>
 
@@ -105,13 +95,12 @@ export function Hero() {
           <div className="max-w-4xl">
             <p className="eyebrow">The second problem</p>
             <h2 className="display-hero mt-6" style={{ fontSize: "clamp(2.7rem, 6.2vw, 6.2rem)" }}>
-              Machines are learning to reason.
+              Machines reason.
               <br />
-              <span className="text-fog">What happens to human intelligence?</span>
+              <span className="text-fog">What happens to us?</span>
             </h2>
             <p className="lead-lg mt-8 max-w-2xl text-fog">
-              Building superintelligence is one problem. Growing the human faculty to judge,
-              verify and direct it is another — and nobody owns it.
+              Building superintelligence is one problem. Growing the human faculty to judge it is another.
             </p>
           </div>
         </div>
@@ -146,8 +135,7 @@ export function Hero() {
           </span>
         </div>
         <div className={`absolute bottom-8 left-[clamp(1.25rem,4vw,4.5rem)] hidden items-center gap-3 text-sm text-faint transition-opacity duration-500 sm:flex ${beat === 0 ? "opacity-100" : "opacity-0"}`} aria-hidden="true">
-          <span>Scroll</span>
-          <span className="scroll-cue-arrow">↓</span>
+          <span className="sr-only">Scroll</span><span className="scroll-cue-arrow text-lg">⌄</span>
         </div>
       </div>
     </section>

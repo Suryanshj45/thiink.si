@@ -82,16 +82,16 @@ export function Honesty() {
             <SplitWords parts={[{ text: "No AI-proof claims." }, { text: "No job guarantees.", className: "text-fog" }]} />
           </h2>
         </Reveal>
-        <dl className="mt-14 border-t border-white/10">
+        <dl className="honesty-rail mt-14" aria-label="Honesty commitments, scroll horizontally">
           {honesty.map(([term, body], i) => (
-            <Reveal key={term} delay={i * 110}>
-              <div className="grid gap-2 border-b border-white/10 py-7 transition hover:bg-white/[0.02] md:grid-cols-[16rem_1fr] md:gap-10">
-                <dt className="font-serif text-3xl text-snow">{term}</dt>
-                <dd className="lead-lg max-w-3xl text-fog">{body}</dd>
-              </div>
-            </Reveal>
+            <div key={term} className="honesty-card card">
+              <p className="font-mono text-xs text-faint">0{i + 1} / 04</p>
+              <dt className="mt-6 font-serif text-4xl leading-tight text-snow">{term}</dt>
+              <dd className="lead-lg mt-5 text-fog">{body}</dd>
+            </div>
           ))}
         </dl>
+        <p className="mt-5 font-mono text-xs tracking-wide text-faint" aria-hidden="true">SCROLL →</p>
       </div>
     </section>
   );

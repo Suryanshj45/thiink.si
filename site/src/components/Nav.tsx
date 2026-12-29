@@ -9,7 +9,7 @@ import { Wordmark } from "./Wordmark";
 const linkClass =
   "nav-link inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-fog transition-colors hover:bg-white/[0.05] hover:text-snow";
 
-export function Nav() {
+export function Nav({ overlay = false }: { overlay?: boolean } = {}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -28,13 +28,13 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header className="site-nav sticky inset-x-0 top-0 z-50 border-b border-white/10">
+    <header className={overlay ? "nav-overlay fixed inset-x-0 top-0 z-50" : "site-nav sticky inset-x-0 top-0 z-50 border-b border-white/10"}>
       <nav aria-label="Main" className="shell py-2">
         <div className="flex items-center justify-between gap-2">
           <Link href="/" className="inline-flex min-h-11 items-center px-2 text-xl" aria-label="thiink.si home">
             <Wordmark />
           </Link>
-          <ul className="hidden items-center lg:flex">
+          <ul className={`hidden items-center lg:flex ${overlay ? "opacity-70 transition-opacity hover:opacity-100" : ""}`}>
             {site.nav.map((item) => (
               <li key={item.href}>
                 <Link
@@ -57,7 +57,7 @@ export function Nav() {
             </Link>
             <Link
               href="/signup/?next=%2Farena%2F"
-              className="btn btn-primary btn-shine min-h-11 px-4 text-sm"
+              className={`btn btn-primary btn-shine min-h-11 px-4 text-sm ${overlay ? "max-sm:hidden" : ""}`}
             >
               Join free
             </Link>

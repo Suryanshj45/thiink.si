@@ -55,6 +55,7 @@ const tasks = [
 export function ProductDemo() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [mode, setMode] = useState<"machine" | "human">("human");
   const [inView, setInView] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -109,7 +110,30 @@ export function ProductDemo() {
         </Reveal>
 
         <Reveal>
-          <div className="depth-stage relative mt-14">
+          <div className="mt-10 flex flex-wrap items-center gap-4" role="group" aria-label="Compare machine only with human plus machine">
+            <div className="demo-toggle inline-flex rounded-full border border-black/20 bg-black/[0.04] p-1">
+              {(["machine", "human"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={mode === m}
+                  onClick={() => setMode(m)}
+                  className={`min-h-11 rounded-full px-5 text-sm font-medium transition ${mode === m ? "bg-ink text-snow shadow" : "text-[#4c4f57] hover:text-ink"}`}
+                >
+                  {m === "machine" ? "Machine only" : "Human + machine"}
+                </button>
+              ))}
+            </div>
+            <p className="paper-muted text-sm" aria-live="polite">
+              {mode === "machine"
+                ? "Fluent, confident — and scored 6,257 / 7,500 with nobody checking."
+                : "Same machine. A human who can check it is the whole point."}
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal>
+          <div className="depth-stage relative mt-8">
             <div aria-hidden="true" className="absolute inset-0 translate-x-4 translate-y-5 rotate-[0.6deg] rounded-[1.75rem] border border-ink/15 bg-[#ddd6c6]" />
             <div aria-hidden="true" className="absolute inset-0 translate-x-2 translate-y-2.5 rotate-[0.3deg] rounded-[1.75rem] border border-ink/10 bg-[#e4ddcd]" />
             <div
@@ -152,7 +176,7 @@ export function ProductDemo() {
                           <span className="block font-medium text-snow">{t.title}</span>
                           <span className="mt-0.5 block text-sm text-fog md:hidden">{t.human}</span>
                         </span>
-                        <span className="hidden text-sm leading-relaxed text-fog md:block">
+                        <span className={`hidden text-sm leading-relaxed transition-opacity duration-500 md:block ${mode === "machine" ? "opacity-100" : "opacity-55"}`}>
                           {t.machine}
                           <span className="mt-1 block text-snow">{t.human}</span>
                         </span>
@@ -170,6 +194,12 @@ export function ProductDemo() {
                 <p className="demo-letter-enter font-serif text-6xl text-human">{task.letter}</p>
                 <h3 className="mt-4 text-2xl font-medium text-snow">{task.title}</h3>
                 <p className="mt-4 leading-relaxed text-fog">{task.detail}</p>
+                <p key={mode} className="demo-detail-enter mt-5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm leading-relaxed">
+                  <span className={mode === "machine" ? "text-machine" : "text-human"}>
+                    {mode === "machine" ? "Machine only: " : "Human + machine: "}
+                  </span>
+                  <span className="text-snow">{mode === "machine" ? task.machine + "." : task.human + "."}</span>
+                </p>
                 <p className="mt-8 text-xs font-semibold uppercase tracking-[0.08em] text-faint">
                   The editorial teaches
                 </p>

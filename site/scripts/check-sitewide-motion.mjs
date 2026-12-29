@@ -36,6 +36,14 @@ const must = [
   // identity intact
   ["src/app/arena/page.tsx", "research company working on the problems of the"],
   ["src/components/Footer.tsx", "community training ground"],
+  // v5 reference-closeness: silent overlay nav on landing only,
+  // demo verdict toggle, horizontal honesty rail, giant footer mark
+  ["src/app/page.tsx", "<Nav overlay />"],
+  ["src/components/Nav.tsx", "nav-overlay"],
+  ["src/components/landing/ProductDemo.tsx", "demo-toggle"],
+  ["src/components/landing/Story.tsx", "honesty-rail"],
+  ["src/components/Footer.tsx", "footer-giant"],
+  ["src/app/globals.css", ".honesty-rail"],
 ];
 for (const [p, s] of must)
   if (!read(p).includes(s)) { console.error(`MISSING ${p}: ${s}`); fail++; }
