@@ -1,41 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
+import { heroB } from "./hero-data/heroB";
+import { heroBSmall } from "./hero-data/heroBSmall";
 
 /**
- * Hero object v9 — photoreal render, not drawn geometry.
- * Suryansh verdict: v8 hairline object looked worse than v7; the
- * reference wins with one clean, polished, premium sculptural
- * object, studio light, negative space, silence. Three original
- * renders on pure black, composited with screen blend so the
- * black falls away into the ink background:
- *   A  Euler aperture — titanium rings, coated glass, spiral
- *   B  Complex-plane torus/disc — sculptural, spiral filament
- *   C  Twin-iota glass monoliths — amber human / cyan machine
- * Default B (most sculptural, least literal). Preview switch:
- * ?hero=a|b|c — for Suryansh's pick; remove once chosen.
+ * Hero object — photoreal render, not drawn geometry.
+ * Suryansh picked B (2026-12-29): complex-plane torus/disc —
+ * polished glass torus through a frosted disc, amber Euler-spiral
+ * filament, cyan rim light. Sculptural, mathematical, ownable;
+ * clean, polished, premium like the reference, without being a
+ * lens or literal. Render is on pure black, composited with
+ * screen blend so the black falls away into the ink background.
+ * Statically imported so the img is in the first HTML paint
+ * (fetchPriority high) instead of a lazy chunk waterfall — LCP.
  * Scroll progress + pointer drive a slow parallax turn/scale;
  * reduced motion is a still photograph.
  */
-type OptionKey = "a" | "b" | "c";
-
-// Renders embedded as base64 WebP text modules (snapshot push is
-// UTF-8 only); each option lazy-loads so only the shown one ships.
-const LOADERS: Record<OptionKey, () => Promise<{ src: string; small: string }>> = {
-  a: async () => ({
-    src: (await import("./hero-data/heroA")).heroA,
-    small: (await import("./hero-data/heroASmall")).heroASmall,
-  }),
-  b: async () => ({
-    src: (await import("./hero-data/heroB")).heroB,
-    small: (await import("./hero-data/heroBSmall")).heroBSmall,
-  }),
-  c: async () => ({
-    src: (await import("./hero-data/heroC")).heroC,
-    small: (await import("./hero-data/heroCSmall")).heroCSmall,
-  }),
-};
-
 export function HeroObjectPhoto({
   className = "",
   progressRef,
@@ -45,24 +26,6 @@ export function HeroObjectPhoto({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  const option = useSyncExternalStore<OptionKey>(
-    () => () => {},
-    () => {
-      const param = new URLSearchParams(window.location.search).get("hero");
-      return param === "a" || param === "c" ? param : "b";
-    },
-    () => "b",
-  );
-  const [current, setCurrent] = useState<{ src: string; small: string } | null>(null);
-  useEffect(() => {
-    let live = true;
-    LOADERS[option]().then((data) => {
-      if (live) setCurrent(data);
-    });
-    return () => {
-      live = false;
-    };
-  }, [option]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -108,22 +71,21 @@ export function HeroObjectPhoto({
       io.disconnect();
       window.removeEventListener("pointermove", onPointer);
     };
-  }, [progressRef, current]);
+  }, [progressRef]);
 
   return (
-    <div ref={wrapRef} className={`relative overflow-hidden ${className}`} data-hero-photo={option} aria-hidden="true">
-      {current && (
+    <div ref={wrapRef} className={`relative overflow-hidden ${className}`} data-hero-photo="b" aria-hidden="true">
       <img
         ref={imgRef}
-        src={current.src}
-        srcSet={`${current.small} 768w, ${current.src} 1280w`}
+        src={heroB}
+        srcSet={`${heroBSmall} 768w, ${heroB} 1280w`}
         sizes="(max-width: 1024px) 100vw, 62vw"
         alt=""
         fetchPriority="high"
+        loading="eager"
         decoding="async"
         className="hero-photo-img absolute mix-blend-screen will-change-transform"
       />
-      )}
     </div>
   );
 }
