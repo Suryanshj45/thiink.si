@@ -12,6 +12,7 @@ export const site = {
   contact: "hello@thiink.si",
   nav: [
     { label: "Arena", href: "/arena/" },
+    { label: "Companies", href: "/companies/" },
     { label: "Manifesto", href: "/manifesto/" },
     { label: "Rules", href: "/rules/" },
     { label: "Curriculum", href: "/#curriculum" },
