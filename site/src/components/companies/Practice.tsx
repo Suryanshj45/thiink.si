@@ -1,15 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CompanyQuestion } from "@/content/companies";
+import { pushGrade, readLocalProgress, syncProgress, type Grade } from "@/lib/company-progress";
 
 export function Practice({q}:{q:CompanyQuestion}){
  const [left,setLeft]=useState(q.minutes*60),[running,setRunning]=useState(false),[hints,setHints]=useState(0),
- [showEd,setShowEd]=useState(false),[grade,setGrade]=useState(()=>{try{return localStorage.getItem("thiink-companies-"+q.id)||""}catch{return ""}});
+ [showEd,setShowEd]=useState(false),[gradeOverride,setGrade]=useState<string|null>(null),[synced,setSynced]=useState(false);
+ const storedGrade=useSyncExternalStore(()=>()=>{},()=>readLocalProgress()[q.id]||"",()=>"");
+ const grade=gradeOverride??storedGrade;
  const ref=useRef<ReturnType<typeof setInterval>|null>(null);
  useEffect(()=>{if(!running)return;ref.current=setInterval(()=>setLeft(s=>Math.max(0,s-1)),1000);
   return ()=>{if(ref.current)clearInterval(ref.current)}},[running]);
  const mm=String(Math.floor(left/60)).padStart(2,"0"),ss=String(left%60).padStart(2,"0");
- const save=(g:string)=>{setGrade(g);try{localStorage.setItem("thiink-companies-"+q.id,g)}catch{}};
+ useEffect(()=>{syncProgress().then(r=>setSynced(r.synced))},[]);
+ const save=(g:string)=>{setGrade(g);pushGrade(q.id,g as Grade)};
  return <div className="space-y-6">
   <div className="card flex flex-wrap items-center gap-4 p-5 sm:p-6" aria-label="Practice timer">
    <span className="timer-ring" role="timer" aria-label={`${mm} minutes ${ss} seconds remaining`}>
@@ -38,7 +42,7 @@ export function Practice({q}:{q:CompanyQuestion}){
       <span className="text-sm text-mist">Self-grade:</span>
       {["Nailed it","Partial","Missed"].map(g=><button key={g} aria-pressed={grade===g}
         className={`btn min-h-11 px-4 text-sm ${grade===g?"btn-primary":"btn-secondary"}`} onClick={()=>save(g)}>{g}</button>)}
-      {grade&&<span className="text-sm text-faint">saved on this device</span>}
+      {grade&&<span className="text-sm text-faint">{synced?"saved to your account":"saved on this device — sign in to sync"}</span>}
      </div>
     </div>}
   </section>

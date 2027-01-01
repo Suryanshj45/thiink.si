@@ -44,7 +44,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ compan
             <Chip>{c.sources.length} public sources</Chip>
           </div>
           <div className="flex flex-wrap gap-3 pt-6">
-            {qs[0] && <Link href={`/companies/question/${qs[0].id}/`} className="btn btn-primary btn-shine">Start mock</Link>}
+            <Link href={`/companies/mock/?company=${c.slug}`} className="btn btn-primary btn-shine">Start mock loop</Link>
             <a href="#questions" className="btn btn-secondary">Browse questions</a>
             <a href="#sources" className="btn btn-ghost">Source evidence</a>
           </div>

@@ -47,6 +47,13 @@ export function Explorer({ fixedCompany }: { fixedCompany?: string }) {
   const page = pageOverride ?? initialPage;
   const topRef = useRef<HTMLElement>(null);
 
+  const matches = (q: typeof companyQuestions[number], skip?: string) =>
+    (skip==="company"||company==="all"||q.company===company)&&(skip==="role"||role==="all"||q.role===role)&&
+    (skip==="topic"||topic==="all"||q.topic===topic)&&(skip==="difficulty"||diff==="all"||q.difficulty===diff)&&
+    (skip==="type"||type==="all"||q.type===type)&&(skip==="recency"||rec==="all"||q.recency===rec)&&
+    (q.title+" "+q.prompt).toLowerCase().includes(query.toLowerCase());
+  const facet = (k:"company"|"role"|"topic"|"difficulty"|"type"|"recency", v:string) =>
+    companyQuestions.filter(q=>matches(q,k)&&q[k]===v).length;
   const list = useMemo(() => companyQuestions.filter(q =>
     (company === "all" || q.company === company) && (role === "all" || q.role === role) && (topic === "all" || q.topic === topic) &&
     (diff === "all" || q.difficulty === diff) && (type === "all" || q.type === type) && (rec === "all" || q.recency === rec) &&
@@ -79,12 +86,12 @@ export function Explorer({ fixedCompany }: { fixedCompany?: string }) {
           <span className="eyebrow">Search</span>
           <input aria-label="Search questions" placeholder="Search the bank…" value={query} onChange={e => { setQuery(e.target.value); resetPage(); }} className={`${sel} mt-2`} />
         </label>
-        {!fixedCompany && <label className="block"><span className="eyebrow">Company</span><select aria-label="Company" className={`${sel} mt-2`} value={company} onChange={e => { setCompany(e.target.value); resetPage(); }}><option value="all">All companies</option>{companies.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}
-        <label className="block"><span className="eyebrow">Role</span><select aria-label="Role" className={`${sel} mt-2`} value={role} onChange={e => { setRole(e.target.value); resetPage(); }}><option value="all">All roles</option>{uniq("role").map(v => <option key={v}>{v}</option>)}</select></label>
-        <label className="block"><span className="eyebrow">Topic</span><select aria-label="Topic" className={`${sel} mt-2`} value={topic} onChange={e => { setTopic(e.target.value); resetPage(); }}><option value="all">All topics</option>{uniq("topic").map(v => <option key={v}>{v}</option>)}</select></label>
-        <label className="block"><span className="eyebrow">Difficulty</span><select aria-label="Difficulty" className={`${sel} mt-2`} value={diff} onChange={e => { setDiff(e.target.value); resetPage(); }}><option value="all">Any difficulty</option>{uniq("difficulty").map(v => <option key={v}>{v}</option>)}</select></label>
-        <label className="block"><span className="eyebrow">Type</span><select aria-label="Type" className={`${sel} mt-2`} value={type} onChange={e => { setType(e.target.value); resetPage(); }}><option value="all">Any type</option>{uniq("type").map(v => <option key={v}>{v}</option>)}</select></label>
-        <label className="block"><span className="eyebrow">Recency</span><select aria-label="Recency" className={`${sel} mt-2`} value={rec} onChange={e => { setRec(e.target.value); resetPage(); }}><option value="all">Any recency</option>{uniq("recency").map(v => <option key={v}>{v}</option>)}</select></label>
+        {!fixedCompany && <label className="block"><span className="eyebrow">Company</span><select aria-label="Company" className={`${sel} mt-2`} value={company} onChange={e => { setCompany(e.target.value); resetPage(); }}><option value="all">All companies</option>{companies.map(c => <option key={c.slug} value={c.slug}>{c.name} ({facet("company",c.slug)})</option>)}</select></label>}
+        <label className="block"><span className="eyebrow">Role</span><select aria-label="Role" className={`${sel} mt-2`} value={role} onChange={e => { setRole(e.target.value); resetPage(); }}><option value="all">All roles</option>{uniq("role").map(v => <option key={v} value={v}>{v} ({facet("role",v)})</option>)}</select></label>
+        <label className="block"><span className="eyebrow">Topic</span><select aria-label="Topic" className={`${sel} mt-2`} value={topic} onChange={e => { setTopic(e.target.value); resetPage(); }}><option value="all">All topics</option>{uniq("topic").map(v => <option key={v} value={v}>{v} ({facet("topic",v)})</option>)}</select></label>
+        <label className="block"><span className="eyebrow">Difficulty</span><select aria-label="Difficulty" className={`${sel} mt-2`} value={diff} onChange={e => { setDiff(e.target.value); resetPage(); }}><option value="all">Any difficulty</option>{uniq("difficulty").map(v => <option key={v} value={v}>{v} ({facet("difficulty",v)})</option>)}</select></label>
+        <label className="block"><span className="eyebrow">Type</span><select aria-label="Type" className={`${sel} mt-2`} value={type} onChange={e => { setType(e.target.value); resetPage(); }}><option value="all">Any type</option>{uniq("type").map(v => <option key={v} value={v}>{v} ({facet("type",v)})</option>)}</select></label>
+        <label className="block"><span className="eyebrow">Recency</span><select aria-label="Recency" className={`${sel} mt-2`} value={rec} onChange={e => { setRec(e.target.value); resetPage(); }}><option value="all">Any recency</option>{uniq("recency").map(v => <option key={v} value={v}>{v} ({facet("recency",v)})</option>)}</select></label>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/[0.07] pt-4">
         <p className="text-sm text-faint" role="status">

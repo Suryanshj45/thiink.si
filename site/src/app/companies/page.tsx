@@ -8,7 +8,7 @@ import { Reveal } from "@/components/Reveal";
 import { CountUp } from "@/components/Motion";
 import { Explorer } from "@/components/companies/Explorer";
 import { CompanyMark, TrademarkDisclaimer } from "@/components/companies/CompanyMark";
-import { LoopVisual } from "@/components/companies/LoopVisual";
+import { Analytics } from "@/components/companies/Analytics";
 import { companies, companyQuestions } from "@/content/companies";
 import { site } from "@/content/site";
 
@@ -42,10 +42,15 @@ export default function CompaniesPage() {
             <a href="#bank" className="btn btn-primary btn-shine">Open the question bank</a>
             <a href="#loops" className="btn btn-secondary">Choose your loop</a>
           </div>
-          <div className="loop-hero-band"><LoopVisual /></div>
+          <figure className="loop-hero-band">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/companies/loop-hero.webp" alt="Five nested glass and titanium rings threaded by an amber filament — the interview loop, drawn as an object" width={2048} height={1152} fetchPriority="high" className="loop-hero-img" />
+            <figcaption className="loop-visual-caption"><span>Screen</span><span>ML coding</span><span>System design</span><span>Case</span><span>Bar raiser</span></figcaption>
+          </figure>
           <nav aria-label="On this page" className="mini-toc mt-8">
             <a href="#loops">Loops</a>
             <a href="#bank">Question bank</a>
+            <a href="#progress">Where you stand</a>
             <a href="#method">How this is built</a>
           </nav>
         </PageHero>
@@ -104,6 +109,8 @@ export default function CompaniesPage() {
             <div className="mt-10"><Explorer /></div>
           </section>
         </Reveal>
+
+        <Reveal><div id="progress" className="scroll-mt-28"><Analytics /></div></Reveal>
 
         <Reveal>
           <section id="method" className="paper paper-sheet mt-20 scroll-mt-28 rounded-[1.5rem] p-7 sm:p-12" aria-labelledby="method-heading">
