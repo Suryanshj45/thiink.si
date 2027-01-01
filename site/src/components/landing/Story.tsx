@@ -12,27 +12,27 @@ const scoring = [
   ["Live defence", "1,000", "Top finishers explain and adapt live."],
 ] as const;
 
-export function BaselineBeat() {
+export function RoundBeat() {
   return (
-    <section id="baseline" className="scroll-mt-20 py-20 sm:py-28">
+    <section id="round-1" className="scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
-          <p className="eyebrow">Round 1 · Break the AI · Calibration opener</p>
+          <p className="eyebrow">Round 1 · Foundations of Judgment · Training opener</p>
           <div className="mt-8 flex flex-wrap items-baseline gap-x-6">
-            <CountUp to={6257} className="display-loud depth-number inline-block text-snow" />
-            <span className="font-serif text-4xl text-faint sm:text-6xl">/ 7,500</span>
+            <CountUp to={9500} className="display-loud depth-number inline-block text-snow" />
+            <span className="font-serif text-4xl text-faint sm:text-6xl">points</span>
           </div>
           <h2 className="display-section mt-6 max-w-4xl">
-            <SplitWords parts={[{ text: "The machine’s score." }, { text: "Published before you start.", className: "text-fog" }]} />
+            <SplitWords parts={[{ text: "Five tasks." }, { text: "One training ground.", className: "text-fog" }]} />
           </h2>
           <div className="mt-10 h-1.5 max-w-3xl overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-            <div className="baseline-bar h-full w-[83%] rounded-full bg-duo" />
+            <div className="baseline-bar h-full w-full rounded-full bg-duo" />
           </div>
-          <p className="mt-3 font-mono text-xs tracking-wide text-faint">AI-ONLY BASELINE · 83% OF TASK POINTS</p>
+          <p className="mt-3 font-mono text-xs tracking-wide text-faint">TASKS 7,500 · DECISION LOG 1,000 · LIVE DEFENCE 1,000</p>
           <p className="lead-lg mt-8 max-w-3xl text-fog">
-            A hardened AI-only run scored 83%. We publish it instead of
-            pretending the problems are AI-proof. Match the machine —
-            then explain what it missed.
+            Counterexamples, eval design, verifier gaming, spec audit and
+            failure classification — the judgment foundations every later
+            ML round builds on. Solve, log your decisions, defend them live.
           </p>
         </Reveal>
 
@@ -70,9 +70,9 @@ export function BaselineBeat() {
 }
 
 const honesty: [string, string][] = [
-  ["We publish", "Baseline, rubric and editorial — before and after every round."],
+  ["We publish", "Rules, rubric and editorial — before and after every round."],
   ["AI is allowed", "Openly, and declared. Pretending otherwise trains the wrong skill."],
-  ["We never claim", "“AI-proof” problems or job guarantees. Not proven, not said."],
+  ["We never claim", "Job guarantees or proven hiring signal. Not proven, not said."],
   ["You keep", "Decision log, upsolve queue, topic mastery that compounds."],
 ];
 
@@ -107,7 +107,7 @@ export function Honesty() {
           <div className="landing-edge w-full">
             <p className="eyebrow">Why trust the score</p>
             <h2 className="display-section mt-5 max-w-4xl">
-              <SplitWords parts={[{ text: "No AI-proof claims." }, { text: "No job guarantees.", className: "text-fog" }]} />
+              <SplitWords parts={[{ text: "Honest scoring." }, { text: "No job guarantees.", className: "text-fog" }]} />
             </h2>
             <dl
               ref={trackRef}

@@ -6,7 +6,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const checks = [
   ["src/components/arena/ProblemStatement.tsx", "max-w-[880px] text-[1.0625rem] leading-[1.8]"],
   ["src/components/arena/ContestWorkspace.tsx", "xl:grid-cols-[216px_minmax(0,880px)_288px]"],
-  ["src/components/arena/ContestWorkspace.tsx", "Scoring &amp; AI baseline"],
+  ["src/components/arena/ContestWorkspace.tsx", "Scoring &amp; decision log"],
   ["src/app/round/solve/SolveRoom.tsx", "<details"],
 ];
 let failed = false;

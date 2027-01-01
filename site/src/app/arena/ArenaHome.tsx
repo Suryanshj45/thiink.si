@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Loading, Notice, SecondaryButton, primaryLinkClass, secondaryLinkClass } from "@/components/arena/form";
 import {
   PHASE_LABELS,
+  displayRoundTitle,
   formatRelative,
   formatWhen,
   plural,
@@ -20,7 +21,11 @@ import { Chip } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { supabase } from "@/lib/supabase";
 
-const loadRounds = () => unwrap(supabase().rpc("list_rounds")) as Promise<RoundListItem[]>;
+const loadRounds = async () =>
+  ((await unwrap(supabase().rpc("list_rounds"))) as RoundListItem[]).map((r) => ({
+    ...r,
+    title: displayRoundTitle(r.id, r.title),
+  }));
 
 export function ArenaHome() {
   const session = useSession();
@@ -62,8 +67,8 @@ export function ArenaHome() {
         <ol className="grid gap-3 sm:grid-cols-3">
           {[
             {
-              title: "1. Register and see the baseline",
-              text: "We publish the AI-only score before solving opens, so you know exactly what the machine achieved alone.",
+              title: "1. Register and read the round",
+              text: "Each round states its theme, rules, scoring and schedule up front, so you know exactly what you are training.",
             },
             {
               title: "2. Solve and log decisions",
@@ -71,7 +76,7 @@ export function ArenaHome() {
             },
             {
               title: "3. Defend, then read the editorial",
-              text: "Top finishers defend live. Final standings and an editorial show where humans matched, beat or fell short of the baseline.",
+              text: "Top finishers defend live. Final standings and a teaching editorial show what each problem was training and how to upsolve it.",
             },
           ].map((step) => (
             <li key={step.title} className="card card-hover p-5">
@@ -86,7 +91,7 @@ export function ArenaHome() {
         <div className="mt-4 grid gap-4 text-sm leading-relaxed text-fog sm:grid-cols-3">
           <p><strong className="text-snow">Tasks — 7,500.</strong> Five Round 1 tasks, checked offline against sealed criteria. In-platform verdicts are provisional.</p>
           <p><strong className="text-snow">Decision log — 1,000.</strong> Required for top-10 eligibility. We score judgment and verification, not just the final artefact.</p>
-          <p><strong className="text-snow">Live defence — 1,000.</strong> Top finishers explain and adapt. Speed-to-baseline is a badge and tiebreak, not the whole game.</p>
+          <p><strong className="text-snow">Live defence — 1,000.</strong> Top finishers explain and adapt their solutions live, under follow-up questions.</p>
         </div>
       </section></Reveal>
     </div>
@@ -99,7 +104,7 @@ function RoundSections({ rounds, now }: { rounds: RoundListItem[]; now: number }
       <section className="card card-hover mount-fade max-w-2xl space-y-3 p-6 sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-snow">Registration opens 7 January</h2>
         <p className="text-fog">
-          Round 1 tasks and the AI baseline are ready. Create an account now so registration is one tap
+          Round 1 tasks are ready. Create an account now so registration is one tap
           when it opens; solving starts 9 January at 10:00 IST.
         </p>
       </section>
@@ -171,9 +176,9 @@ function RoundCard({ round, now, live }: { round: RoundListItem; now: number; li
           ? `Solve round ${formatWhen(round.solve_starts_at)}${starts !== null && now > 0 && starts > now ? ` (${formatRelative(starts - now)})` : ""}${ends !== null && live && now > 0 ? ` · ends ${formatRelative(ends - now)}` : ""}`
           : isZero
             ? `Problem setting closes ${formatWhen(round.setting_closes_at)}`
-            : "Solve date announced after the gauntlet"}
+            : "Solve date announced after problem review"}
         {" · "}
-        {plural(round.solvers, isZero ? "checker" : "solver")} · {plural(round.survivors, "gauntlet survivor")}
+        {plural(round.solvers, isZero ? "checker" : "solver")} · {plural(round.survivors, "reviewed problem")}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-3">

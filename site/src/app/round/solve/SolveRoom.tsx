@@ -208,7 +208,7 @@ function NotStarted({
         </p>
       ) : (
         <p className="text-fog">
-          The solve date is announced once the problems survive the model gauntlet. Problems stay sealed until the
+          The solve date is announced once problem review finishes. Problems stay sealed until the
           round starts.
         </p>
       )}
@@ -239,7 +239,7 @@ function FairPlayNotice({ aiAllowed }: { aiAllowed: boolean }) {
     return (
       <Notice tone="info">
         AI-allowed research round: AI tools are allowed — declare the models and tools you used in your decision log
-        (required for top-10 eligibility). You are scored against a published AI-only baseline. The in-platform
+        (required for top-10 eligibility). Final scoring is offline. The in-platform
         verdict and standings are provisional: almost every submission shows &ldquo;wrong&rdquo; here, and final
         scoring is by the published checker after the window closes. Your last submission per problem counts.
         Paste, copy and tab-switch events are recorded as process evidence.
@@ -358,7 +358,7 @@ function Problems({
     return (
       <div className="pt-5">
         <Notice tone="info">
-          No problems are in this round yet. The organizer adds the gauntlet survivors before solving opens.
+          No problems are in this round yet. The organizer adds the reviewed problems before solving opens.
         </Notice>
       </div>
     );

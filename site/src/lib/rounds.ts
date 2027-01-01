@@ -14,7 +14,7 @@ export type RoundOverview = {
   title: string;
   kind: RoundKind;
   phase: Phase;
-  /** AI-allowed research round: AI tools allowed, offline scoring vs an AI baseline. */
+  /** AI tools allowed in this round; declared in the decision log. */
   ai_allowed: boolean;
   setting_closes_at: string;
   solve_starts_at: string | null;
@@ -37,6 +37,16 @@ export type RoundOverview = {
   my_problem_count: number;
   server_now: string;
 };
+
+/**
+ * Public display title. Round 1 was renamed when AI benchmarking was
+ * removed from the product framing (2027-01-02); the database title is
+ * unchanged until an organizer edits it in the admin console, so the
+ * site overrides it everywhere a round title is shown.
+ */
+export function displayRoundTitle(id: number, title: string): string {
+  return id === 2 && title === "Break the AI" ? "Foundations of Judgment" : title;
+}
 
 /** Round id from a `?id=` param, or null. */
 export function parseRoundId(raw: string | null): number | null {
@@ -109,7 +119,7 @@ export type ProblemStat = {
 export const PHASE_LABELS: Record<Phase, string> = {
   draft: "Draft",
   setting: "Problem setting",
-  gauntlet: "Model gauntlet",
+  gauntlet: "Problem review",
   checking: "Human check",
   solving: "Solve round",
   finished: "Finished",
@@ -163,7 +173,7 @@ const messages: Record<string, string> = {
   not_available_yet: "That isn't available until the round finishes.",
   letter_invalid: "Use a single capital letter, A to Z.",
   letter_taken: "Another problem already has that letter in this round.",
-  not_a_survivor: "Only active problems that survived the model gauntlet can join the solve round.",
+  not_a_survivor: "Only active problems that passed review can join the solve round.",
   points_invalid: "Give the problem a positive number of points.",
   registration_not_open: "Registration hasn't opened yet for this round.",
   schedule_order_invalid: "Schedule times must run in order: announce, registration, solve, defence, editorial/results.",
@@ -211,7 +221,8 @@ export async function unwrap<T>(
 /** The round plus `offsetMs`: add it to `Date.now()` to get the database clock. */
 export async function fetchRoundOverview(id: number): Promise<{ round: RoundOverview; offsetMs: number }> {
   const sent = Date.now();
-  const round = (await unwrap(supabase().rpc("get_round_overview", { p_round_id: id }))) as unknown as RoundOverview;
+  const raw = (await unwrap(supabase().rpc("get_round_overview", { p_round_id: id }))) as unknown as RoundOverview;
+  const round = { ...raw, title: displayRoundTitle(raw.id, raw.title) };
   const received = Date.now();
   return { round, offsetMs: Date.parse(round.server_now) - (sent + received) / 2 };
 }

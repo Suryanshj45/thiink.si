@@ -5,10 +5,14 @@ import { useRouter } from "next/navigation";
 import { AdminGate } from "@/components/arena/admin/AdminGate";
 import { RoundForm } from "@/components/arena/admin/RoundForm";
 import { Loading, Notice, Panel, SecondaryButton } from "@/components/arena/form";
-import { adminRoundPath, formatWhen, PHASE_LABELS, plural, unwrap, useLoad, type Phase } from "@/lib/rounds";
+import { adminRoundPath, displayRoundTitle, formatWhen, PHASE_LABELS, plural, unwrap, useLoad, type Phase, type RoundListItem } from "@/lib/rounds";
 import { supabase } from "@/lib/supabase";
 
-const loadRounds = () => unwrap(supabase().rpc("list_rounds"));
+const loadRounds = async () =>
+  ((await unwrap(supabase().rpc("list_rounds"))) as RoundListItem[]).map((r) => ({
+    ...r,
+    title: displayRoundTitle(r.id, r.title),
+  }));
 
 export function AdminHome() {
   return (
@@ -68,7 +72,7 @@ function Console() {
                   ? ` · Solve ${formatWhen(r.solve_starts_at)} → ${formatWhen(r.solve_ends_at)}`
                   : " · No solve window set"}{" "}
                 · {plural(r.setters, "setter")} · {plural(r.solvers, "solver")} ·{" "}
-                {plural(r.problems_submitted, "problem")} · {plural(r.survivors, "survivor")}
+                {plural(r.problems_submitted, "problem")} · {plural(r.survivors, "reviewed problem")}
               </p>
               {r.problems_submitted === 0 && (
                 <p className="mt-2 text-sm text-human">
@@ -88,7 +92,7 @@ function Console() {
         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">Organizer console</p>
         <h1 className="text-3xl font-semibold tracking-tight text-snow sm:text-4xl">Rounds</h1>
         <p className="max-w-2xl text-fog">
-          Create a round, move it through its phases, log the model gauntlet and assign human checkers.
+          Create a round, move it through its phases, review problems and assign human checkers.
           Draft rounds are listed here for organizers only — contestants cannot see them until you move
           them out of draft.
         </p>

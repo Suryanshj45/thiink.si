@@ -39,7 +39,7 @@ update public.profiles set is_admin = true where lower(handle) = lower('your_han
 |---|---|---|
 | `draft` | Hidden from everyone except admins | Admin sets dates |
 | `setting` | Setters register and submit up to `max_problems_per_setter` problems until `setting_closes_at` | Setters |
-| `gauntlet` | Admin runs every problem against 3+ models, 3 tries each, and logs each try | Admin |
+| `gauntlet` | Retired Round Zero review phase (historical; rated rounds use organizer review, no model benchmarking) | Admin |
 | `checking` | Round zero only. Each survivor gets 3 human checkers (never its setter), each with `check_minutes` (default 120) once they start | Checkers |
 | `solving` | Rated rounds. Released problems (with a letter) are open between `solve_starts_at` and `solve_ends_at` | Solvers |
 | `finished` | Standings frozen; setter names revealed through `get_problem_stats` | — |
@@ -161,4 +161,4 @@ before the round starts. Alt text is required; keep it brief so it does not
 hand a text model the problem.
 
 
-Migration `0004` adds `rounds.ai_allowed` (default false): AI-allowed research rounds permit declared AI tools with offline scoring against a published AI-only baseline; classic rounds keep the no-AI rule. `list_rounds`/`get_round_overview` expose the flag; `admin_create_round`/`admin_update_round` accept `p_ai_allowed`.
+Migration `0004` adds `rounds.ai_allowed` (default false): AI-allowed rounds permit declared AI tools with offline scoring on tasks, decision log and live defence (AI benchmarking removed 2027-01-02; migration 0007 drops the gauntlet-survivor lettering gate); classic rounds keep the no-AI rule. `list_rounds`/`get_round_overview` expose the flag; `admin_create_round`/`admin_update_round` accept `p_ai_allowed`.

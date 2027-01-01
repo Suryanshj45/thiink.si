@@ -24,7 +24,8 @@
     "check:landing-redesign": "node scripts/check-landing-redesign.mjs",
     "check:sitewide-motion": "node scripts/check-sitewide-motion.mjs",
     "check:setter-console": "node scripts/check-setter-console.mjs",
-    "check:companies": "node scripts/check-companies.mjs"
+    "check:companies": "node scripts/check-companies.mjs",
+    "check:no-ai-benchmarking": "node scripts/check-no-ai-benchmarking.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

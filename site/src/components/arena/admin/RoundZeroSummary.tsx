@@ -5,17 +5,17 @@ const DECISIONS: Record<RoundZeroSummary["decision"], { label: string; tone: str
   go: {
     label: "Go",
     tone: "border-machine/50 text-machine",
-    detail: "5 or more validated survivors from 3 or more different setters.",
+    detail: "5 or more validated problems from 3 or more different setters.",
   },
   rerun: {
     label: "Rerun once",
     tone: "border-human/50 text-human",
-    detail: "3 or more validated survivors, but not yet 5 from 3 different setters.",
+    detail: "3 or more validated problems, but not yet 5 from 3 different setters.",
   },
   kill: {
     label: "Kill",
     tone: "border-danger/40 text-danger",
-    detail: "2 or fewer validated survivors.",
+    detail: "2 or fewer validated problems.",
   },
 };
 
@@ -25,16 +25,16 @@ export function RoundZeroSummaryPanel({ summary }: { summary: RoundZeroSummary }
   const rows: [string, number, boolean?][] = [
     ["Problems submitted", summary.submitted],
     ["Invalid", summary.invalid],
-    ["Not through the gauntlet yet", summary.untested],
-    ["Survivors (every model failed every try)", summary.survivors],
+    ["Not through review yet", summary.untested],
+    ["Passed review", summary.survivors],
     ["Near misses (exactly 1 correct try)", summary.near_misses],
     ["Dropped (2 or more correct tries)", summary.dropped],
-    ["Validated survivors", summary.validated, true],
+    ["Validated problems", summary.validated, true],
     ["Different setters behind them", summary.validated_setters, true],
     ["Checks still open", summary.open_checks],
   ];
   const pending = [
-    summary.untested > 0 && `${plural(summary.untested, "problem")} still ${summary.untested === 1 ? "needs" : "need"} the gauntlet`,
+    summary.untested > 0 && `${plural(summary.untested, "problem")} still ${summary.untested === 1 ? "needs" : "need"} review`,
     summary.open_checks > 0 && `${plural(summary.open_checks, "check")} ${summary.open_checks === 1 ? "is" : "are"} still open`,
   ].filter(Boolean);
 

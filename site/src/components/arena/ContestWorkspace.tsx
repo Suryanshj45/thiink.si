@@ -363,30 +363,10 @@ export function RoundFacts({ round }: { round: RoundOverview }) {
         ))}
       </dl>
       {round.ai_allowed && (
-        <details className="group mt-5 text-sm leading-6 text-fog"><summary className="cursor-pointer list-none text-snow/85 marker:hidden hover:text-snow focus-visible:outline-2 focus-visible:outline-machine">Scoring &amp; AI baseline <span aria-hidden className="text-fog group-open:hidden">+</span><span aria-hidden className="hidden text-fog group-open:inline">−</span></summary><div className="mt-3 space-y-3">
-          {round.id === 2 ? (
-            <div>
-              <p className="flex items-baseline justify-between gap-2">
-                <span className="font-medium text-snow">AI baseline</span>
-                <span className="font-mono text-xs tabular-nums text-fog">6,257 / 7,500 · 83%</span>
-              </p>
-              <div
-                role="img"
-                aria-label="AI-only baseline scored 6,257 of 7,500 task points, 83 percent. Published honestly; not AI-proof."
-                className="relative mt-2 h-1 overflow-hidden rounded-full bg-white/[0.08]"
-              >
-                <div className="h-full rounded-full bg-snow/55" style={{ width: "83.4%" }} />
-              </div>
-              <p className="mt-1.5">Published honestly — not AI-proof. Plus decision log 1,000 and live defence 1,000.</p>
-            </div>
-          ) : (
-            <p>
-              <span className="font-medium text-snow">AI baseline:</span> published before solving — not AI-proof.
-            </p>
-          )}
+        <details className="group mt-5 text-sm leading-6 text-fog"><summary className="cursor-pointer list-none text-snow/85 marker:hidden hover:text-snow focus-visible:outline-2 focus-visible:outline-machine">Scoring &amp; decision log <span aria-hidden className="text-fog group-open:hidden">+</span><span aria-hidden className="hidden text-fog group-open:inline">−</span></summary><div className="mt-3 space-y-3">
           <p>
-            <span className="font-medium text-snow">Scoring:</span> offline by the published checker.
-            In-platform verdicts are provisional; your last submission per problem counts.
+            <span className="font-medium text-snow">Scoring:</span> tasks, decision log and live defence,
+            scored offline by the published checker and rubric.
           </p>
           <p>
             <span className="font-medium text-snow">Decision log</span> required for top-10 eligibility —

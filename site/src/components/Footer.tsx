@@ -9,7 +9,7 @@ export function Footer() {
         <div>
           <Wordmark className="text-3xl" />
           <p className="mt-3 font-serif text-xl italic text-fog">Critical thinking for the superintelligence era.</p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-fog">A research company working on the problems of the superintelligence era. The Arena is our community training ground — rated ML + core-maths contests measured against a published AI baseline. No job guarantees.</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-fog">A research company working on the problems of the superintelligence era. The Arena is our community training ground — rated ML + core-maths contests with teaching editorials. No job guarantees.</p>
         </div>
         <div className="grid grid-cols-2 gap-x-16 gap-y-3 text-sm sm:flex sm:gap-16">
           <ul className="space-y-1" aria-label="Explore">

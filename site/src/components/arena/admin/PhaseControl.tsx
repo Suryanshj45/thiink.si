@@ -11,11 +11,11 @@ const step = (id: Phase, detail: string): PhaseStep => ({ id, label: PHASE_LABEL
 
 const DRAFT = step("draft", "Hidden from everyone but organizers.");
 const SETTING = step("setting", "Listed publicly. People register, and setters submit until setting closes.");
-const GAUNTLET = step("gauntlet", "Submissions are closed while you log every model try.");
+const GAUNTLET = step("gauntlet", "Submissions are closed while organizers review the problems.");
 const FINISHED = step("finished", "Results are final.");
 
 const STEPS: Record<RoundKind, PhaseStep[]> = {
-  round_zero: [DRAFT, SETTING, GAUNTLET, step("checking", "Each checker gets a timed attempt at their assigned survivors."), FINISHED],
+  round_zero: [DRAFT, SETTING, GAUNTLET, step("checking", "Each checker gets a timed attempt at their assigned problems."), FINISHED],
   rated: [DRAFT, SETTING, GAUNTLET, step("solving", "Released problems open to solvers during the solve window."), FINISHED],
 };
 

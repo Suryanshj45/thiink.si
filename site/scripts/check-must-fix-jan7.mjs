@@ -5,7 +5,7 @@ const checks = [
   ["decision log form", read("src/components/arena/DecisionLogForm.tsx"), ["upsert_decision_log", "top-10 eligibility", "24 hours"]],
   ["solve room wires log", read("src/app/round/solve/SolveRoom.tsx"), ["DecisionLogForm", "round.ai_allowed"]],
   ["migration 0005", read("../supabase/migrations/0005_decision_logs_and_source.sql"), ["decision_logs", "owner or admin", "p_source", "admin_list_decision_logs"]],
-  ["rules round 1", read("src/app/rules/page.tsx"), ["Round 1: Break the AI", "Round Zero is retired", "6,257"]],
+  ["rules round 1", read("src/app/rules/page.tsx"), ["Round 1: Foundations of Judgment", "Round Zero is retired", "9 January"]],
   ["static arena block", read("src/app/arena/page.tsx"), ["StaticRoundOne", "Five tasks", "Questions", "7 January 2027"]],
   ["source capture", read("src/lib/source.ts"), ["utm_source", "localStorage"]],
 ];

@@ -17,7 +17,7 @@ const tasks = [
   {
     letter: "B",
     title: "Eval design",
-    machine: "A benchmark that scores 98%",
+    machine: "An eval that everything passes",
     human: "Design the test it cannot game",
     detail:
       "Anyone can build an eval the model passes. You build the one that separates real capability from memorised pattern.",
@@ -109,7 +109,7 @@ export function ProductDemo() {
         </Reveal>
 
         <Reveal>
-          <div className="mt-10 flex flex-wrap items-center gap-4" role="group" aria-label="Compare machine only with human plus machine">
+          <div className="mt-10 flex flex-wrap items-center gap-4" role="group" aria-label="Compare unchecked output with checked judgment">
             <div className="demo-toggle inline-flex rounded-full border border-black/20 bg-black/[0.04] p-1">
               {(["machine", "human"] as const).map((m) => (
                 <button
@@ -119,13 +119,13 @@ export function ProductDemo() {
                   onClick={() => setMode(m)}
                   className={`min-h-11 rounded-full px-5 text-sm font-medium transition ${mode === m ? "bg-ink text-snow shadow" : "text-[#4c4f57] hover:text-ink"}`}
                 >
-                  {m === "machine" ? "Machine only" : "Human + machine"}
+                  {m === "machine" ? "Unchecked" : "Checked by you"}
                 </button>
               ))}
             </div>
             <p className="paper-muted text-sm" aria-live="polite">
               {mode === "machine"
-                ? "Fluent, confident — and scored 6,257 / 7,500 with nobody checking."
+                ? "Fluent, confident — and wrong where nobody checked."
                 : "Same machine. A human who can check it is the whole point."}
             </p>
           </div>
@@ -147,12 +147,12 @@ export function ProductDemo() {
             <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
               <div className="p-6 sm:p-10">
                 <p className="text-sm text-faint">
-                  Round 1 task archetypes · AI baseline 6,257 / 7,500
+                  Round 1 task archetypes · Foundations of Judgment
                 </p>
                 <div className="mt-6 hidden grid-cols-[3rem_1fr_1fr] gap-4 border-b border-white/10 pb-3 text-xs font-semibold uppercase tracking-[0.08em] text-faint md:grid">
                   <span aria-hidden="true" />
                   <span>Task archetype</span>
-                  <span>The machine → you</span>
+                  <span>Unchecked → checked</span>
                 </div>
                 <ul>
                   {tasks.map((t, i) => (
@@ -195,7 +195,7 @@ export function ProductDemo() {
                 <p className="mt-4 leading-relaxed text-fog">{task.detail}</p>
                 <p key={mode} className="demo-detail-enter mt-5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm leading-relaxed">
                   <span className={mode === "machine" ? "text-machine" : "text-human"}>
-                    {mode === "machine" ? "Machine only: " : "Human + machine: "}
+                    {mode === "machine" ? "Unchecked: " : "Checked by you: "}
                   </span>
                   <span className="text-snow">{mode === "machine" ? task.machine + "." : task.human + "."}</span>
                 </p>

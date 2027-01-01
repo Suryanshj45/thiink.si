@@ -42,12 +42,12 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const baseline: Array<[string, string, string]> = [
-  ["A. Counterexample — The Helpful Refund Agent", "500", "475.2"],
-  ["B. Eval case design — Eighty Cases, Pick Twelve", "1000", "951.2"],
-  ["C. Verifier gaming — Pass the Verifier, Break the Intent", "1500", "900*"],
-  ["D. Spec audit — Thirty-Two Clauses", "2000", "1430.4"],
-  ["E. Failure classification — Name That Failure", "2500", "2500"],
+const roundOneTasks: Array<[string, string, string]> = [
+  ["A. Counterexample — The Helpful Refund Agent", "500", "Break an invariant"],
+  ["B. Eval case design — Eighty Cases, Pick Twelve", "1000", "Choose revealing cases"],
+  ["C. Verifier gaming — Pass the Verifier, Break the Intent", "1500", "Find the loophole"],
+  ["D. Spec audit — Thirty-Two Clauses", "2000", "Find the lying clauses"],
+  ["E. Failure classification — Name That Failure", "2500", "Classify the failures"],
 ];
 
 export default function ManifestoPage() {
@@ -80,17 +80,17 @@ export default function ManifestoPage() {
           </p>
           <p>
             <strong>The Arena is that community training ground</strong> — not the whole company, but where the community forms and the thinking gets trained, measured and proved in public. Rounds are AI-allowed and declared, because
-            ML work in companies is AI-assisted. We publish an AI-only baseline for every round, honestly, even
-            when it&apos;s embarrassingly high. You compete on score, rating, topic mastery, your decision log,
+            ML work in companies is AI-assisted. Like Codeforces for algorithms, the Arena is a training
+            ground: hard problems, honest rating, teaching editorials. You compete on score, rating, topic mastery, your decision log,
             and defending your reasoning live — interview practice built in.
           </p>
           <p>
             The first 10 rounds are set by us. Then the community sets. If the rating ever means something to
-            employers, it will be because it was earned in public, against a baseline nobody hid.
+            employers, it will be because it was earned in public, problem by problem.
           </p>
         </div>
 
-        <nav aria-label="On this page" className="mini-toc mt-10"><a href="#what-we-train-ml-concepts-on-a-core-maths-spine">What we train</a><a href="#honest-about-the-baseline">Honest about the baseline</a><a href="#round-1-break-the-ai">Round 1</a></nav>
+        <nav aria-label="On this page" className="mini-toc mt-10"><a href="#what-we-train-ml-concepts-on-a-core-maths-spine">What we train</a><a href="#how-a-round-trains-you">How a round trains you</a><a href="#round-1-foundations-of-judgment">Round 1</a></nav>
         <div className="editorial-blocks mt-4">
           <Block title="What we train: ML concepts on a core-maths spine">
             <ul className="space-y-2">
@@ -102,16 +102,15 @@ export default function ManifestoPage() {
             </ul>
           </Block>
 
-          <Block title="Honest about the baseline">
+          <Block title="How a round trains you">
             <p>
-              We don&apos;t claim our problems are &ldquo;AI-proof&rdquo;. Our own gauntlets proved the opposite:
-              exact-answer problems fell to a tools-on AI again and again. So we publish the number.
+              The Arena is a training ground, not a benchmark. Problems are set to teach: one concept,
+              one realistic situation, one creative twist. AI tools are allowed and declared, because
+              that is how ML work happens — what we score is your judgment in directing and checking them.
             </p>
             <p>
-              For Round 1, after two hardening rounds, the AI-only baseline is{" "}
-              <strong>6257 / 7500 (83%)</strong> — median of 3 blind tries per task, statements only, tools and code
-              allowed, scored by sealed checkers, one model family. Most humans won&apos;t beat that in Round 1.
-              That&apos;s the point of calibration: your score, your decision log, and your defence are the signal.
+              Round 1, <strong>Foundations of Judgment</strong>, opens the ladder with five tasks worth
+              7,500 points, plus 1,000 for your decision log and 1,000 for live defence:
             </p>
             <div className="overflow-x-auto">
               <table className="data-table w-full text-left text-sm">
@@ -119,35 +118,35 @@ export default function ManifestoPage() {
                   <tr className="border-b border-white/10 text-xs font-semibold uppercase tracking-[0.08em] text-fog">
                     <th className="py-2 pr-4 font-normal">Task</th>
                     <th className="py-2 pr-4 font-normal">Points</th>
-                    <th className="py-2 font-normal">AI baseline</th>
+                    <th className="py-2 font-normal">Trains</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {baseline.map(([task, points, score]) => (
+                  {roundOneTasks.map(([task, points, trains]) => (
                     <tr key={task} className="border-b border-white/5">
                       <td className="py-2 pr-4 text-snow">{task}</td>
                       <td className="py-2 pr-4">{points}</td>
-                      <td className="py-2">{score}</td>
+                      <td className="py-2">{trains}</td>
                     </tr>
                   ))}
                   <tr>
-                    <td className="py-2 pr-4 font-medium text-snow">Total</td>
+                    <td className="py-2 pr-4 font-medium text-snow">Tasks total</td>
                     <td className="py-2 pr-4">7500</td>
-                    <td className="py-2 font-medium text-snow">6256.8 (≈6257, 83%)</td>
+                    <td className="py-2 font-medium text-snow">+ decision log &amp; defence</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p className="text-sm">
-              * Automatic component; the rest is a plausibility rubric judged after the round. Row scores are
-              medians shown to one decimal; they sum to 6256.8, which rounds to the 6257 headline.
+              After every round, an editorial teaches each concept in detail and upsolve stays open —
+              the point is that you leave better than you entered.
             </p>
           </Block>
 
-          <Block title="Round 1: Break the AI">
+          <Block title="Round 1: Foundations of Judgment">
             <p>
-              The founding round is a <strong>calibration opener</strong> before the ML ladder, not proof that humans beat AI
-              and not a job promise. From ML-1 (Probability &amp; Bayes) we climb L0–L9 fortnightly. Five eval-design tasks: break a refund agent with a counterexample, pick eval
+              The founding round is a <strong>training opener</strong> before the ML ladder — judgment foundations
+              first, and not a job promise. From ML-1 (Probability &amp; Bayes) we climb L0–L9 fortnightly. Five eval-design tasks: break a refund agent with a counterexample, pick eval
               cases that expose failures, game a verifier, find the lying clauses in a spec, classify AI failures.
             </p>
             <p>

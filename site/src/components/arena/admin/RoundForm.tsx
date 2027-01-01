@@ -244,7 +244,7 @@ export function RoundForm({ round, onSaved }: { round?: EditableRound; onSaved: 
         />
         <span>
           <span className="text-snow">AI-allowed research round.</span> Participants may use AI tools, declare them
-          in a decision log, and are scored offline on uplift over a published AI-only baseline. Leave off for
+          in a decision log, and are scored offline on tasks, decision log and live defence. Leave off for
           classic no-AI rounds.
         </span>
       </label>

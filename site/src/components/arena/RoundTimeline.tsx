@@ -46,23 +46,23 @@ function steps(round: TimelineRound, registrationOpensAt?: string | null): Step[
       {
         key: "gauntlet",
         phases: ["gauntlet"],
-        name: "Model gauntlet",
+        name: "Problem review",
         when: "After setting closes",
-        detail: "Every problem against 3+ models, 3 tries each",
+        detail: "Organizers review every submitted problem",
       },
       {
         key: "checking",
         phases: ["checking", "solving"],
         name: "Human check",
         when: `${formatMinutes(round.check_minutes)} per problem`,
-        detail: "3 checkers try each problem that beat every model",
+        detail: "3 checkers try each reviewed problem",
       },
       {
         key: "finished",
         phases: ["finished"],
         name: "Results",
         when: "After the check",
-        detail: "Go, rerun or stop: did enough problems beat SI?",
+        detail: "Go, rerun or stop, based on the check",
       },
     ];
   }
@@ -77,21 +77,13 @@ function steps(round: TimelineRound, registrationOpensAt?: string | null): Step[
       when: registrationWhen(round, registrationOpensAt),
       detail: "Problems are set by the organizers; register as a solver",
     },
-    round.ai_allowed
-      ? {
-          key: "baseline",
-          phases: ["gauntlet", "checking"],
-          name: "AI baseline and checks",
-          when: "Published before solving",
-          detail: "Honest AI-only score to calibrate against — not AI-proof",
-        }
-      : {
-          key: "checks",
-          phases: ["gauntlet", "checking"],
-          name: "Problems and checks",
-          when: "Before solving",
-          detail: "Organizers finalise the problems and checks",
-        },
+    {
+      key: "checks",
+      phases: ["gauntlet", "checking"],
+      name: "Problems and checks",
+      when: "Before solving",
+      detail: "Organizers finalise the problems and checks",
+    },
     {
       key: "solving",
       phases: ["solving"],

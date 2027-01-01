@@ -484,7 +484,7 @@ export function ProblemForm({
       {formError && <Notice tone="error">{formError}</Notice>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <PrimaryButton type="submit" busy={busy} className="sm:w-auto">
-          {busy ? "Submitting…" : "Submit for the gauntlet"}
+          {busy ? "Submitting…" : "Submit for review"}
         </PrimaryButton>
         <p className="text-sm text-fog">
           {used} of {max} used this round
