@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { companies, companyQuestions } from "@/content/companies";
 import { CompanyMark } from "@/components/companies/CompanyMark";
 
@@ -14,6 +14,114 @@ function pageWindow(current: number, total: number): (number | "…")[] {
   let prev = 0;
   for (const p of [...keep].sort((a, b) => a - b)) { if (prev && p - prev > 1) out.push("…"); out.push(p); prev = p; }
   return out;
+}
+
+type FilterOption = { value: string; label: string; count?: number };
+
+/* Premium accessible dropdown replacing the native select element (whose OS
+   chrome, cramped counts-in-label and unstyled chevron broke the theme).
+   Button + listbox: arrows/Home/End move, Enter/Space choose, Esc closes,
+   typeahead jumps, counts sit right-aligned, zero-count options disable,
+   panel flips to right-align near the viewport edge. */
+function FilterSelect({ label, value, options, onChange }: {
+  label: string; value: string; options: FilterOption[]; onChange: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [alignRight, setAlignRight] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const typeBuf = useRef({ text: "", at: 0 });
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const selected = options.find(o => o.value === value) ?? options[0];
+  const isSet = value !== "all";
+  const enabled = (o: FilterOption) => o.value === "all" || o.value === value || (o.count ?? 1) > 0;
+
+  const openList = (fromEnd = false) => {
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (rect) setAlignRight(rect.left + Math.min(320, window.innerWidth - 32) > window.innerWidth - 16);
+    const sel = Math.max(0, options.findIndex(o => o.value === value));
+    setActiveIdx(fromEnd ? options.length - 1 : sel);
+    setOpen(true);
+  };
+  const close = (focus = true) => { setOpen(false); if (focus) btnRef.current?.focus(); };
+  const choose = (o: FilterOption) => { if (!enabled(o)) return; onChange(o.value); close(); };
+  const move = (dir: 1 | -1) => setActiveIdx(i => {
+    let n = i;
+    for (let step = 0; step < options.length; step++) {
+      n = (n + dir + options.length) % options.length;
+      if (enabled(options[n])) break;
+    }
+    return n;
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    listRef.current?.querySelector(`[data-idx="${activeIdx}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [open, activeIdx]);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: PointerEvent) => { if (!rootRef.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", onDoc);
+    return () => document.removeEventListener("pointerdown", onDoc);
+  }, [open]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (!open) {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openList(e.key === "ArrowUp"); }
+      return;
+    }
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Home") { e.preventDefault(); setActiveIdx(0); }
+    else if (e.key === "End") { e.preventDefault(); setActiveIdx(options.length - 1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(options[activeIdx]); }
+    else if (e.key === "Tab") setOpen(false);
+    else if (e.key.length === 1) {
+      const now = Date.now();
+      typeBuf.current = { text: now - typeBuf.current.at > 700 ? e.key : typeBuf.current.text + e.key, at: now };
+      const hit = options.findIndex(o => enabled(o) && o.label.toLowerCase().startsWith(typeBuf.current.text.toLowerCase()));
+      if (hit >= 0) setActiveIdx(hit);
+    }
+  };
+
+  return (
+    <div ref={rootRef} className="relative min-w-0">
+      <span id={`fs-${uid}-label`} className="eyebrow">{label}</span>
+      <button ref={btnRef} type="button" aria-haspopup="listbox" aria-expanded={open}
+        aria-controls={`fs-${uid}-list`} aria-labelledby={`fs-${uid}-label fs-${uid}-value`}
+        onClick={() => (open ? close(false) : openList())} onKeyDown={onKey}
+        className={`filter-select mt-2 ${isSet ? "filter-select-set" : ""}`}>
+        {isSet && <span aria-hidden="true" className="filter-select-dot" />}
+        <span id={`fs-${uid}-value`} className="min-w-0 flex-1 truncate text-left">{selected.label}</span>
+        {selected.count !== undefined && isSet && <span className="filter-select-count">{selected.count}</span>}
+        <svg aria-hidden="true" viewBox="0 0 16 16" className={`filter-select-chevron ${open ? "filter-select-chevron-open" : ""}`}>
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && (
+        <ul ref={listRef} id={`fs-${uid}-list`} role="listbox" aria-labelledby={`fs-${uid}-label`}
+          aria-activedescendant={`fs-${uid}-opt-${activeIdx}`}
+          className={`filter-menu ${alignRight ? "filter-menu-right" : ""}`}>
+          {options.map((o, i) => {
+            const off = !enabled(o);
+            return (
+              <li key={o.value} id={`fs-${uid}-opt-${i}`} data-idx={i} role="option"
+                aria-selected={o.value === value} aria-disabled={off || undefined}
+                onMouseEnter={() => !off && setActiveIdx(i)} onClick={() => choose(o)}
+                className={`filter-option ${i === activeIdx ? "filter-option-active" : ""} ${off ? "filter-option-off" : ""}`}>
+                <span aria-hidden="true" className="filter-option-check">{o.value === value ? "✓" : ""}</span>
+                <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                {o.count !== undefined && <span className="filter-select-count">{o.count}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 function Pagination({ label, current, totalPages, start, shown, total, onPage }: {
@@ -74,24 +182,30 @@ export function Explorer({ fixedCompany }: { fixedCompany?: string }) {
   };
   const resetPage = () => { setPageState(1); const url = new URL(window.location.href); url.searchParams.delete("page"); window.history.replaceState(null, "", url); };
 
-  const sel = "field-input min-h-11 w-full rounded-[0.625rem] border border-white/10 bg-ink-2 px-3 text-sm text-snow";
+  const opts = (allLabel: string, values: string[], k: "company" | "role" | "topic" | "difficulty" | "type" | "recency", labelOf: (v: string) => string = v => v): FilterOption[] =>
+    [{ value: "all", label: allLabel }, ...values.map(v => ({ value: v, label: labelOf(v), count: facet(k, v) }))];
+  const pick = (set: (v: string) => void) => (v: string) => { set(v); resetPage(); };
   const active = [company !== (fixedCompany || "all"), role !== "all", topic !== "all", diff !== "all", type !== "all", rec !== "all", query !== ""].filter(Boolean).length;
   const clear = () => { setCompany(fixedCompany || "all"); setRole("all"); setTopic("all"); setDiff("all"); setType("all"); setRec("all"); setQuery(""); resetPage(); };
   const name = (s: string) => companies.find(c => c.slug === s)?.name || s;
 
   return <section aria-label="Question bank" ref={topRef} className="scroll-mt-24">
     <div className="card p-5 sm:p-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="block sm:col-span-2">
-          <span className="eyebrow">Search</span>
-          <input aria-label="Search questions" placeholder="Search the bank…" value={query} onChange={e => { setQuery(e.target.value); resetPage(); }} className={`${sel} mt-2`} />
-        </label>
-        {!fixedCompany && <label className="block"><span className="eyebrow">Company</span><select aria-label="Company" className={`${sel} mt-2`} value={company} onChange={e => { setCompany(e.target.value); resetPage(); }}><option value="all">All companies</option>{companies.map(c => <option key={c.slug} value={c.slug}>{c.name} ({facet("company",c.slug)})</option>)}</select></label>}
-        <label className="block"><span className="eyebrow">Role</span><select aria-label="Role" className={`${sel} mt-2`} value={role} onChange={e => { setRole(e.target.value); resetPage(); }}><option value="all">All roles</option>{uniq("role").map(v => <option key={v} value={v}>{v} ({facet("role",v)})</option>)}</select></label>
-        <label className="block"><span className="eyebrow">Topic</span><select aria-label="Topic" className={`${sel} mt-2`} value={topic} onChange={e => { setTopic(e.target.value); resetPage(); }}><option value="all">All topics</option>{uniq("topic").map(v => <option key={v} value={v}>{v} ({facet("topic",v)})</option>)}</select></label>
-        <label className="block"><span className="eyebrow">Difficulty</span><select aria-label="Difficulty" className={`${sel} mt-2`} value={diff} onChange={e => { setDiff(e.target.value); resetPage(); }}><option value="all">Any difficulty</option>{uniq("difficulty").map(v => <option key={v} value={v}>{v} ({facet("difficulty",v)})</option>)}</select></label>
-        <label className="block"><span className="eyebrow">Type</span><select aria-label="Type" className={`${sel} mt-2`} value={type} onChange={e => { setType(e.target.value); resetPage(); }}><option value="all">Any type</option>{uniq("type").map(v => <option key={v} value={v}>{v} ({facet("type",v)})</option>)}</select></label>
-        <label className="block"><span className="eyebrow">Recency</span><select aria-label="Recency" className={`${sel} mt-2`} value={rec} onChange={e => { setRec(e.target.value); resetPage(); }}><option value="all">Any recency</option>{uniq("recency").map(v => <option key={v} value={v}>{v} ({facet("recency",v)})</option>)}</select></label>
+      <label className="block">
+        <span className="eyebrow">Search</span>
+        <span className="filter-search mt-2">
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="filter-search-icon"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+          <input aria-label="Search questions" placeholder="Search the bank — batching, ranking, leakage…" value={query} onChange={e => { setQuery(e.target.value); resetPage(); }} className="filter-search-input" />
+          {query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); resetPage(); }} className="filter-search-clear">×</button>}
+        </span>
+      </label>
+      <div className={`mt-5 grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 lg:grid-cols-3 ${fixedCompany ? "xl:grid-cols-5" : "xl:grid-cols-6"}`}>
+        {!fixedCompany && <FilterSelect label="Company" value={company} onChange={pick(setCompany)} options={opts("All companies", companies.map(c => c.slug), "company", name)} />}
+        <FilterSelect label="Role" value={role} onChange={pick(setRole)} options={opts("All roles", uniq("role"), "role")} />
+        <FilterSelect label="Topic" value={topic} onChange={pick(setTopic)} options={opts("All topics", uniq("topic"), "topic")} />
+        <FilterSelect label="Difficulty" value={diff} onChange={pick(setDiff)} options={opts("Any difficulty", uniq("difficulty"), "difficulty")} />
+        <FilterSelect label="Type" value={type} onChange={pick(setType)} options={opts("Any type", uniq("type"), "type")} />
+        <FilterSelect label="Recency" value={rec} onChange={pick(setRec)} options={opts("Any recency", uniq("recency"), "recency")} />
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/[0.07] pt-4">
         <p className="text-sm text-faint" role="status">

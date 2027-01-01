@@ -49,6 +49,9 @@ for (const [name, src, needles] of [
   ["question", questionPage, ["PageHero", 'tone="medium"', "paper mount-fade"]],
 ]) for (const needle of needles) if (!src.includes(needle)) fail(`theme: ${name} missing ${needle}`);
 if (!explorer.includes("Clear")) fail("theme: explorer clear-filters missing");
+for (const needle of ["FilterSelect", 'aria-haspopup="listbox"', 'role="listbox"', 'role="option"', "aria-activedescendant", "filter-menu-right"])
+  if (!explorer.includes(needle)) fail(`dropdowns: explorer missing ${needle}`);
+if (explorer.includes("<select")) fail("dropdowns: native select returned to explorer");
 for (const needle of ["LoopVisual", "loop-beat", "company-card", "Analytics"]) if (!index.includes(needle)) fail(`polish: index missing ${needle}`);
 if (index.includes("loop-hero.") || index.includes("loop-hero-data") || index.includes("loopHero")) fail("polish: photoreal loop hero must not return; SVG LoopVisual is the chosen hero");
 if (!companyPage.includes("signal-sheet")) fail("polish: company signal sheet missing");
