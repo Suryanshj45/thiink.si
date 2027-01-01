@@ -39,6 +39,16 @@ const editorials=[...data.matchAll(/"editorial": "((?:[^"\\]|\\.)*)"/g)].map(m=>
 if (prompts.length!==ids.length || editorials.length!==ids.length) fail("prompt/editorial count mismatch");
 if (prompts.some(p=>p.length<80)) fail("prompt under 80 chars");
 if (editorials.some(e=>e.length<120)) fail("editorial under 120 chars");
+// Theme alignment: Companies must speak the sitewide grammar.
+const index = readFileSync("src/app/companies/page.tsx", "utf8");
+const companyPage = readFileSync("src/app/companies/[company]/page.tsx", "utf8");
+const questionPage = readFileSync("src/app/companies/question/[id]/page.tsx", "utf8");
+for (const [name, src, needles] of [
+  ["index", index, ["PageHero", "Reveal", "CountUp", "display-2", "paper paper-sheet", "mini-toc"]],
+  ["company", companyPage, ["PageHero", "Reveal", "display-2", "editorial-blocks"]],
+  ["question", questionPage, ["PageHero", 'tone="medium"', "paper mount-fade"]],
+]) for (const needle of needles) if (!src.includes(needle)) fail(`theme: ${name} missing ${needle}`);
+if (!explorer.includes("Clear")) fail("theme: explorer clear-filters missing");
 const nav = readFileSync("src/content/site.ts", "utf8");
 if (!nav.includes('"/companies/"')) fail("nav missing Companies");
 console.log(`check:companies ok — ${companies.length} companies, ${ids.length} questions`);

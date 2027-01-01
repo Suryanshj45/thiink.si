@@ -900,3 +900,19 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
 .ladder-face[data-state="near"] { opacity: 0.68; }
 .ladder-face[data-state="far"] { opacity: 0.3; }
 .honesty-scene[data-motion="true"] .honesty-card[data-state="idle"] { opacity: 0.72; }
+
+/* ---- Companies theme alignment (2027-01-02) ----
+   Companies speaks the sitewide v4 grammar: serif display headings,
+   CountUp numerals, Reveal sections, warm-paper sheets for the
+   methodology and the question statement, material filter card,
+   hairline question rows. Practice stays a calm work surface. */
+.paper-eyebrow { color: #6b6e76; }
+.company-arrow { display: inline-block; transition: transform 0.35s var(--ease-expo); }
+@media (hover: hover) { .group:hover .company-arrow { transform: translateX(4px); } }
+.page-btn { transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.35s var(--ease-expo); }
+.page-btn:hover { transform: translateY(-1px); }
+.page-btn-current { border-color: rgb(243 241 236 / 0.85); background: var(--color-snow); color: var(--color-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .company-arrow, .page-btn { transition: none; }
+  .group:hover .company-arrow, .page-btn:hover { transform: none; }
+}

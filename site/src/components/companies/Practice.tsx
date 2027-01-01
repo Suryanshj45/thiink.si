@@ -11,8 +11,8 @@ export function Practice({q}:{q:CompanyQuestion}){
  const mm=String(Math.floor(left/60)).padStart(2,"0"),ss=String(left%60).padStart(2,"0");
  const save=(g:string)=>{setGrade(g);try{localStorage.setItem("thiink-companies-"+q.id,g)}catch{}};
  return <div className="space-y-6">
-  <div className="card flex flex-wrap items-center gap-3 p-4" aria-label="Practice timer">
-   <span className="font-mono text-3xl tabular-nums text-snow" aria-live="off">{mm}:{ss}</span>
+  <div className="card flex flex-wrap items-center gap-4 p-5 sm:p-6" aria-label="Practice timer">
+   <span className="font-serif text-5xl tabular-nums text-snow" aria-live="off">{mm}:{ss}</span>
    <span className="text-sm text-faint">mock clock · {q.minutes} min suggested</span>
    <span className="ml-auto flex gap-2">
     <button className="btn btn-primary min-h-11 px-4 text-sm" onClick={()=>setRunning(r=>!r)}>{running?"Pause":"Start mock"}</button>
@@ -20,14 +20,14 @@ export function Practice({q}:{q:CompanyQuestion}){
    </span>
   </div>
   <section aria-label="Hints" className="space-y-3">
-   {q.hints.slice(0,hints).map((h,i)=><p key={i} className="card p-4 text-fog"><strong className="text-human">Hint {i+1}.</strong> {h}</p>)}
+   {q.hints.slice(0,hints).map((h,i)=><p key={i} className="notice-in border-l-2 border-human/60 py-1 pl-5 leading-7 text-fog"><strong className="font-serif text-lg italic text-human">Hint {i+1}.</strong> {h}</p>)}
    {hints<q.hints.length&&<button className="btn btn-secondary min-h-11 px-4 text-sm" onClick={()=>setHints(h=>h+1)}>Reveal hint {hints+1} of {q.hints.length}</button>}
   </section>
   <section aria-label="Editorial">
    {!showEd?<button className="btn btn-secondary min-h-11 px-4 text-sm" onClick={()=>setShowEd(true)}>Open editorial — only after you have an answer</button>
-   :<div className="card space-y-4 p-6">
-     <h2 className="text-xl font-semibold text-snow">Editorial</h2>
-     <p className="leading-7 text-fog">{q.editorial}</p>
+   :<div className="card notice-in space-y-4 p-6 sm:p-8">
+     <h2 className="font-serif text-3xl text-snow">Editorial</h2>
+     <p className="text-[1.0625rem] leading-8 text-fog">{q.editorial}</p>
      <h3 className="font-semibold text-snow">Follow-ups an interviewer would ask</h3>
      <ul className="list-disc space-y-1 pl-5 text-fog">{q.followups.map(f=><li key={f}>{f}</li>)}</ul>
      <div className="flex flex-wrap items-center gap-2 pt-2">
