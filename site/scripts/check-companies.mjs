@@ -4,7 +4,7 @@ const fail = (m) => { console.error("check:companies", m); process.exit(1); };
 const companies = [...data.matchAll(/"slug": "([a-z]+)"/g)].map((m) => m[1]);
 if (companies.length !== 16) fail(`expected 16 companies, got ${companies.length}`);
 const ids = [...data.matchAll(/"id": "([a-z]+-\d+)"/g)].map((m) => m[1]);
-if (ids.length < 384) fail(`only ${ids.length} questions`);
+if (ids.length < 480) fail(`only ${ids.length} questions`);
 if (new Set(ids).size !== ids.length) fail("duplicate question ids");
 for (const slug of companies) {
   const n = ids.filter((i) => i.startsWith(slug + "-")).length;
@@ -70,3 +70,8 @@ const analytics = readFileSync("src/components/companies/Analytics.tsx", "utf8")
 for (const needle of ["Where you stand", "weakest"]) if (!analytics.includes(needle)) fail(`analytics missing ${needle}`);
 const migration = readFileSync("../supabase/migrations/0008_company_progress.sql", "utf8");
 if (!migration.includes("enable row level security") || !migration.includes("auth.uid()")) fail("0008 RLS missing");
+
+// Serving + stateful LLD enrichment (2027-01-02): original adaptations of
+// public interview patterns; source caveat must stay, verbatim copy banned.
+for (const needle of ["Dynamic-Batching Deadline","Continuous Batching","KV Cache","Backpressure","Task manager with deadlines","Token-bucket rate limiter","poster-tagged Anthropic, unverified verbatim"])
+ if (!data.includes(needle)) fail(`serving/lld enrichment missing ${needle}`);

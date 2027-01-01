@@ -269,7 +269,9 @@ export const companies:Company[]=[
     "evidence": "Guide, official vs reported",
     "confidence": "Medium-High"
    },
-   {"title": "Frontier lab loop synthesis", "url": "https://dev.to/frontierloop/what-the-anthropic-openai-swe-interview-loop-is-actually-like-from-60-reported-accounts-1c3g", "date": "accounts 2024-2026", "evidence": "Synthesis of public accounts", "confidence": "Medium"}
+   {"title": "Frontier lab loop synthesis", "url": "https://dev.to/frontierloop/what-the-anthropic-openai-swe-interview-loop-is-actually-like-from-60-reported-accounts-1c3g", "date": "accounts 2024-2026", "evidence": "Synthesis of public accounts", "confidence": "Medium"},
+   {"title": "Public post: GPU batching design pattern (poster-tagged Anthropic, unverified verbatim)", "url": "https://www.reddit.com/r/OfferEngineering/comments/1yyle2y/anthropic_system_design_question_a_gpu_takes_100/", "date": "read 2027-01-02", "evidence": "Public candidate-pattern post; original adaptations only", "confidence": "Low-Medium (pattern)"},
+   {"title": "Public post: stateful TaskManager coding pattern (poster-tagged Anthropic, unverified verbatim)", "url": "https://www.reddit.com/r/OfferEngineering/comments/1yv2ulv/anthropic_coding_screen_interview_design_a_team/", "date": "read 2027-01-02", "evidence": "Public candidate-pattern post; original adaptations only", "confidence": "Low-Medium (pattern)"}
   ]
  },
  {
@@ -9692,5 +9694,2309 @@ export const companyQuestions:CompanyQuestion[]=[
   "title": "Calibrated expected loss for step-up authentication",
   "topic": "Maths & proof",
   "type": "Fundamentals"
+ },
+ {
+  "id": "anthropic-385",
+  "company": "anthropic",
+  "title": "Choosing a Dynamic-Batching Deadline Under a Latency Budget",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "Design dynamic batching for one LLM replica receiving 900 requests/s. A batch may contain at most 100 requests, and one forward pass takes S(B)=20+0.6B ms for batch size B. Compare maximum waiting deadlines of 25, 50, and 100 ms, choose a deadline and replica count for stable operation, and explain how you would adapt the deadline when arrival rate or prompt length changes. For a first-order estimate, treat a batch collected over wait W as B approx. 900W (W in seconds), ignoring arrivals that queue during service, and state where that simplification breaks.",
+  "hints": [
+   "Expected arrivals during a wait W are approximately lambda times W; compare that batch size with service time.",
+   "Capacity is B/S(B), not 1/S(B); check whether it exceeds 900 requests/s with headroom.",
+   "A deadline that is stable on average can still fail at high utilisation because queueing delay grows nonlinearly."
+  ],
+  "editorial": "At 900 requests/s, waiting 25, 50, or 100 ms collects on average 22.5, 45, or 90 requests. Service times are respectively 20+0.6(22.5)=33.5 ms, 47 ms, and 74 ms, so capacities are 22.5/0.0335=672 requests/s, 45/0.047=957 requests/s, and 90/0.074=1,216 requests/s. Thus 25 ms is unstable on one replica, 50 ms is nominally stable but at 900/957=94% utilisation, where bursts create large queues, and 100 ms gives 74% utilisation but adds up to 100 ms for the first request (deadline measured from its arrival) and roughly 50 ms average waiting across a uniformly arriving batch. A sound design either uses two replicas with a roughly 50 ms deadline (each then sees about 450 requests/s, collects about 22.5 requests, and has about 672 requests/s capacity, i.e. 67% utilisation; a 25 ms deadline per replica would collect only about 11.3 requests and cap capacity near 421 requests/s, below its 450 requests/s share, so it would be unstable), routing to the least-loaded replica, or one replica with an adaptive deadline: dispatch immediately at B=100, dispatch earlier when the oldest request approaches its latency budget, and shorten the deadline when queues are already long because waiting no longer improves efficiency enough. Batch by compatible sequence-length buckets to avoid padding, cap total tokens as well as request count, and monitor batch-size distribution, queue age, utilisation, and p95/p99 latency. The unverified public pattern of batches near 100 and waits near 100 ms is only a starting hypothesis; production tuning must use measured S(B) for the actual model and hardware.",
+  "followups": [
+   "How does the answer change if S(B) grows quadratically because attention dominates for long prompts?",
+   "Design a controller that adjusts the deadline every second without oscillating."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-386",
+  "company": "anthropic",
+  "title": "Continuous Batching Versus Static Batching for Variable-Length Decoding",
+  "role": "AI Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "A decode step for a batch of 32 sequences takes 25 ms (assume the step time stays 25 ms in static batching even as sequences finish). Output lengths average 80 tokens but some requests need 200 tokens. Compare static batching, where no new request joins until all 32 finish, with continuous batching, where finished slots are refilled every step. Quantify token throughput, discuss scheduling overhead, and describe the scheduler state you need.",
+  "hints": [
+   "In static batching the batch lifetime is set by the maximum output length, not the mean.",
+   "Continuous throughput is batch slots divided by step time if slots stay full.",
+   "Account for prefill work stealing decode slots and for KV-cache admission."
+  ],
+  "editorial": "Static batching runs for the maximum 200 steps, so one batch takes 200 x 25 ms = 5 s and produces on average 32 x 80 = 2,560 useful tokens, giving 512 tokens/s; the remaining slot-steps are padding or idle work for finished sequences. Continuous batching refills each finished slot at the next step, so with 32 active sequences it produces 32 tokens per 25 ms, or 1,280 tokens/s, a 2.5x improvement. If refill, sampling, and KV allocation raise the step to 28 ms, throughput is 32/0.028 = 1,143 tokens/s, still about 2.23x the static design. The scheduler must track per-sequence prompt and generated lengths, KV block allocation, sampling parameters, stop conditions, priority, and arrival time; each iteration it forms a token budget, admits new prefills only if KV space and decode latency allow, removes finished sequences, and streams tokens. Risks include prefill bursts delaying decode, fragmentation of KV blocks, unfairness when long requests occupy slots, and head-of-line blocking from one very long prompt. Mitigations are chunked prefill, token-budget scheduling, maximum sequence and wait limits, and separate metrics for TTFT and per-token latency.",
+  "followups": [
+   "What happens when there are not enough waiting requests to keep all 32 slots full?",
+   "How would you combine continuous batching with speculative decoding?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-387",
+  "company": "anthropic",
+  "title": "Using Little's Law to Size Inference Concurrency",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Fundamentals",
+  "recency": "2025–2026",
+  "minutes": 30,
+  "prompt": "An inference service receives 600 requests/s and each request spends on average 0.8 s in the system. Use Little's law to find mean concurrency. If an admission limit allows only 320 concurrent requests, what maximum throughput follows, how large is the backlog after 60 s of overload, and how many replicas are needed if each serves 150 requests/s at the target latency?",
+  "hints": [
+   "Little's law is L = lambda W for a stable system in steady state.",
+   "A concurrency cap C and residence time W imply throughput at most C/W.",
+   "Do not size exactly at 100% utilisation; queueing delay explodes near saturation."
+  ],
+  "editorial": "Little's law gives mean number in system L = lambda W = 600 x 0.8 = 480 concurrent requests. With a cap of 320 and the same 0.8 s residence time, maximum sustainable throughput is C/W = 320/0.8 = 400 requests/s. Arrivals exceed completions by 200 requests/s, so after 60 s the backlog outside the admission cap grows by about 12,000 requests (starting empty) unless requests are rejected, shed, or time out; those waiting requests also invalidate the original 0.8 s latency assumption. Four replicas at 150 requests/s each provide exactly 600 requests/s, i.e. 100% utilisation, which is not a stable operating point under bursty arrivals. Five replicas provide 750 requests/s and run at 600/750 = 80% utilisation, leaving headroom for bursts and failures. In practice, measure lambda and W by traffic class, because long-output requests dominate concurrency, set admission limits from KV memory as well as request count, and alert on queue age rather than only replica CPU/GPU utilisation. Little's law gives means, so p95 latency sizing still needs distributional measurements or queueing models.",
+  "followups": [
+   "How would you apply this separately to prefill and decode stages?",
+   "What breaks in the calculation during a traffic spike that is not in steady state?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-388",
+  "company": "anthropic",
+  "title": "Sizing the KV Cache for a Grouped-Query Attention Model",
+  "role": "Research Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Fundamentals",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A model has 32 layers, 8 KV heads per layer, head dimension 128, and stores keys and values in FP16. Calculate KV-cache bytes per token, memory for one 8,192-token sequence, and how many sequences fit in a 64 GiB KV budget at full context versus at an average total length of 2,048 tokens. Discuss paging, fragmentation, and FP8 KV storage.",
+  "hints": [
+   "Count both K and V, all layers, KV heads only (not query heads), and 2 bytes per FP16 element.",
+   "Convert with 1 GiB = 2^30 bytes to get clean numbers.",
+   "Average-length capacity is not a guarantee; admission must reserve for growth."
+  ],
+  "editorial": "Per token and layer, K and V together contain 2 x 8 heads x 128 dimensions = 2,048 elements. At 2 bytes each that is 4,096 bytes per layer, and across 32 layers it is 131,072 bytes = 128 KiB per token. An 8,192-token sequence therefore needs 128 KiB x 8,192 = 1 GiB of KV cache, so a 64 GiB budget holds 64 such sequences before overhead. At an average total length of 2,048 tokens, each sequence uses 256 MiB and the same budget holds about 256 sequences, but admitting 256 is unsafe if many grow toward 8,192 tokens. A paged KV cache with, say, 16-token blocks avoids reserving maximum length up front and limits internal fragmentation to under one block per sequence, at the cost of block-table management; paging largely removes external fragmentation within the KV pool, leaving mainly sub-block internal waste. Admission control should reserve or forecast growth, preempt or swap low-priority sequences when blocks run out, and account for activation and weight memory outside the KV budget. FP8 KV storage halves the figures to 64 KiB per token and 0.5 GiB per full sequence, but needs quality evaluation, especially for long contexts and outlier activations, and scale metadata means the saving is slightly less than exactly half.",
+  "followups": [
+   "How does multi-query attention with 1 KV head change the result?",
+   "Design eviction or preemption when KV blocks run out mid-generation."
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-389",
+  "company": "anthropic",
+  "title": "Prefill/Decode Disaggregation and Chunked Prefill",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "Prompts average 4,000 tokens. Prefill runs at 20,000 tokens/s, decode steps take 20 ms, and KV cache is 128 KiB per token. Compare colocating prefill and decode, chunked prefill with 512- or 256-token chunks, and disaggregated prefill/decode pools connected by a 25 GB/s link. Quantify TTFT, decode stalls, and KV transfer time.",
+  "hints": [
+   "Prefill time is prompt tokens divided by prefill rate.",
+   "A prefill chunk blocks or shares the GPU for chunk_size / prefill_rate.",
+   "KV transfer bytes are prompt length times bytes per token; watch GiB versus GB."
+  ],
+  "editorial": "Full prefill of 4,000 tokens at 20,000 tokens/s takes 200 ms, which is the prefill contribution to time to first token before queueing. If that prefill runs as one colocated job, ongoing decodes can stall for about 200 ms, ten normal 20 ms decode steps. Chunked prefill bounds each added interruption: a 512-token chunk takes 25.6 ms and a 256-token chunk takes 12.8 ms, so smaller chunks smooth decode latency but add scheduling overhead and may reduce prefill efficiency; the scheduler needs a token budget that protects decode SLOs while still making prefill progress. With disaggregation, prefill and decode pools scale independently and decode is isolated, but the prompt KV must move: 4,000 x 128 KiB = 500 MiB, which at 25 GB/s takes about 21 ms of raw transfer, plus serialisation, synchronisation, and possible layout conversion. So the disaggregated prefill-plus-transfer contribution to TTFT is roughly 221 ms before queueing, versus 200 ms colocated, even though ongoing decodes are protected. Disaggregation is attractive when prompts are long, prefill/decode ratios vary, or decode latency SLOs are strict; colocation with chunked prefill is simpler and avoids transfer and two-pool load balancing. Either design needs admission control by prompt tokens, backpressure between stages, and separate TTFT and inter-token latency metrics.",
+  "followups": [
+   "When would KV transfer cost exceed the benefit of disaggregation?",
+   "How should the two pools be sized if prompt length doubles but output length stays fixed?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-390",
+  "company": "anthropic",
+  "title": "Fair Scheduling With Priority Aging for Mixed Tenants",
+  "role": "AI Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "Design scheduling for premium and free tenants sharing LLM capacity of 1,000 output tokens/s. Premium demand is 900 tokens/s and free demand is 300 tokens/s. Propose weighted fair sharing with weights 70:30, explain work conservation, and add priority aging where score = base priority + waiting_seconds/10, premium base 5 and free base 0. When can a free request overtake a newly arriving premium request?",
+  "hints": [
+   "Weights guarantee minimum shares, not maximum shares, in a work-conserving scheduler.",
+   "Solve 0 + t/10 = 5 for the aging crossover.",
+   "Fairness should be measured in tokens or GPU time, not only request count, because lengths differ."
+  ],
+  "editorial": "With weights 70:30 and both classes backlogged, weighted fair queueing gives premium about 700 tokens/s and free about 300 tokens/s of the 1,000 tokens/s capacity; free demand is fully met while premium queues or is rate-limited, which is the intended protection against starvation. The scheduler must be work-conserving: if free demand falls to 100 tokens/s, premium should receive the remaining 900 tokens/s rather than being capped at 700. Accounting should charge generated tokens and prefill tokens (weighted by cost), otherwise tenants with long prompts or outputs obtain unfair GPU time. For aging, a free request with base 0 reaches score 5 at t = 50 s and exceeds it for t > 50 s (at exactly 50 s the tie-break decides), so after just over 50 s it can overtake a newly arriving premium request with base 5 at a scheduling decision made then; this bounds starvation but does not bound total wait if the aged queue itself is huge. Combine per-tenant token buckets, weighted fair queueing at token granularity, aging with a cap, deadlines that drop or degrade stale requests, and dashboards for wait and throughput by tenant. Also guard against gaming by splitting requests or accounts, and reserve a small capacity slice for health checks and control traffic.",
+  "followups": [
+   "How do you prevent one tenant from gaming fairness by splitting into many small requests?",
+   "Should fairness be per request, per tenant, or per token? Defend a choice."
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-391",
+  "company": "anthropic",
+  "title": "Backpressure and Admission Control During a Traffic Spike",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Capacity is 1,200 requests/s. Traffic spikes to 2,000 requests/s for 30 s. The queue holds 10,000 requests and the latency SLO allows at most 2 s of queueing. Calculate excess arrivals, time to fill the queue, and the queue length consistent with the SLO. Design admission, shedding, and client-retry behaviour.",
+  "hints": [
+   "Excess rate is arrival minus service rate; multiply by spike duration.",
+   "Queueing delay is approximately queue length divided by service rate.",
+   "Retries without jitter and budgets amplify overload."
+  ],
+  "editorial": "The spike creates excess arrivals of 2,000-1,200 = 800 requests/s, or 24,000 excess requests over 30 s. A 10,000-request queue fills in 10,000/800 = 12.5 s, after which requests must be rejected or shed. More importantly, a full queue implies about 10,000/1,200 = 8.3 s of queueing, and draining all 24,000 excess requests would take a further 20 s even if arrivals then stopped (longer if new arrivals keep using capacity), far beyond the 2 s queueing budget. The SLO-consistent queue is roughly service rate times allowed wait: 1,200 x 2 = 2,400 requests; beyond that, admitting a request mostly guarantees an SLO miss while consuming resources. Admission control should therefore reject fast with a retryable error and Retry-After, prioritise by tenant and deadline, shed optional work such as long generations or lower-priority batch jobs, degrade gracefully (shorter max output, smaller model) where product allows, and propagate backpressure to gateways so queues do not hide in multiple layers. Clients need exponential backoff with jitter, retry budgets, and idempotency keys. Autoscaling helps only if replicas arrive before the spike ends, so combine it with pre-provisioned headroom for predictable peaks and load tests that verify shedding behaviour.",
+  "followups": [
+   "Which requests should be shed first, and how do you make that policy auditable?",
+   "How do you distinguish a genuine spike from a retry storm?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-392",
+  "company": "anthropic",
+  "title": "Meeting an SLO at Minimum GPU Cost",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Peak traffic is 400 requests/s, average traffic is 200 requests/s, and one GPU replica serves 40 requests/s at the p95 latency SLO. Replicas cost $2.40 per GPU-hour and you target at most 70% utilisation at peak. Calculate replicas, daily cost, and cost per million requests. Then evaluate a batching improvement that raises per-replica throughput to 50 requests/s, and state the monthly error budget for 99.9% availability.",
+  "hints": [
+   "Divide peak load by usable capacity per replica, then round up.",
+   "Cost per million uses average volume, while replica count uses peak.",
+   "99.9% over 30 days allows 0.1% downtime."
+  ],
+  "editorial": "Usable capacity per replica at 70% utilisation is 40 x 0.7 = 28 requests/s, so peak requires ceil(400/28) = ceil(14.29) = 15 replicas. At $2.40 per GPU-hour, daily cost if all 15 replicas are provisioned for the full day is 15 x 2.40 x 24 = $864. Average volume is 200 x 86,400 = 17.28 million requests/day, so cost is 864/17.28 = $50 per million requests. If batching raises throughput to 50 requests/s at the same SLO, usable capacity becomes 35 requests/s and replicas fall to ceil(400/35) = 12, costing 12 x 2.40 x 24 = $691.20/day, a 20% saving. That claim must be verified at p95/p99 latency, not just mean throughput, and across prompt/output mixes. A 99.9% monthly availability SLO over 30 days allows 0.001 x 30 x 24 x 60 = 43.2 minutes of downtime, so deployments, cold starts, and single-replica failures must fit inside that budget. That is a time-based budget; a request-based 99.9% SLO instead allows 0.1% of requests to fail, which is not interchangeable when traffic varies. Further savings come from autoscaling to average load, spot capacity for batch work, quantisation, prefix caching, and routing short requests to smaller models, each traded against SLO risk and quality.",
+  "followups": [
+   "How would autoscaling change the daily cost if replicas follow average load with a 5-minute lag?",
+   "What measurements prove the batching improvement did not harm tail latency?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-393",
+  "company": "openai",
+  "title": "Capacity Planning When Output Lengths Are Heavy-Tailed",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "Output lengths are 50 tokens for 70% of requests, 200 tokens for 20%, and 1,000 tokens for 10%. The fleet generates 3,200 output tokens/s. Calculate mean length, request throughput planned from the mean versus from the median, and the probability that a static batch of 32 contains at least one 1,000-token request. Propose admission and scheduling policies.",
+  "hints": [
+   "Mean length is the probability-weighted sum; the median is 50 tokens.",
+   "Request throughput is token throughput divided by tokens per request.",
+   "For a batch, use 1 minus the probability that no request is long."
+  ],
+  "editorial": "The mean output length is 0.7(50)+0.2(200)+0.1(1,000)=35+40+100=175 tokens, while the median is 50 tokens. At 3,200 tokens/s, sustainable throughput is 3,200/175 = about 18.3 requests/s. Planning from the median would promise 3,200/50 = 64 requests/s, overestimating capacity by 3.5x and guaranteeing overload. In a static batch of 32, the probability of at least one 1,000-token request is 1-0.9^32 = about 96.6%, so nearly every batch is gated by a long request; this is why continuous batching, per-request max-token limits, and length-aware scheduling matter. Admission should budget expected tokens and KV growth, not just request count; pricing and quotas should reflect output tokens; and long generations should be preemptible or placed in a separate pool so they cannot starve interactive traffic. Forecasts should track the full length distribution by endpoint and tenant, because a small shift in the 10% long tail changes mean load disproportionately. Streaming also matters: users perceive progress, but total GPU cost still follows total tokens.",
+  "followups": [
+   "How would you predict output length at admission time, and what if the prediction is wrong?",
+   "Design separate pools for short and long generations without wasting capacity."
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-394",
+  "company": "openai",
+  "title": "KV-Cache Fragmentation Across Multiple GPUs",
+  "role": "AI Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "Eight GPUs each reserve 36 GiB for KV cache. Free KV space per GPU is 4,4,4,4,5,5,5,5 GiB. A new long-context request needs 9 GiB of KV cache (128 KiB per token). Show why it cannot be placed despite total free space, compute overall KV utilisation, and design placement, migration, and admission policies to reduce fragmentation.",
+  "hints": [
+   "Sum free space, but placement needs contiguous capacity on one GPU unless the sequence is sharded.",
+   "Utilisation is used divided by total reserved KV space.",
+   "Migration cost is bytes moved divided by interconnect bandwidth, plus pause time."
+  ],
+  "editorial": "Total KV capacity is 8 x 36 = 288 GiB and total free space is 4+4+4+4+5+5+5+5 = 36 GiB, so used space is 252 GiB and utilisation is 252/288 = 87.5%. Nevertheless the largest free KV capacity on any single GPU is 5 GiB (placement needs that capacity on one GPU, not a physically contiguous block, because KV is paged within a GPU), below the 9 GiB this request needs (9 GiB / 128 KiB per token = 73,728 tokens), so it cannot be admitted without eviction, preemption, migration, or sharding the sequence across GPUs. This is external fragmentation at fleet level. Mitigations include best-fit placement that packs similar-length requests together, reserving some GPUs or headroom for long-context requests, routing by predicted length, paged KV within a GPU, and periodic defragmentation: moving a 12 GiB sequence over a 20 GiB/s link takes about 0.6 s of raw transfer, so migration should be rare, checkpointed, and scheduled for low-priority work. Admission should consider the distribution of free space, not just the sum, and reject or queue long requests early rather than after expensive prefill. Tensor parallelism changes the picture by sharding KV, but adds communication and couples GPU failures.",
+  "followups": [
+   "When is tensor parallelism better than independent replicas for long contexts?",
+   "Design a defragmentation trigger that does not harm tail latency."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-395",
+  "company": "openai",
+  "title": "Streaming Latency: TTFT, TPOT, and Total Response Time",
+  "role": "AI Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Fundamentals",
+  "recency": "2025–2026",
+  "minutes": 30,
+  "prompt": "A streaming response has time to first token (TTFT) of 300 ms and time per output token (TPOT) of 20 ms for a 400-token answer. Calculate total completion time, the effect of reducing TPOT to 15 ms, and how you would set and measure separate SLOs for TTFT and TPOT under batching and queueing.",
+  "hints": [
+   "Total time is TTFT plus (tokens-1) times TPOT, because the first token is already counted.",
+   "Queueing and prefill mostly affect TTFT; decode batching mostly affects TPOT.",
+   "Measure percentiles by prompt and output length bucket, not only global averages."
+  ],
+  "editorial": "Total completion time is 300 + (400-1) x 20 = 300 + 7,980 = 8,280 ms. Reducing TPOT to 15 ms gives 300 + 399 x 15 = 6,285 ms, saving 1,995 ms, about 24% of total time, while a 100 ms TTFT improvement would save only 100 ms for this long answer. For short answers the balance reverses, so TTFT and TPOT need separate SLOs: for example p95 TTFT under 500 ms and p95 TPOT under 30 ms, reported by prompt-length and output-length buckets and by tenant. TTFT includes gateway queueing, scheduling wait, prefill, and first sampling; TPOT reflects decode step time, batch size, prefill interference, and streaming flush intervals. Batching that improves throughput can worsen both, so dashboards should show batch size alongside latency percentiles. Client rendering also matters: flushing tokens every step versus every 100 ms changes perceived smoothness without changing generation. Finally, define how cancelled streams, tool calls, and multi-turn pauses are excluded or included, otherwise SLO numbers are not comparable across releases.",
+  "followups": [
+   "How do chunked prefill and continuous batching affect TTFT and TPOT differently?",
+   "What SLOs would you set for a voice assistant versus a coding assistant?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-396",
+  "company": "openai",
+  "title": "Prefix Caching for Shared System Prompts",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Every request shares a 2,000-token system prompt followed by 500 unique tokens. Prefill runs at 10,000 tokens/s, cache lookup adds 5 ms, KV cache is 128 KiB per token, and the prefix cache hit rate is 80%. Calculate TTFT contribution with and without a hit, expected prefill time, and memory for caching 100 distinct prefixes. Discuss invalidation and privacy.",
+  "hints": [
+   "Without cache, prefill processes 2,500 tokens; with a hit, only 500 unique tokens plus lookup.",
+   "Expected time weights hit and miss cases by their probabilities.",
+   "One prefix costs tokens times KV bytes per token."
+  ],
+  "editorial": "Without caching, prefill processes 2,500 tokens at 10,000 tokens/s, taking 250 ms. With a prefix-cache hit, only the 500 unique tokens need prefill, taking 50 ms plus 5 ms lookup, or 55 ms, saving 195 ms. A miss pays the lookup too, so a miss takes 250+5=255 ms. At an 80% hit rate, expected prefill-plus-lookup time is 0.8(55)+0.2(255)=44+51=95 ms. Storage per prefix is 2,000 x 128 KiB = 250 MiB, so 100 distinct prefixes need about 24.4 GiB, a large share of KV memory that must be balanced against active sequences. Implementations hash token blocks, share immutable KV blocks with reference counting, evict by LRU or cost-aware policy, and key entries by model version, tokenizer, system-prompt version, and tenant or privacy domain. Sharing across tenants can leak information through timing or cache-hit probing, so sensitive prefixes should be isolated or salted per tenant. Invalidation must be exact: a changed system prompt, tool schema, or model checkpoint must not reuse stale KV. Metrics should track hit rate, saved prefill tokens, eviction rate, and TTFT by hit/miss, because a high hit rate on tiny prefixes may matter less than misses on long ones.",
+  "followups": [
+   "How would you choose which prefixes to keep when KV memory is scarce?",
+   "What timing side channels does prefix caching create, and how do you mitigate them?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-397",
+  "company": "openai",
+  "title": "Speculative Decoding in a Serving System",
+  "role": "Research Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "Implement and analyse speculative decoding where a draft model proposes gamma=5 tokens, each draft token costs 2 ms, target verification of a block costs 24 ms, and a plain target step costs 20 ms per token. Assuming independent acceptance probability alpha per draft token, derive expected tokens per round, evaluate alpha=0.7 and alpha=0.4, find roughly where speculation breaks even, and describe the serving integration.",
+  "hints": [
+   "Expected tokens per round, including the bonus token, is sum_{i=0}^{gamma} alpha^i.",
+   "Round cost is gamma times draft cost plus verification cost.",
+   "Acceptance must preserve the target distribution; use rejection sampling, not greedy matching alone."
+  ],
+  "editorial": "With gamma=5, expected accepted-plus-bonus tokens per round are sum_{i=0}^{5} alpha^i = (1-alpha^6)/(1-alpha). For alpha=0.7 this is 1+0.7+0.49+0.343+0.2401+0.16807=2.941 tokens. A round costs 5 x 2 + 24 = 34 ms, so cost per token is 34/2.941 = 11.56 ms, versus 20 ms plain, a speedup of about 1.73x. For alpha=0.4, expected tokens are 1.660 and cost per token is 34/1.660 = 20.48 ms, slightly slower than plain decoding. Breakeven needs expected tokens above 34/20=1.7, which occurs near alpha = 0.415 (expected tokens about 1.70). Implementation must sample draft tokens, verify them in one target forward pass, accept each token with probability min(1, p_target/p_draft), resample on first rejection from the adjusted distribution, and append a bonus token if all are accepted, preserving the target distribution exactly. Serving concerns include draft/target KV management, batching sequences at different speculation depths, adaptive gamma by acceptance rate, wasted compute at high batch sizes where verification is no longer nearly free, and disabling speculation for tenants or temperatures where alpha is low.",
+  "followups": [
+   "How does large-batch serving change the value of speculative decoding?",
+   "Write pseudocode for the acceptance step that preserves the target distribution."
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-398",
+  "company": "openai",
+  "title": "Autoscaling and Cold Starts for GPU Inference",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Traffic jumps from 400 to 800 requests/s. Each replica serves 100 requests/s, you target 80% utilisation, and a cold replica takes 180 s to become ready, including loading 140 GB of weights at 2 GB/s. Calculate replicas before and after, weight-loading time, and requests queued or rejected during scale-up. Design predictive scaling and warm pools.",
+  "hints": [
+   "Required replicas are load divided by usable capacity per replica.",
+   "Deficit during cold start is excess arrival rate times delay.",
+   "Weight loading is only part of readiness; add compile, warmup, and health checks."
+  ],
+  "editorial": "At 80% target utilisation, usable capacity is 80 requests/s per replica. Before the jump, 400/80 = 5 replicas suffice; after it, 800/80 = 10 replicas are needed, so 5 must be added. Loading 140 GB of weights at 2 GB/s takes 70 s of the 180 s cold start, with the rest spent on scheduling, container start, CUDA/graph compilation, cache warmup, and health checks. During those 180 s, existing capacity is 5 x 100 = 500 requests/s against 800 arrivals/s, a deficit of 300 requests/s, so if all five new replicas become ready only at t=180 s and arrivals stay at 800 requests/s, about 54,000 requests queue, time out, or must be shed (staggered readiness reduces this). Reactive autoscaling on CPU/GPU utilisation is too slow; scale on queue age, arrival-rate derivative, and scheduled demand, keep a warm pool sized to forecast error, pre-load weights into node-local cache, use smaller or quantised standby models, and shed low-priority traffic during scale-up. Warm pools cost idle GPU time, so size them from spike probability and SLO penalties. Also test scale-down hysteresis to avoid flapping, and ensure new replicas receive traffic gradually while caches warm.",
+  "followups": [
+   "How large should the warm pool be if spikes happen once a day for 10 minutes?",
+   "What signals predict demand minutes ahead for a chat product?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-399",
+  "company": "openai",
+  "title": "Retries, Timeouts, and Idempotency for Generation Requests",
+  "role": "AI Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Each generation attempt fails independently with probability 2%. Clients may make up to 3 attempts total. Calculate success probability and expected attempts. Then design idempotency for a service handling 10,000 requests/s where deduplication records are 32 bytes: how much storage does one day of records need, and how do streaming partial outputs complicate retries?",
+  "hints": [
+   "Success is 1 minus the probability that all attempts fail.",
+   "Expected attempts sum the probabilities of reaching each attempt.",
+   "Storage is rate times seconds per day times bytes per record; consider TTL and indexing overhead."
+  ],
+  "editorial": "With independent 2% failure per attempt and up to 3 attempts, success probability is 1-0.02^3 = 1-0.000008 = 99.9992%. Expected attempts are 1 + 0.02 + 0.0004 = 1.0204, only about 2% extra load if retries happen solely after true failures. The dangerous case is timeouts where the server is still generating: naive retries duplicate expensive work and can cause retry storms, so clients need deadlines, backoff with jitter, retry budgets, and idempotency keys. The server stores key, request hash, state, and result pointer; a duplicate key returns the original result or attaches to the in-flight generation instead of starting a new one. At 10,000 requests/s, one day is 864 million records; at 32 bytes each that is about 27.6 GB before indexes and replication, so records need TTLs matched to the retry window, compact storage, and sharding by key. Streaming complicates semantics because partial tokens already sent cannot be unsent: either resume from a token offset with the stored prefix, restart with a clear new-response signal, or only retry before the first token. Billing and safety logging must also deduplicate so retries are not double-charged or double-counted.",
+  "followups": [
+   "What TTL would you choose for idempotency records, and why?",
+   "How do you handle a retry with the same key but different prompt text?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-400",
+  "company": "openai",
+  "title": "Power Caps and Performance per Watt in a GPU Rack",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A rack has a 30 kW power cap. Each node has 8 GPUs at 700 W plus 1.4 kW of other load, and serves 160 requests/s. If GPUs are capped at 500 W, node throughput falls 15% to 136 requests/s. Calculate how many nodes fit in each configuration, total throughput, and whether power capping helps. Discuss thermal, scheduling, and SLO risks.",
+  "hints": [
+   "Node power is GPU power plus overhead; node count is floor of rack cap divided by node power.",
+   "Compare total rack throughput, not per-node throughput.",
+   "Check that lower clocks do not break tail-latency SLOs."
+  ],
+  "editorial": "Uncapped, each node draws 8 x 0.7 + 1.4 = 7.0 kW, so a 30 kW rack fits floor(30/7.0) = 4 nodes, using 28 kW and serving 4 x 160 = 640 requests/s. With GPUs capped at 500 W, node power is 8 x 0.5 + 1.4 = 5.4 kW, so the rack fits floor(30/5.4) = 5 nodes using 27 kW. Throughput per node falls to 136 requests/s, but total rack throughput rises to 5 x 136 = 680 requests/s, a 6.25% gain, because the power saving buys an extra node. Performance per watt improves even though each GPU is slower (640/28 = 22.9 versus 680/27 = 25.2 requests/s per kW actually drawn; cooling or other rack loads outside the stated node load would reduce both node counts). Risks are higher per-request latency from lower clocks, which can break TTFT/TPOT SLOs, thermal hotspots if airflow was designed for fewer nodes, and power transients when all GPUs burst simultaneously. Mitigations include per-workload power profiles (latency-sensitive traffic uncapped, batch traffic capped), rack-level power telemetry and fast capping, admission control tied to power headroom, and measuring tokens per joule alongside latency percentiles. The optimum cap should be found empirically per model and batch regime, since memory-bound decode often loses little from lower GPU clocks.",
+  "followups": [
+   "How would you split capped and uncapped nodes between interactive and batch traffic?",
+   "What telemetry would prove a power cap is safe for tail latency?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-401",
+  "company": "google",
+  "title": "The batch that waits for its slowest sequence",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "Your decode server runs static batches of 32 sequences. Each decode step takes 20 ms regardless of how many sequences are still alive, output lengths average 160 tokens but the longest in a typical batch reaches 400 tokens, and a finished sequence's slot stays empty until the whole batch ends. Compute the useful token throughput, compare it with iteration-level (continuous) batching that refills a slot on the next step (assume refills cost 5% of throughput in prefill work), and estimate how long a newly arriving request waits for admission under each scheme. What admission rule do you ship?",
+  "hints": [
+   "Useful work per static batch is 32 x mean length; the batch duration is set by the maximum length.",
+   "Continuous batching at a full batch of 32 produces 32 tokens every 20 ms before overheads.",
+   "Cap admission by a per-step token budget (decode tokens plus prefill tokens), not just by sequence count, and age queued requests so long prompts are not starved."
+  ],
+  "editorial": "Static batch: duration = 400 steps x 20 ms = 8.0 s, useful tokens = 32 x 160 = 5,120, so useful throughput is 640 tok/s and slot utilisation is only 160/400 = 40%. Continuous batching keeps all 32 slots busy: 32 tokens per 20 ms = 1600 tok/s gross, about 1520 tok/s after the 5% refill-prefill cost — roughly 2.4x the static design. Admission wait also collapses: under static batching an arrival that finds a batch running waits on average half the 8 s batch cycle, about 4 s, before admission (plus its prefill, and longer if a queue of whole batches has formed); under continuous batching, if a slot and KV space are free, it is admitted at the next iteration boundary, tens of milliseconds plus its own prefill queueing — but under saturation it still waits for a slot to free, so admission wait is queue-dependent, not automatically one step. Ship iteration-level scheduling with a token budget per step so a burst of long prefills cannot stall decode, a maximum batch size set by KV-cache capacity rather than a fixed sequence count, and FIFO-with-aging admission so short requests do not perpetually jump long ones. Measure time-to-first-token and inter-token latency separately; the win shows up in both, but for different reasons.",
+  "followups": [
+   "How does your admission rule change when prefills are long (32k-token prompts) rather than short?",
+   "A finished slot is refilled instantly, but KV-cache memory is the real constraint. How do you decide batch size then?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-402",
+  "company": "google",
+  "title": "Ninety percent utilisation, ten times the wait",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "A serving replica holds each request for a mean of 2.0 s of occupancy. Traffic is routed so each replica receives 0.45 requests/s, and the team celebrates 90% utilisation — while users see mean response times near 20 s. Using an M/M/1 approximation, derive the mean response time and the mean number of requests in the system, then find the highest utilisation at which mean response stays under a 5 s SLO. For 9 requests/s of total traffic, how many replicas does each operating point need, and which do you choose?",
+  "hints": [
+   "Utilisation rho = arrival rate x mean service time; M/M/1 mean response is S/(1-rho).",
+   "Little's law: mean number in system L = lambda x W.",
+   "Invert the response formula to get the rho ceiling implied by the SLO, then divide total traffic by per-replica capacity."
+  ],
+  "editorial": "rho = 0.45 x 2.0 = 0.90. M/M/1 mean response W = S/(1-rho) = 2.0/0.10 = 20 s, of which 18 s is queueing — the users' complaint is exactly what queueing theory predicts, not a bug. Little's law gives L = 0.45 x 20 = 9 requests in the system per replica on average. For W <= 5 s we need 2.0/(1-rho) <= 5, i.e. rho <= 0.60, so per-replica arrival rate is capped at 0.30 req/s. At 9 req/s total that is 9/0.45 = 20 replicas at rho=0.90 versus 9/0.30 = 30 replicas at rho=0.60: 50% more fleet buys a 4x better mean response. Note the sensitivity is the point — dropping rho from 0.90 to 0.70 already cuts W to 6.7 s. M/M/1 overstates waiting when service times are less variable than exponential and understates it when they are more variable (Kingman's approximation scales mean queueing wait by roughly (ca^2+cs^2)/2); LLM service times are highly variable because output lengths vary, and a batched replica is not literally a single server, so treat rho~0.6 as the ceiling implied by this model (0.7 already gives 6.7 s, above the SLO) and validate against measured latency, autoscale on queueing delay rather than GPU utilisation, and never let a utilisation dashboard set capacity policy.",
+  "followups": [
+   "Output lengths are heavy-tailed, so service-time variance is large. How does that move your safe utilisation?",
+   "How would you set an autoscaling signal that reacts before the queue, not after it?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-403",
+  "company": "google",
+  "title": "Paging the KV cache: 200 sequences in a 40 GiB budget",
+  "role": "Research Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "A model has 32 layers, 8 KV heads per layer, head dimension 128, and stores K and V in FP16. You have a 40 GiB KV-cache budget on one GPU and a maximum context of 8,192 tokens. Compute the KV bytes per token, the memory for one full-length sequence, and how many full-length sequences fit. Then compare two allocators for 200 concurrent sequences averaging 1,000 tokens of total sequence length each: (a) reserving a contiguous max-length buffer per sequence, (b) paged allocation in blocks of 16 tokens. Which design ships, and what waste remains?",
+  "hints": [
+   "Per-token KV = 2 (K and V) x layers x KV heads x head dim x bytes per element.",
+   "Contiguous reservation charges every sequence for 8,192 tokens whether it uses them or not.",
+   "With paging, the only internal waste is the partially filled last block: half a block on average."
+  ],
+  "editorial": "Per token: 2 x 32 x 8 x 128 x 2 bytes = 131,072 bytes = 128 KiB. One 8,192-token sequence needs 1.0 GiB, so the 40 GiB budget holds only 40 full-length sequences. For 200 sequences averaging 1,000 tokens, contiguous max-length reservation demands 200 GiB — five times the budget — even though the live KV data is only 200,000 tokens x 128 KiB = 24.4 GiB. Paged allocation in 16-token blocks (2 MiB per block, 20,480 blocks in budget) stores the live tokens plus internal fragmentation in the last block: exactly 8 tokens = 1 MiB per sequence if every sequence is exactly 1,000 tokens (63 blocks = 1,008 token slots), or about 7.5 tokens on average if lengths are uniform modulo 16 — roughly 200 MiB total either way, so the 200 sequences fit comfortably. That is the whole argument for paged attention: it converts an allocator problem that wastes ~88% of the reserved memory (175.6 of 200 GiB) into one that wastes ~0.8% of the live footprint, and block tables also enable copy-on-write sharing of common prefixes and cheap preemption by dropping blocks. Ship paging, size the block to balance fragmentation against block-table and kernel overhead, and admit sequences against free blocks with a watermark so decode never deadlocks waiting for a block that only a finishing sequence can release.",
+  "followups": [
+   "What breaks if the block size is 256 tokens instead of 16? What if it is 1 token?",
+   "How do you preempt a sequence when blocks run out mid-decode, and what does resuming it cost?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-404",
+  "company": "google",
+  "title": "One long prompt, sixty-four stalled decoders",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "Your server decodes a batch of 64 sequences in 15 ms per step, and the inter-token latency SLO is 50 ms. A new request arrives with a 4,096-token prompt whose prefill takes 240 ms if run in one piece, during which decode is blocked. You may split the prefill into chunks of 512 tokens interleaved with decode steps (assume prefill time scales linearly with chunk size). Compute the worst inter-token latency and the new request's time-to-first-token under both designs, then specify the scheduler you would ship.",
+  "hints": [
+   "Unchunked, one decode step absorbs the entire 240 ms prefill.",
+   "512 tokens is one eighth of the prompt, so each chunk costs about 30 ms; add the 15 ms decode step.",
+   "Chunking trades the new request's time-to-first-token for everyone else's inter-token latency — quantify both sides."
+  ],
+  "editorial": "Unchunked: the gap between decode outputs becomes 15 + 240 = 255 ms, a 5.1x SLO violation for all 64 in-flight users, while the new request gets its first token after ~240 ms of prefill (queueing aside). Chunked into eight 512-token pieces: each interleaved iteration costs 30 ms of prefill plus 15 ms of decode = 45 ms, inside the 50 ms inter-token SLO, but the new request's time-to-first-token stretches to roughly 8 x 45 = 360 ms (about one decode step less if the final chunk is not followed by a decode step before sampling). That is the right trade when 64 users' streaming smoothness outweighs one user's first-token delay, provided TTFT has its own SLO with headroom. Ship a scheduler with a per-step token budget (here 64 decode + 512 prefill tokens), decode strictly prioritised, prefill chunks sized by a measured time budget rather than a fixed token count — attention cost grows with position, so later chunks of a long prompt cost more per token than the linear model assumes — and aging so a stream of short prefills cannot starve a long one indefinitely. Report TTFT and inter-token latency as separate SLOs; a single end-to-end number hides exactly this trade.",
+  "followups": [
+   "Two 4,096-token prompts arrive together. How do you interleave them without breaking either SLO?",
+   "When would you deliberately run a prefill unchunked despite the decode stall?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-405",
+  "company": "google",
+  "title": "Tensor-parallel degree: two replicas or one wide one?",
+  "role": "Research Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "You must serve a 70B-parameter FP16 model (140 GB of weights) on 8 GPUs with 80 GB each. Option A: two replicas, each tensor-parallel across 4 GPUs, decoding a batch of 64 in 18 ms per step. Option B: one replica tensor-parallel across all 8 GPUs, decoding a batch of 128 in 22 ms per step. The model has 8 KV heads. Compute each option's aggregate decode throughput, explain where the per-GPU memory goes in each case, and decide which to ship for (i) high-volume short chat and (ii) a few very long-context sessions.",
+  "hints": [
+   "Throughput per replica is batch size divided by step time; remember option A has two replicas.",
+   "Weights per GPU are 140 GB divided by the tensor-parallel degree; the rest of the 80 GB is KV cache and workspace.",
+   "KV heads must divide across the parallel degree; also consider blast radius when one GPU fails."
+  ],
+  "editorial": "Option A: each replica produces 64 tokens per 18 ms = 3,556 tok/s, and there are two replicas, so aggregate throughput is about 7,111 tok/s. Option B: 128 tokens per 22 ms = 5,818 tok/s from the single replica. A wins aggregate throughput by about 22% because tensor parallelism has diminishing returns: every layer pays two all-reduces, and widening the group adds communication latency and synchronisation without proportionally cutting compute, especially at decode batch sizes where the step is partly memory- and latency-bound. Memory (using the given GB units throughout): A shards weights to 35 GB per GPU, leaving 45 GB per GPU before workspace/activation overhead — roughly 40 GB for KV if overhead is about 5 GB — i.e. about 160 GB of KV per replica summed across its 4 GPUs. B shards weights to 17.5 GB per GPU, leaving 62.5 GB before overhead, roughly 57.5 GB for KV on the same overhead assumption, i.e. about 460 GB of KV for its single replica summed across 8 GPUs. So B sustains much longer contexts or larger batches per replica, even though A has more aggregate throughput. The 8 KV heads divide cleanly by both 4 (2 heads/GPU) and 8 (1 head/GPU); a degree that did not divide the head count would force KV replication or head-dim sharding and waste memory. Ship A for high-volume short chat — more throughput, and one GPU failure kills half the fleet's capacity rather than all of it. Ship B (or a pipeline/tensor mix) for long-context sessions where per-replica KV capacity, not aggregate tokens, is the binding constraint. Decide from measured step time at your real batch and context mix, not from parameter counts.",
+  "followups": [
+   "The interconnect between two groups of 4 GPUs is much slower than within a group. How does that change the answer?",
+   "How would you shard if the model had 6 KV heads instead of 8?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-406",
+  "company": "google",
+  "title": "Cheapest token, missed SLO: picking the batch operating point",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A GPU costs $2.40/hour. Measured decode performance: batch 32 sustains 1,200 tok/s at 550 W; batch 64 sustains 2,100 tok/s at 700 W; batch 128 sustains 3,200 tok/s at 850 W. The product SLO is inter-token latency at most 30 ms. For each batch size compute the inter-token latency, the cost per million tokens, and the energy per million tokens. Which operating point do you ship, and how do you get closer to the cheap end without breaking the SLO?",
+  "hints": [
+   "Inter-token latency for a user is batch size divided by aggregate throughput.",
+   "Cost per million tokens = hourly price divided by tokens produced per hour, scaled.",
+   "Energy per token is power divided by throughput; larger batches amortise the fixed cost of reading weights."
+  ],
+  "editorial": "Inter-token latency: batch 32 gives 26.7 ms, batch 64 gives 30.5 ms, batch 128 gives 40.0 ms. Only batch 32 meets the 30 ms SLO, with batch 64 just missing. Cost per million tokens runs the other way: $0.56 at batch 32, $0.32 at batch 64, $0.21 at batch 128 — the SLO-compliant point costs 2.7x the cheapest. Energy per million tokens also favours large batches despite higher wattage: 0.127 kWh at batch 32, 0.093 kWh at batch 64, and 0.074 kWh at batch 128, because decode is weight-bandwidth-bound and a bigger batch amortises each weight read over more tokens. Ship a dynamic operating point, not a fixed batch: admit sequences while predicted inter-token latency stays under the SLO with margin for variance, let batch size float up when traffic is heavy and latency slack allows, and route latency-insensitive batch jobs to large-batch replicas while interactive traffic gets small-batch replicas. Optimising cost per token without the latency constraint, or latency without cost, both fail the business; the deliverable is the Pareto frontier and a controller that stays on it.",
+  "followups": [
+   "Traffic has a strong diurnal cycle. How should the operating point move over the day?",
+   "A power cap cuts the fleet's wattage by 20%. Which batch size loses least throughput?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-407",
+  "company": "google",
+  "title": "Output lengths lie: the 10% that own the batch",
+  "role": "Applied Scientist",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "Output lengths for your workload: 70% of requests generate 50 tokens, 20% generate 200, and 10% generate 1,000. Decode steps take 20 ms. For a static batch of 32 sequences, compute the mean output length, the probability the batch contains at least one 1,000-token sequence, the expected batch duration, and the useful throughput. Compare with continuous batching that refills finished slots, and propose a scheduling policy that also protects the long requests from starvation.",
+  "hints": [
+   "Mean length is the probability-weighted sum; the batch duration is set by the maximum, not the mean.",
+   "Probability of no long sequence in 32 draws is 0.9^32.",
+   "Shortest-remaining-time scheduling is efficient but can starve long jobs; attained-service policies are the classic fix."
+  ],
+  "editorial": "Mean length = 0.7x50 + 0.2x200 + 0.1x1000 = 175 tokens. The probability a batch of 32 contains at least one 1,000-token sequence is 1 - 0.9^32 = 96.6%, so the expected maximum length is about 973 tokens (0.966 x 1,000 + 0.034 x 200, ignoring the negligible all-50 case), giving an expected batch duration of about 19.5 s; a batch that does contain a long sequence runs the full 20 s. Expected useful output is 32 x 175 = 5,600 tokens, so long-run useful throughput is about 5,600/19.5 = 288 tok/s at about 18% slot utilisation (280 tok/s and 17.5% conditional on a 1,000-token sequence being present). Continuous batching refills slots as sequences finish, so the same work takes about 175 steps = 3.5 s of full-batch time and throughput rises to roughly 32 tokens per 20 ms = 1,600 tok/s, about a 5.6x gain over the expected static throughput before prefill overheads (an individual 1,000-token request still takes about 20 s of decode). On top of that, schedule by attained service: run new requests at high priority and demote them as they generate tokens (a multi-level feedback queue), which approximates shortest-job-first without needing to predict output length, while aging guarantees the 1,000-token tail eventually runs. Cap max_tokens per product tier, price or quota by generated tokens, and monitor the length distribution — if the 10% tail grows, capacity planning based on request counts will be wrong even at constant request rate.",
+  "followups": [
+   "You can predict output length from the prompt with moderate accuracy. How do you use it without starving mispredicted long requests?",
+   "How does speculative decoding interact with this length distribution?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-408",
+  "company": "google",
+  "title": "Backpressure: shed load before the queue sheds you",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Your inference fleet sustains 100 requests/s at SLO. A launch spike sends 160 requests/s for 60 s. The request queue holds 500. Compute how fast the queue fills, how long a request at the back of a full queue waits before service even starts, and what fraction of offered load must be shed to stabilise the system. Clients retry twice on timeout. Design the overload behaviour: admission, queueing, shedding, and retry policy.",
+  "hints": [
+   "Queue growth rate is arrival minus service; time to fill is capacity divided by that rate.",
+   "Wait at the back of the queue is queue length divided by service rate.",
+   "Retries multiply offered load exactly when the system can least afford it; bound them with budgets and jitter."
+  ],
+  "editorial": "The queue grows at 160 - 100 = 60 requests/s and fills its 500 slots in 8.3 s. A request at the back of a full queue waits 5 s before service starts — if the client deadline is shorter, that request is already dead and serving it wastes capacity that live requests need. Stabilising in steady state requires shedding (160-100)/160 = 37.5% of offered load; over this finite 60 s spike alone, using the 500-deep queue as a buffer would still require shedding at least (3,600-500)/9,600 = about 32% of offered requests, and the queued remainder would wait far beyond interactive deadlines. Uncontrolled retries make it far worse: if every request timed out and retried twice inside the spike window, offered load could triple to ~480 requests/s against 100 requests/s of capacity — an upper bound, but a self-inflicted denial of service. Design: bound the queue by waiting time, not count — admit only if predicted wait plus service fits the deadline, and drop expired requests at dequeue time without running them. Shed early and cheaply at the edge with 429 and Retry-After, prioritising interactive and paying traffic over batch, and degrade gracefully (smaller model, shorter max output) before hard-rejecting. Give clients a retry budget (a small fraction of requests may retry), exponential backoff with full jitter, and idempotency keys so retries do not duplicate work. The principle: under overload, a fast honest rejection preserves the SLO for admitted traffic; an unbounded queue converts a spike into a total outage with 100% deadline misses.",
+  "followups": [
+   "How do you distinguish a genuine demand spike from a retry storm in your metrics?",
+   "Which traffic do you shed first when the spike is from your largest customer?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-409",
+  "company": "meta",
+  "title": "Five percent of prompts, ninety-five percent of prefill",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Prefill latency on your replica measures 80 ms for a 2k-token prompt and 400 ms for an 8k-token prompt. Model prefill time as a*L + b*L^2 with L in thousands of tokens, solve for a and b, and predict the prefill time for a 128k-token prompt. Traffic is 95% 2k prompts and 5% 128k prompts: compute the mean time-to-first-token and the share of total prefill GPU time consumed by the long-context minority. What serving architecture follows from these numbers?",
+  "hints": [
+   "Two equations, two unknowns: substitute L=2 and L=8, then evaluate at L=128.",
+   "The quadratic term is attention; at 128k it dominates the linear term by a large factor.",
+   "Mean latency and capacity consumption are both dominated by the tail; separate the pools or chunk the work."
+  ],
+  "editorial": "Solving 2a + 4b = 0.08 and 8a + 64b = 0.40 gives a = 0.0367 s and b = 0.0017 s (L in thousands of tokens). At L=128: linear term 4.7 s, quadratic term 27.3 s, total about 32 s for one prompt's prefill. With the given mix, mean prefill-only time-to-first-token (before any queueing) is 0.95 x 0.08 + 0.05 x 32 = 1.68 s even though the median user sees 80 ms, and the 5% long-context requests consume 1.60/1.68 = about 95.5% of all prefill GPU time. Treat the 128k figure as a model extrapolation from two points, not a measurement: kernel, memory and chunking effects at 128k can move it substantially. Capacity planned per-request is therefore meaningless; plan and price per token, with the quadratic term explicit. Architecturally: chunk long prefills so they cannot stall decode, consider a separate long-context pool so a 32 s prefill never queues ahead of interactive traffic, cache shared prefixes (the cheapest 128k prefill is the one already done), set SLOs per context-length bucket rather than one global TTFT number, and put admission control on total in-flight prefill tokens. Also attack the quadratic itself where quality allows: sliding-window or sparse attention, and prompt compression, change b rather than just scheduling around it.",
+  "followups": [
+   "Prefix caching hits on half the long prompts. How do the mean and the capacity share move?",
+   "How would you price API usage so long-context users internalise the quadratic cost?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-410",
+  "company": "meta",
+  "title": "Hot experts: when one GPU sets the step time",
+  "role": "Research Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "A mixture-of-experts model has 64 experts, top-2 routing, and expert parallelism across 8 GPUs (8 experts per GPU). A decode step processes 1,024 tokens, hidden size 4,096, FP16 activations, 32 MoE layers. Routing is imbalanced: the busiest GPU receives 425 token-expert assignments while the mean is 256. Compute the mean assignments per GPU from first principles, the expert-compute utilisation implied by the imbalance, and the all-to-all communication volume per step (dispatch plus combine, assuming 7/8 of traffic crosses the network). At 200 GB/s aggregate effective all-to-all bandwidth across the fleet, how long does that communication take, and how do you fix the imbalance?",
+  "hints": [
+   "Assignments per step = tokens x top-k; divide by 8 GPUs for the mean.",
+   "Step time is set by the busiest GPU, so utilisation is mean divided by max.",
+   "Each assignment moves one hidden vector out (dispatch) and one back (combine), per MoE layer."
+  ],
+  "editorial": "Assignments per step = 1,024 tokens x top-2 = 2,048, so the mean per GPU is 256. The busiest GPU has 425, an imbalance factor of 1.66; since all GPUs synchronise each layer, expert-compute utilisation is mean/max = 60% — 40% of the fleet's expert capacity idles waiting for the hot GPU. Communication: each assignment dispatches a 4,096 x 2-byte vector = 8 KiB, so dispatch is 2,048 x 8 KiB = 16 MiB per layer, combine the same, and across 32 layers that is 1.0 GiB of logical traffic per step, of which 7/8 crosses the network: 0.88 GiB. At 200 GB/s aggregate that is about 4.7 ms per step of pure all-to-all time, comparable to the compute itself — expert parallelism trades memory for a communication tax on every token. (If 200 GB/s were instead the per-GPU egress bandwidth, the per-GPU share is about 0.11 GiB and the time is about 0.6 ms; always state which bandwidth is meant.) Fixes, in order of leverage: replicate hot experts onto multiple GPUs and split their tokens; add redundant experts or re-place experts based on measured routing statistics; use capacity factors with token dropping or rerouting to the second-choice expert when a queue is full; tune the router's load-balancing bias online; and overlap all-to-all with compute. Measure per-expert load continuously — routing skew drifts with traffic mix, so yesterday's placement decays.",
+  "followups": [
+   "Batch size drops to 64 tokens for latency-sensitive traffic. What happens to expert utilisation and the communication fraction?",
+   "When is tensor parallelism of dense layers plus expert parallelism better than expert parallelism alone?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-411",
+  "company": "meta",
+  "title": "FP8 or INT4: bandwidth maths meets the quality gate",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A 13B-parameter model decodes on one GPU with 2 TB/s memory bandwidth. Weights are 26 GB in FP16, 13 GB in FP8, 6.5 GB in INT4. At batch size 1, decode reads all weights each step and spends a further fixed 4 ms per step on KV-cache reads and kernel overhead. The inter-token SLO is 12 ms. Offline evals: FP8 costs 0.2 points on your task suite, INT4 costs 1.8 points concentrated in reasoning tasks. Compute step time and tokens/s for each precision, explain why INT4 is not 4x faster than FP16, and pick a precision.",
+  "hints": [
+   "Weight-read time is weight bytes divided by bandwidth; add the fixed 4 ms afterwards.",
+   "The fixed overhead is an Amdahl term: it does not shrink when weights do.",
+   "Check each option against both gates: the 12 ms SLO and the quality budget."
+  ],
+  "editorial": "Weight-read times at 2 TB/s: FP16 26/2 = 13 ms, FP8 6.5 ms, INT4 3.25 ms. Adding the fixed 4 ms gives step times of 17.0 ms, 10.5 ms, and 7.25 ms, i.e. about 59, 95, and 138 tok/s for a single stream. INT4 is only 2.3x faster than FP16, not 4x, because the fixed KV and overhead term does not quantise — Amdahl's law applied to a decode step. Against the gates: FP16 at 17.0 ms misses the 12 ms SLO; FP8 at 10.5 ms passes with a 0.2-point quality cost (negligible only if the quality budget allows it — the budget must be stated, since no threshold was given); INT4 passes latency easily but spends 1.8 points, concentrated in exactly the reasoning slice users notice. Ship FP8 weights (and evaluate FP8 KV cache separately, since KV quantisation affects long-context quality differently), keep INT4 for a cheaper tier or larger-batch throughput replicas where compute, not bandwidth, binds and dequantisation overhead matters more. Gate any precision change on task-level evals per slice, not perplexity alone, and re-measure at production batch sizes: at large batch the arithmetic intensity rises, the bandwidth argument weakens, and the ranking of precisions can flip.",
+  "followups": [
+   "At batch 128 the step becomes compute-bound. Which precision wins then, and why?",
+   "How would you detect a quality regression from quantisation in production before users do?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-412",
+  "company": "meta",
+  "title": "Fair shares for tenants who generate unequal tokens",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Two tenants share a decode fleet sustaining 4,000 tok/s. Tenant A has weight 3, tenant B weight 1. Case 1: both are backlogged with unlimited demand. Case 2: A demands only 2,000 tok/s while B demands 3,000 tok/s. Compute each tenant's allocation in both cases under weighted fair queueing, explain why fairness must be accounted in tokens (and what else) rather than requests, and design the admission and accounting system so neither tenant can starve the other or game the scheduler.",
+  "hints": [
+   "When both are backlogged, capacity splits in proportion to weights: 3:1.",
+   "Weighted fair queueing is work-conserving: unused share is redistributed, not wasted.",
+   "A request is not a unit of work — output length and KV occupancy differ by orders of magnitude."
+  ],
+  "editorial": "Case 1, both backlogged: A receives 3/4 x 4,000 = 3,000 tok/s and B receives 1,000 tok/s. (The Jain fairness index of that split is 0.80, which looks 'unfair' only because Jain ignores the intended weights.) Case 2: A takes its full demand of 2,000 tok/s and work-conserving redistribution gives B the remaining 2,000 tok/s — double its guaranteed share — rather than idling 1,000 tok/s to enforce a cap. Accounting must be in tokens, not requests: one tenant sending 1,000-token outputs consumes 20x the decode of another sending 50-token outputs at the same request rate, and long-context tenants additionally hold KV-cache memory for the whole session, so charge and schedule on generated tokens plus KV-occupancy-seconds. Implementation: per-tenant token buckets for admission (rate plus burst), weighted fair queueing on virtual finish time at the scheduler so long generations interleave fairly with short ones, minimum guarantees with borrowing when capacity is idle, and hard caps only as abuse protection. Expose per-tenant latency and throttling metrics; fairness bugs present as one customer's p99 exploding during another's launch, and you need the accounting to prove whose traffic caused it.",
+  "followups": [
+   "A third tenant is latency-sensitive but tiny. How do you give it priority without letting it starve the others?",
+   "How do you account for prefill work in the same fairness scheme as decode?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-413",
+  "company": "meta",
+  "title": "Speculative decoding: acceptance rate is the whole game",
+  "role": "Research Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A draft model proposes gamma=5 tokens per round; each draft forward costs 8% of a target-model forward. The target verifies all 5 in one forward pass. If each draft token is accepted independently with probability alpha, the expected tokens produced per round (including the bonus token) is (1 - alpha^6)/(1 - alpha). Compute the expected tokens per round and the ideal speedup over plain decoding for alpha=0.7 and alpha=0.4, find roughly the break-even alpha, and state when you would disable speculation in production.",
+  "hints": [
+   "Cost per round in target-forward equivalents is 1 + 5 x 0.08 = 1.4.",
+   "Speedup is expected tokens per round divided by that cost, since plain decoding yields 1 token per forward.",
+   "Speculation spends extra compute to save latency; that trade reverses when the GPU is already saturated."
+  ],
+  "editorial": "Round cost = 1 + 5 x 0.08 = 1.4 target-forward equivalents. At alpha=0.7, expected tokens per round = (1 - 0.7^6)/0.3 = 2.94, so ideal speedup is 2.94/1.4 = 2.10x, assuming verifying 5 draft tokens really costs the same as one plain target forward. At alpha=0.4, expected tokens = (1 - 0.4^6)/0.6 = 1.66, speedup 1.19x — barely worth the complexity. Break-even needs expected tokens = 1.4, which occurs near alpha = 0.29; below that speculation is slower than plain decoding. With rejection sampling the output distribution is exactly the target model's, so this is a pure systems trade, not a quality trade. In production: adapt gamma to measured acceptance (shorten the draft when acceptance drops, lengthen it on easy text), and disable or shrink speculation at large batch sizes — verification widens the target batch, and when the GPU is compute-saturated the extra draft and verify work reduces total throughput even while it improves single-stream latency. Speculation is a latency feature bought with spare compute; sell it only where spare compute exists.",
+  "followups": [
+   "Acceptance is 0.85 on code but 0.35 on open-ended chat. How should gamma adapt per request?",
+   "How does speculation interact with continuous batching admission?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-414",
+  "company": "meta",
+  "title": "Disaggregating prefill and decode: the KV transfer bill",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "You split serving into prefill replicas and decode replicas. Prompts average 8,192 tokens, KV cache is 256 KiB per token, a prefill replica sustains 4 requests/s, and a decode replica sustains 10 requests/s at your batch size. Compute the KV bytes transferred per request, the aggregate transfer bandwidth needed to feed one decode replica, and the per-request transfer time on a 100 Gb/s link. Size the prefill-to-decode replica ratio for 10 requests/s, and decide whether disaggregation is worth it here.",
+  "hints": [
+   "KV per request is tokens x bytes per token; aggregate bandwidth is that times requests per second.",
+   "Mind the units: GiB/s to Gb/s multiplies by 8 and by 2^30/10^9.",
+   "Replica ratio comes from matching request rates, not from GPU counts."
+  ],
+  "editorial": "KV per request = 8,192 x 256 KiB = 2,097,152 KiB = 2,048 MiB = 2 GiB. Feeding one decode replica at 10 requests/s therefore needs 20 GiB/s of KV transfer, which is 20 x 8 x 2^30/10^9 = about 172 Gb/s — more than a single 100 Gb/s link carries. Per request, 2 GiB = about 17.2 Gb over a 100 Gb/s link takes about 172 ms if transferred serially after prefill, a large slice of any time-to-first-token budget; layer-wise streaming during prefill hides most of it, which is why real disaggregated systems overlap transfer with compute. Replica ratio: to sustain 10 requests/s you need 10/4 = 2.5 prefill replicas per decode replica, so provision 5 prefill to 2 decode (or 3:1 with headroom) and scale the pools independently as the prompt/output mix shifts. Disaggregation pays when prefill and decode interfere — long prefills stalling decode steps, or the two phases wanting different parallelism and batch sizes — and when the interconnect is fast enough that the KV bill above is not the bottleneck. On a slow network with short prompts, colocated chunked prefill is simpler and faster; the transfer arithmetic, not fashion, should decide.",
+  "followups": [
+   "Prompts shrink to 1k tokens but outputs grow. How do the ratio and the bandwidth change?",
+   "What failure modes does disaggregation add when a decode replica dies holding transferred KV?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-415",
+  "company": "meta",
+  "title": "Autoscaling against a six-minute cold start",
+  "role": "ML Engineer",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "System design",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "Peak demand is 120 requests/s. One replica sustains 8 requests/s while meeting latency SLOs, a replica costs $2.40/hour, and a cold replica takes 6 minutes to load weights and warm up before serving. Compute the replica count for peak, the count with 20% headroom, and the daily cost of keeping 3 extra warm replicas. During a scale-up event the fleet runs an average deficit of 20 requests/s for the 6-minute cold start: how many requests are delayed or shed, and what autoscaling policy prevents this?",
+  "hints": [
+   "Replicas needed is peak demand divided by per-replica sustainable rate — at SLO, not at saturation.",
+   "Delayed requests during scale-up are deficit rate multiplied by cold-start duration.",
+   "Scale on leading signals (queue wait, token rate, forecast) rather than GPU utilisation, which lags."
+  ],
+  "editorial": "Peak needs 120/8 = 15 replicas; with 20% more capacity than peak demand, 18 replicas (144 requests/s, i.e. 83% utilisation at peak). If \"20% headroom\" instead means running at most 80% utilised, the count is ceil(120/(8 x 0.8)) = 19 — state which definition is in use. Three extra warm replicas cost 3 x $2.40 x 24 = $173/day — cheap insurance compared with an SLO breach, and the right comparison is against revenue and churn during the peak, not against zero. The scale-up deficit delays or sheds 20 x 360 = 7,200 requests in a single event, and because queueing delay explodes as utilisation approaches 1, the surviving requests also miss SLO. Policy: scale predictively on forecast demand and leading indicators — admitted token rate, queue waiting time, KV occupancy — rather than GPU utilisation, which only saturates after the queue has formed. Keep a warm pool sized to (cold-start time x demand ramp rate) / per-replica sustainable rate, so the units come out in replicas, pre-load weights so 'cold' means seconds not minutes, use hysteresis and cooldowns to avoid flapping, and scale on tokens per second rather than requests per second so a shift toward longer prompts triggers capacity before latency does. Finally, pair autoscaling with admission control: when capacity is genuinely short, shed early and honestly instead of queueing everyone into a collective timeout.",
+  "followups": [
+   "Demand doubles in 10 minutes every morning. How large should the warm pool be, and when do you start scaling?",
+   "How do you scale down without killing in-flight long generations?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-416",
+  "company": "meta",
+  "title": "The shared 4,000-token prefix you keep recomputing",
+  "role": "Applied Scientist",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Case",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "Every request to your API carries the same 4,000-token system-and-tools prefix plus 500 user tokens. Prefill runs at 20,000 tokens/s, KV cache is 128 KiB per token, and a prefix-cache lookup adds 5 ms. Compute time-to-first-token with no cache and with a cache hit, the mean prefill tokens per request at an 80% hit rate, and the resulting prefill capacity gain. How much KV memory does one cached prefix occupy, what happens with 100 distinct tenant prefixes, and what correctness and privacy rules govern sharing?",
+  "hints": [
+   "Prefill time is tokens divided by prefill rate; a hit only prefills the 500 new tokens.",
+   "Mean tokens mixes hit and miss cases at 80/20; capacity gain is the ratio of token counts.",
+   "Cached KV is memory that cannot serve live requests — eviction should price saved compute per byte."
+  ],
+  "editorial": "No cache: 4,500 tokens at 20,000 tok/s = 225 ms of prefill before the first token. Cache hit: 500 tokens = 25 ms plus 5 ms lookup = 30 ms, a 7.5x faster time-to-first-token. At an 80% hit rate, mean prefill is 0.8 x 500 + 0.2 x 4,500 = 1,300 tokens per request, so prefill token capacity rises by 4,500/1,300 = about 3.5x on the same hardware. In time terms the lookup is paid on every request: a miss takes 225+5 = 230 ms, so mean prefill-plus-lookup time is 0.8 x 30 + 0.2 x 230 = 70 ms versus 225 ms with no cache, about a 3.2x TTFT-contribution gain. Memory is the price: one prefix occupies 4,000 x 128 KiB = 500 MiB of KV, and 100 distinct tenant prefixes need about 49 GiB — an entire GPU's KV budget — so evict by saved compute per byte and hit frequency, not pure recency, and cap cache share so live decode is never starved. Correctness: cached blocks are valid only for an exact token-prefix match under the same model, adapter, and positional scheme; use block hashing with copy-on-write so a diverging continuation never mutates shared blocks. Privacy: share only prefixes that are genuinely public (your own system prompt); per-tenant prefixes stay in per-tenant namespaces, because cross-tenant hits leak information through timing even when no text is exposed.",
+  "followups": [
+   "Hit rate falls to 30% after a product change. Does the cache still pay for its memory?",
+   "How do you invalidate cached prefixes when the system prompt or model version changes?"
+  ],
+  "frequency": "Recurring family",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-417",
+  "company": "microsoft",
+  "title": "Batching window versus a time-to-first-token deadline",
+  "role": "ML Engineer, Inference Platform",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "An interactive Copilot-style endpoint receives a steady 240 requests/second. Prefill for a full batch takes 90 ms regardless of batch size up to 48, network and queueing overhead add 20 ms, and the p95 time-to-first-token (TTFT) SLO is 250 ms. A teammate proposes waiting until 48 requests accumulate to maximise GPU efficiency; another proposes a fixed 80 ms batching timeout. (a) For batch sizes 32 and 48 with no timeout, compute the wait of the first request in the batch, the average wait, and the resulting TTFT. (b) Which proposal meets the SLO, and what batch size does the 80 ms timeout produce on average? (c) Design an adaptive policy that keeps TTFT inside the SLO at both 240 req/s and a quiet-period rate of 40 req/s, and state what you would monitor to prove it works.",
+  "hints": [
+   "The first request waits for the other B-1 arrivals; at rate lambda that is (B-1)/lambda, while the average request waits about half that.",
+   "Add the fixed 90 ms prefill and 20 ms overhead only after computing the batching wait, and compare the first request, not the average, against a p95 SLO.",
+   "An adaptive policy usually triggers on whichever comes first: a size cap or a deadline-aware timeout computed from the oldest request's remaining budget."
+  ],
+  "editorial": "At 240 req/s the inter-arrival time is 1/240 = 4.17 ms. For B=32 the first request waits for 31 more arrivals: 31/240 = 129 ms; the average wait is about half, 65 ms. Adding 90 ms prefill and 20 ms overhead gives worst-in-batch TTFT of 129+110 = 239 ms, inside the 250 ms SLO, and average TTFT of about 175 ms. (With perfectly steady arrivals the p95 wait in the batch is slightly below the first request's wait; comparing the first request is the conservative check once arrival jitter and prefill variance exist.) For B=48 the first request waits 47/240 = 196 ms, so TTFT reaches 306 ms and the SLO is breached even though the average (98+110 = 208 ms) looks fine — a p95 SLO is governed by the unlucky early arrivals, not the mean. The 80 ms timeout caps the wait at 80 ms, giving TTFT of at most 190 ms for that batch, but the expected batch is only about 1 + 240 x 0.080 = 20.2 requests (the first request plus arrivals during the window), so prefill throughput capacity is only about 20.2/0.090 = 224 requests/s — below the 240 requests/s arrival rate. That proposal therefore meets the TTFT arithmetic per batch but is unstable: the queue grows and TTFT eventually breaches anyway. Any timeout must also satisfy batch_size/90 ms > arrival rate with headroom. The right design is deadline-aware dynamic batching: dispatch when either the batch reaches 32 or the oldest request has waited a budget-derived timeout, here at most 250-110 = 140 ms, with a safety margin, say 100 ms. Note the interaction: at 240 req/s a 100 ms timeout fires before 32 accumulate (that takes 129 ms), giving batches of about 1 + 24 = 25 and capacity about 25/0.090 = 278 requests/s, stable at about 86% prefill utilisation; if that utilisation is too high for jitter, the margin must shrink toward 130 ms so size-32 batches (capacity about 356 requests/s) form. At 40 req/s, filling 32 would take 31/40 = 775 ms, so the 100 ms timeout fires first with an average batch of about 1 + 40 x 0.100 = 5 requests (capacity about 56 requests/s, still above 40); that is unavoidable if the SLO is hard, and the fix is fewer replicas at low load (scale in so each replica sees a higher rate) rather than longer waits. Monitor TTFT p50/p95/p99 split into batching wait, queue wait and prefill time, batch-size histogram, and SLO burn rate; alert on wait-time p95 approaching the 140 ms budget, because that is the leading indicator before TTFT itself breaches.",
+  "followups": [
+   "How does the policy change if prefill time grows linearly with total prompt tokens rather than being flat up to 48 requests?",
+   "Two tenants share the endpoint, one with a 250 ms TTFT SLO and one batch tenant with no SLO. How do you fill batches without letting the batch tenant delay the interactive one?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-418",
+  "company": "microsoft",
+  "title": "Continuous batching and the cost of the longest sequence",
+  "role": "ML Engineer, Inference Platform",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Quantitative reasoning",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A decode server runs static batches of 16 sequences. Output lengths average 80 tokens but the longest sequence in a typical batch runs to 200 tokens, and one decode step takes 25 ms. (a) How long does a static batch take, what token throughput does it achieve, and what fraction of decode slots do useful work? (b) With continuous batching, finished sequences are immediately replaced, but churn raises the step time to 28 ms. What throughput results, and what is the speedup? (c) Name two costs continuous batching introduces that this simple model ignores, and say how each shows up in production metrics.",
+  "hints": [
+   "In a static batch every sequence pays for the maximum length, not the mean: batch time is max-length times step time.",
+   "Useful tokens are 16 x 80; slot capacity consumed is 16 x 200. Their ratio is the slot utilisation.",
+   "Under continuous batching with a full batch, throughput is simply batch size divided by step time, because every step emits 16 tokens."
+  ],
+  "editorial": "(a) A static batch runs until its longest member finishes: 200 steps x 25 ms = 5.0 s. It produces 16 x 80 = 1,280 useful tokens, so throughput is 1,280/5 = 256 tokens/s. Slot utilisation is 80/200 = 40%; 60% of decode capacity is spent padding or idling on finished sequences. New requests also wait for the whole batch before admission; a sequence that finished at token 40 is itself done (its tokens were streamed), but its slot sits idle until the batch ends. (b) Continuous batching keeps all 16 slots busy, so each 28 ms step emits 16 tokens: throughput = 16/0.028 = 571 tokens/s, a 2.23x speedup despite the slower step. The gain comes entirely from reclaiming the 60% wasted slots, which dwarfs the 12% step-time regression. (c) First, admitting a new sequence requires a prefill, which either pauses decode (raising inter-token latency for everyone, visible as TPOT p99 spikes correlated with admissions) or must be chunked and interleaved. Second, KV-cache memory becomes dynamic: sequences grow at different rates, so the scheduler can over-admit and then be forced to preempt or recompute a sequence when memory runs out, visible as preemption counts and recomputed-token rates. A third cost is fairness: without admission control, short requests can be starved by a steady stream of replacements, so track latency by output-length bucket, not just in aggregate.",
+  "followups": [
+   "At what step-time regression would continuous batching stop being a win for this workload? (Solve 16/t = 256.)",
+   "How would you set the maximum batch size if KV-cache memory, not compute, is the binding constraint?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-419",
+  "company": "microsoft",
+  "title": "Little's law, concurrency caps and an unstable queue",
+  "role": "SDE, ML Infrastructure",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "An LLM endpoint receives 180 requests/second and mean end-to-end latency is 2.5 s. Each replica can hold 60 concurrent requests before its KV cache fills. (a) Using Little's law, how many requests are in the system on average, and how many replicas are needed at minimum? (b) The team instead caps global concurrency at 384 and argues the queue will absorb peaks. What maximum throughput does that cap permit at 2.5 s latency, and what happens to the queue over 60 seconds if arrivals stay at 180 req/s? (c) Why is running at the minimum replica count a bad idea even though the arithmetic balances, and how many replicas would you provision for 70% target utilisation?",
+  "hints": [
+   "Little's law: mean number in system L = arrival rate x mean time in system.",
+   "A concurrency cap C with latency W caps throughput at C/W; if arrivals exceed that, the queue grows at the difference.",
+   "Queueing delay explodes as utilisation approaches 100%, so provision for a utilisation target, not for exact balance."
+  ],
+  "editorial": "(a) Little's law gives L = lambda x W = 180 x 2.5 = 450 requests in the system on average, treating the 2.5 s as time occupying the serving system; if part of that latency is an external queue, replica occupancy is correspondingly lower and must be measured separately. At 60 concurrent per replica, the minimum is 450/60 = 7.5, so 8 replicas (480 slots). (b) A global cap of 384 concurrent with 2.5 s mean latency permits at most 384/2.5 = 153.6 req/s of throughput. Arrivals of 180 req/s exceed this by 26.4 req/s, so the queue is unstable: it grows by about 26.4 x 60 = 1,584 requests in one minute, and latency grows without bound until clients time out. A queue absorbs transients; it cannot fix a sustained throughput deficit. (c) Eight replicas run at 450/480 = 93.75% utilisation. Queueing theory and practice both say waiting time rises roughly like 1/(1-rho), so at rho = 0.94 small bursts create large latency tails, and any replica loss or slowdown tips the system into the unstable regime of part (b). Provisioning for 70% utilisation: required slots = 450/0.70 = 643, so ceil(643/60) = 11 replicas. The extra capacity is not waste; it is what buys bounded p95/p99 latency and headroom for deploys and failures. Note also that W itself depends on load through batching, so validate the 2.5 s assumption at the provisioned utilisation with load tests rather than trusting the algebra alone.",
+  "followups": [
+   "Mean latency rises to 4 s when output lengths double. Recompute replicas at 70% utilisation and state what breaks first.",
+   "How would you use Little's law per-replica as an autoscaling signal instead of CPU or GPU utilisation?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-420",
+  "company": "microsoft",
+  "title": "Sizing the KV cache from model geometry",
+  "role": "Applied Scientist, LLM Serving",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Quantitative reasoning",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A decoder model has 32 layers, 8 key-value heads (grouped-query attention), head dimension 128, and stores the KV cache in fp16 (2 bytes). A GPU has 48 GiB available for KV cache after weights and activations. (a) Compute KV-cache bytes per token and per request at 4,096 tokens of context. (b) How many concurrent 4,096-token requests fit, and how many fit if the average total sequence length is 1,536 tokens? (c) The cache is allocated in blocks of 16 tokens (paged attention). Estimate the average internal fragmentation per request in tokens and MiB. (d) Give two ways to double concurrency and the quality or latency risk of each.",
+  "hints": [
+   "Per token you store a key and a value, for every layer and every KV head: 2 x layers x heads x head_dim x bytes.",
+   "Convert carefully: 1 KiB = 1,024 bytes and 1 GiB = 1,024 MiB; the numbers are chosen to come out clean.",
+   "With block allocation, the last block is on average about half full for random lengths, so average waste is about half a block (zero when the length is an exact multiple of the block size)."
+  ],
+  "editorial": "(a) Bytes per token = 2 (K and V) x 32 layers x 8 KV heads x 128 head_dim x 2 bytes = 131,072 bytes = 128 KiB per token. At 4,096 tokens that is 128 KiB x 4,096 = 512 MiB per request. (b) 48 GiB = 49,152 MiB, so 49,152/512 = 96 concurrent full-context requests. At an average length of 1,536 tokens each request uses 192 MiB, so 49,152/192 = 256 requests fit. Admission control must therefore be based on tokens, not request count, because concurrency varies 2.7x between the two cases. (c) With 16-token blocks the final block wastes about 7.5 tokens on average if lengths are uniform modulo 16 (half a block as a round estimate; exactly 0 for the 4,096- and 1,536-token lengths above, which are multiples of 16), i.e. roughly 1 MiB per request — about 0.2% of a 512 MiB request, negligible compared with the waste of pre-allocating the full 4,096-token context for every request, which paging exists to avoid. (d) Options: quantise KV to int8 or fp8, halving bytes per token to 64 KiB and doubling concurrency, at some risk of quality degradation on long-context retrieval tasks, which must be measured, not assumed. Or use sliding-window / sparse attention or KV eviction, which bounds cache growth but can silently drop information the model needs. A third option, prefix sharing for common system prompts, saves memory only when prompts actually share prefixes. Whichever is chosen, validate with long-context evals and watch preemption rate, since over-admission shows up there first.",
+  "followups": [
+   "How does the answer change with multi-head attention using 32 KV heads instead of 8, and why did the industry move to GQA?",
+   "A shared 1,024-token system prompt is used by all requests. How much cache does prefix sharing save at 256 concurrent requests?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-421",
+  "company": "microsoft",
+  "title": "Scheduling: FIFO, shortest-job-first and starvation",
+  "role": "ML Engineer, Inference Platform",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "Three requests arrive together at a single decode stream that processes 100 tokens/second: A needs 1,000 output tokens, B needs 100, C needs 100. (a) If they run to completion in FIFO order A, B, C, what are the completion times and mean latency? (b) Under shortest-remaining-processing-time (SRPT), what are they? (c) In production, output length is unknown in advance and a pure shortest-first policy can starve long requests under continuous arrivals. Design a practical scheduler combining a latency-sensitive interactive class and a batch class, with an anti-starvation mechanism, and state the metric that would tell you starvation is happening.",
+  "hints": [
+   "Completion time under run-to-completion scheduling is the cumulative service received up to that job.",
+   "SRPT here simply runs B and C before A; compare mean latency, and note who pays for the improvement.",
+   "Unknown lengths push you toward attained-service or multi-level feedback queues; aging adds priority the longer a request waits."
+  ],
+  "editorial": "(a) FIFO order A, B, C: A completes at 1,000/100 = 10 s, B at 11 s, C at 12 s. Mean latency = (10+11+12)/3 = 11 s. The two short requests spend 10 s waiting behind a job 10x their size — classic head-of-line blocking. (b) SRPT runs B, C, then A: completions at 1 s, 2 s and 12 s, mean = 5 s, less than half of FIFO. Total work and makespan (12 s) are unchanged; SRPT only reorders who waits, and A pays with the worst latency. (c) Practical design: a weighted capacity guarantee rather than absolute strict priority: say interactive traffic is guaranteed up to 70% of decode slots when it needs them, and batch traffic is guaranteed the remaining 30% plus any idle interactive capacity (work-conserving, so nothing is wasted when interactive load is low). Within a class, use a multi-level feedback queue based on tokens already generated (attained service), which approximates SRPT without knowing final length: new requests start at high priority and are demoted as they generate tokens. Add aging: effective priority rises with waiting time, guaranteeing every request eventually runs; cap the maximum wait explicitly, e.g. promote any request waiting over 30 s to the top level. Starvation shows up as p99/max waiting time by class and by output-length bucket growing while mean latency stays flat, plus a rising count of requests exceeding the wait cap. Monitor those, not just aggregate latency, because SRPT-style policies improve the mean precisely by sacrificing the tail.",
+  "followups": [
+   "Output-length prediction is 80% accurate within a factor of two. Does using predicted length beat attained-service MLFQ, and what failure mode appears when predictions are wrong?",
+   "How do you schedule prefill versus decode when both compete for the same GPU and prefill is compute-bound while decode is memory-bound?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-422",
+  "company": "microsoft",
+  "title": "Fragmentation and bin packing replicas onto GPUs",
+  "role": "SDE, ML Infrastructure",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative reasoning",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "You must place eight model replicas with memory footprints (weights plus reserved KV cache) of 46, 46, 30, 30, 30, 18, 18 and 18 GB onto 80 GB GPUs. (a) What is the total footprint and the capacity lower bound on GPU count? (b) Pack them with first-fit decreasing and give the resulting GPU count and memory utilisation. (c) Explain why the lower bound is not achievable here. (d) Operations then requires 12 GB of free headroom on every GPU for KV-cache bursts, so effective capacity is 68 GB. Repack and state whether the GPU count changes. (e) Name one production reason, beyond memory, that a mathematically optimal packing can still be the wrong placement.",
+  "hints": [
+   "Sort descending and place each replica on the first GPU with room; track remaining space per GPU.",
+   "The lower bound is total size divided by GPU capacity, rounded up — but indivisible items may not tile perfectly.",
+   "With headroom, redo the packing against 68 GB, not 80 GB; some previous pairs no longer fit."
+  ],
+  "editorial": "(a) Total footprint = 46+46+30+30+30+18+18+18 = 236 GB. Lower bound = ceil(236/80) = 3 GPUs. (b) First-fit decreasing: GPU1 takes 46+30 = 76 GB, GPU2 takes 46+30 = 76 GB, GPU3 takes 30+18+18 = 66 GB, GPU4 takes the last 18 GB. Four GPUs, utilisation 236/(4x80) = 73.75%. (c) Three GPUs offer 240 GB, leaving only 4 GB total slack, so almost every GPU would need to be packed to within ~1 GB of full. But each 46 GB replica leaves 34 GB, which fits a 30 or an 18 but not both (48 GB), stranding at least 4 GB on each of those two GPUs; the remaining items then cannot fit in the third GPU. Indivisibility, not total capacity, is the binding constraint — this is fragmentation. (d) With 68 GB effective capacity: 46+18 = 64, 46+18 = 64, 30+30 = 60, 30+18 = 48. Still 4 GPUs; utilisation against effective capacity is 236/272 = 86.8%. The headroom requirement changed the pairing but not the count, which is luck, not a guarantee — always repack rather than assume. (e) Beyond memory: co-located replicas share compute and memory bandwidth, so two latency-sensitive replicas on one GPU can both miss their SLO at peak even though they fit in memory; also failure domains (one GPU loss kills co-located replicas), noisy neighbours, and upgrade/rollback blast radius all argue against maximal packing. Production placement is a multi-constraint problem — memory, compute, SLO class, anti-affinity — usually solved with heuristics or ILP at fleet scale, with fragmentation tracked as stranded capacity.",
+  "followups": [
+   "A ninth replica of 14 GB arrives. Where does it go in the 68 GB packing, and what does that tell you about keeping slack?",
+   "How would MIG partitioning change this problem, and what new fragmentation does it introduce?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-423",
+  "company": "microsoft",
+  "title": "Cost per token, goodput and the SLO trade-off",
+  "role": "ML Engineer, Inference Platform",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Quantitative reasoning",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A GPU replica costs $3.60/hour. At a batch size that meets the latency SLO it sustains 2,400 output tokens/second; doubling the batch raises throughput to 3,600 tokens/second but pushes p95 latency past the SLO so only 70% of requests meet it. (a) Compute cost per million output tokens in both configurations. (b) Recompute using cost per million SLO-meeting (good) tokens, assuming token volume is proportional to requests meeting the SLO. Which configuration is actually cheaper? (c) The SLO-meeting configuration runs at only 55% average utilisation over the day because of diurnal traffic. What is its true cost per million tokens, and what levers reduce it without breaking the SLO?",
+  "hints": [
+   "Cost per million tokens = hourly cost divided by tokens produced per hour, scaled by one million.",
+   "Goodput is throughput multiplied by the fraction meeting the SLO; a faster configuration that fails users is not cheaper.",
+   "Utilisation divides effective throughput: idle capacity still costs $3.60/hour."
+  ],
+  "editorial": "(a) At 2,400 tok/s a replica produces 2,400 x 3,600 = 8.64M tokens/hour, so cost = 3.60/8.64 = $0.417 per million tokens. At 3,600 tok/s it produces 12.96M/hour, cost = 3.60/12.96 = $0.278 per million — apparently 33% cheaper. (b) Only 70% of that output meets the SLO, so good tokens are 0.70 x 12.96M = 9.07M/hour and cost per million good tokens = 3.60/9.07 = $0.397. That is still slightly below $0.417, but the margin has shrunk from 33% to about 5%, and it ignores retries: users whose requests time out often retry, adding load and cost not counted here, plus the product cost of a bad experience. If the SLO-meeting fraction fell to 60%, good-token cost would be 3.60/(0.60x12.96) = $0.463, worse than the compliant configuration. The lesson: optimise cost per good token, never raw throughput. (c) At 55% utilisation the compliant configuration's effective cost is 0.417/0.55 = $0.758 per million tokens. Levers: autoscale with traffic (including scale-to-zero or smaller pools at night), route batch/offline work into idle capacity as filler, use spot or reserved capacity for the predictable base load, quantise the model to raise tokens/second per replica, and improve batching so the SLO is met at larger batch sizes. Each lever must be checked against the SLO at peak, because diurnal troughs are exactly when it is tempting to cut the headroom that peaks need.",
+  "followups": [
+   "Marketing wants a price per million tokens with 50% gross margin at 55% utilisation. What price do you quote, and what assumption do you write next to it?",
+   "How does prompt (input) token cost differ from output token cost in this model, and how would you price a workload with very long prompts and short outputs?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-424",
+  "company": "microsoft",
+  "title": "Power caps, thermal limits and tokens per joule",
+  "role": "SDE, ML Infrastructure",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "A rack has a 12 kW power cap. One node has 8 GPUs at 700 W each plus 1.2 kW of host, networking and cooling overhead. (a) How many full-power nodes fit in the rack? (b) Capping each GPU at 500 W reduces per-GPU throughput by 12%, from 3,000 to 2,640 tokens/second. How many capped nodes fit, and what is the rack-level throughput change versus one full-power node? (c) Compare energy per token in both modes. (d) Beyond the cap, what happens thermally if you ignore power management, and how should the scheduler respond to a GPU that begins throttling?",
+  "hints": [
+   "Node power is 8 x GPU watts plus 1.2 kW overhead; compare multiples against the 12 kW rack cap.",
+   "Rack throughput is nodes x GPUs per node x per-GPU throughput; a slower GPU can win if it lets you fit another node.",
+   "Energy per token is watts divided by tokens per second, giving joules per token."
+  ],
+  "editorial": "(a) One node draws 8 x 700 + 1,200 = 6,800 W = 6.8 kW. Two nodes would draw 13.6 kW, exceeding the 12 kW cap, so only one full-power node fits and 5.2 kW of rack capacity is stranded. (b) Capping GPUs at 500 W gives node power 8 x 500 + 1,200 = 5,200 W = 5.2 kW; two nodes draw 10.4 kW, inside the cap. Rack throughput: one full-power node gives 8 x 3,000 = 24,000 tok/s; two capped nodes give 16 x 2,640 = 42,240 tok/s, a 1.76x improvement. The 12% per-GPU loss is repaid many times over by unlocking the second node, because throughput falls sub-linearly with power near the top of the voltage-frequency curve. (c) GPU-only energy per token at full power: 700/3,000 = 0.233 J/token. Capped: 500/2,640 = 0.189 J/token, about 19% better. Including the 1.2 kW node overhead (150 W per GPU): (700+150)/3,000 = 0.283 J/token versus (500+150)/2,640 = 0.246 J/token, about 13% better. So capping wins on throughput per rack and energy per token — the last watts are the least efficient — but total cost per token also depends on buying and housing the second node, which this arithmetic does not price. (d) Without power management, sustained load heats the GPU until firmware thermal-throttles clocks unpredictably; the replica slows mid-request, latency tails spike, and neighbouring replicas' SLOs suffer. The scheduler should treat throttling as a capacity signal: read GPU temperature, power and throttle-reason telemetry, stop admitting new requests to a throttling GPU, drain or migrate where possible, and feed the reduced effective capacity into autoscaling so replacement capacity starts before SLOs burn. Proactive caps set from rack budget are strictly better than reactive throttling because they are predictable and schedulable.",
+  "followups": [
+   "The cap is lowered to 450 W with a further 8% throughput loss from the 500 W point. Is it worth it if it does not unlock another node?",
+   "How would you allocate a fixed rack power budget between two models with different tokens-per-joule curves?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-425",
+  "company": "amazon",
+  "title": "Variable output length and why the mean lies",
+  "role": "Applied Scientist, LLM Serving",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Quantitative reasoning",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "Output lengths for a customer-facing assistant are distributed as: 70% of requests produce 100 tokens, 20% produce 400 tokens, and 10% produce 1,600 tokens. Decode runs at 20 ms/token. (a) Compute mean, median and p95 output length, mean decode latency and p95 decode latency. (b) At 50 requests/second, how many requests are decoding concurrently on average? (c) Product proposes capping output at 800 tokens. What is the new mean length, what fraction of token volume is saved, and what fraction of customers are truncated? (d) Why does capacity planning on mean length alone under-provision KV cache?",
+  "hints": [
+   "Mean is the probability-weighted sum; median and p95 come from the cumulative distribution.",
+   "Concurrency follows from Little's law with mean latency; latency is length x 20 ms.",
+   "Capping replaces 1,600 with 800 for the top decile only; recompute the mean and compare."
+  ],
+  "editorial": "(a) Mean length = 0.7x100 + 0.2x400 + 0.1x1,600 = 70+80+160 = 310 tokens. The median is 100 tokens (70% of requests are at or below 100). Cumulative share reaches 90% at 400, so p95 is 1,600 tokens. Mean decode latency = 310 x 20 ms = 6.2 s; p95 latency = 1,600 x 20 ms = 32 s, over 5x the mean. (b) Little's law: concurrency = 50 req/s x 6.2 s = 310 requests decoding on average. Note the top decile contributes 160/310 = 52% of all tokens and therefore about half the occupied slots, despite being 10% of requests. (c) Capping at 800 gives mean = 70+80+0.1x800 = 230 tokens, saving (310-230)/310 = 25.8% of token volume and decode capacity. But 10% of customers get truncated answers, so this is a product decision, not a free optimisation; alternatives are summarise-and-continue UX, streaming so truncation is less jarring, or charging/queueing long outputs separately. (d) KV cache is consumed per token actually generated, and long requests hold their cache for their whole 32 s life. Planning on the mean assumes every request is 310 tokens, but at any instant the resident population is length-biased: long requests are over-represented among those currently decoding (the inspection paradox). Cache must be sized for the concurrent token footprint with headroom for bursts of long requests, or the scheduler will preempt exactly the customers already waiting longest. Quantitatively (ignoring prompt KV, which adds concurrency x prompt length): a resident request's total length is length-biased, E[L^2]/E[L] = 295,000/310 = about 952 tokens, and it has generated about half of that on average, so mean resident generated KV is about 310 concurrent x 476 = roughly 148,000 tokens — about 1.5x the naive 310 x 310 = 96,100 tokens from planning on the mean alone.",
+  "followups": [
+   "How would you route predicted-long requests to a separate pool, and what prediction signal could you use before generation starts?",
+   "Streaming responses change perceived latency but not occupancy. Which SLOs should replace end-to-end latency for this product?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-426",
+  "company": "amazon",
+  "title": "Backpressure, load shedding and retry storms",
+  "role": "SDE, ML Infrastructure",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "A serving fleet sustains 200 requests/second at SLO. A launch spike drives arrivals to 320 requests/second for 90 seconds. The admission queue holds 3,000 requests. (a) How large is the excess demand over the spike, and how long until the queue fills? (b) 40% of traffic is low-priority background work. If you shed all of it during the spike, what admitted rate results and is the system stable? (c) Shed clients retry with probability 0.3 after a short delay, repeatedly. What load multiplier does this create, and how do you prevent a retry storm? (d) Design the backpressure signals between gateway, scheduler and replicas.",
+  "hints": [
+   "Excess is (arrival - service) x duration; time to fill is queue capacity divided by excess rate.",
+   "Shedding 40% of 320 leaves 60% admitted; compare with the 200 req/s service rate.",
+   "Repeated retries form a geometric series: multiplier = 1/(1-p) for retry probability p."
+  ],
+  "editorial": "(a) Excess rate = 320-200 = 120 req/s; over 90 s that is 10,800 excess requests. The 3,000-deep queue fills in 3,000/120 = 25 s, after which requests are rejected or time out anyway — an unbounded queue just converts overload into latency and then into failures. (b) Shedding the 40% background class removes 128 req/s, leaving admitted load of 192 req/s, below the 200 req/s service rate. The system is stable in rate terms (though at 192/200 = 96% of SLO capacity, queueing headroom is thin), interactive traffic keeps its SLO, and background work can be replayed later. Priority-aware shedding beats FIFO queueing because it chooses who suffers. (c) With retry probability 0.3 after each failure, and assuming attempts keep failing (or being shed) so the retry chain continues, expected attempts per original request = 1 + 0.3 + 0.09 + ... = 1/(1-0.3) = 1.43x load multiplier; if some attempts succeed, the realised multiplier is lower, applied precisely when the system is least able to serve it. Prevent it with explicit overload responses (429 with Retry-After), exponential backoff with jitter enforced in client SDKs, retry budgets (e.g. retries capped at 10% of requests), and idempotency keys so retries are safe. Shed early at the gateway, before expensive prefill is spent on doomed requests. (d) Backpressure design: replicas advertise admission credits based on free KV-cache blocks and decode slots, not just request count; the scheduler admits only against credits and queues briefly with per-class limits and deadlines, dropping requests whose deadline cannot be met (deadline-aware shedding) rather than serving them late; the gateway enforces per-tenant token buckets and returns fast, explicit rejections with backoff guidance. Every layer sheds by priority, and metrics track shed rate by class so product teams see the cost of overload instead of discovering it via timeouts.",
+  "followups": [
+   "Queueing delay at 3,000 deep and 200 req/s service is 15 s. Why is a deep queue actively harmful for interactive traffic even before it fills?",
+   "How do you distinguish a genuine demand spike, where autoscaling helps, from a retry storm, where it makes things worse?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-427",
+  "company": "amazon",
+  "title": "Autoscaling with cold starts and a demand ramp",
+  "role": "SDE, ML Infrastructure",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Traffic ramps from 100 to 400 requests/second over 10 minutes each morning. One replica serves 50 requests/second at SLO, and you target 70% utilisation. A new replica takes 180 seconds to cold-start (image pull, weight load, warmup). (a) How many replicas are needed at the start and end of the ramp? (b) If you scale reactively only when utilisation crosses 70%, why do you fall behind during the ramp, and roughly how much extra capacity must be in flight? (c) Design the scaling policy: signals, forecasting, pre-warming and scale-down behaviour, including how you avoid flapping.",
+  "hints": [
+   "Effective capacity per replica at target utilisation is 50 x 0.70 = 35 req/s; divide demand by that and round up.",
+   "During the 180 s cold start, demand keeps rising at (400-100)/600 = 0.5 req/s per second.",
+   "Diurnal ramps are predictable: schedule or forecast-based pre-scaling beats pure reaction; scale down slowly with hysteresis."
+  ],
+  "editorial": "(a) Effective capacity per replica at 70% target utilisation is 35 req/s. At 100 req/s: ceil(100/35) = 3 replicas. At 400 req/s: ceil(400/35) = 12 replicas. (b) Demand rises at 300/600 = 0.5 (req/s) per second. A replica ordered now arrives in 180 s, by which time demand has risen by 90 req/s, needing about 90/35 = 2.6, i.e. 3 more replicas than the current deficit suggests. A purely reactive controller therefore chases a moving target: utilisation stays above target, queues build, and latency SLOs burn during exactly the ramp, every day. The fix is to scale on predicted demand at time now+cold-start, not current demand. (c) Policy: primary signal is offered load (arrival rate and queued tokens) plus concurrency versus KV capacity, not GPU utilisation, which saturates misleadingly under batching. Use a forecast: the ramp is diurnal, so pre-scale on schedule with a learned forecast, corrected by real-time arrival rate and its derivative (scale for demand in 180 s). Keep a warm pool or pre-pulled images/weights on standby nodes to cut cold start, since every second saved is capacity you do not have to over-provision. Scale up fast and in steps sized to the forecast; scale down slowly, with a cooldown and hysteresis band (e.g. remove a replica only after 15 minutes below 50% predicted utilisation), and drain replicas by stopping admissions and letting in-flight requests finish rather than killing them. Guardrails: maximum replica cap tied to budget, and alarms on queue wait, which is the user-visible symptom of under-scaling.",
+  "followups": [
+   "Cold start drops to 30 s with weight caching on local NVMe. How does the required forecast horizon and warm-pool size change?",
+   "Spot capacity is 60% cheaper but can vanish with 2 minutes' notice. What fraction of the 12 replicas would you run on spot?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-428",
+  "company": "amazon",
+  "title": "Multi-model co-location on one GPU",
+  "role": "ML Engineer, Inference Platform",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "Model A needs 32 GB of weights and up to 24 GB of KV cache; model B needs 16 GB of weights and up to 12 GB of KV cache. A GPU has 80 GB. (a) Can both run on one GPU at full KV reservation? Show the arithmetic. (b) Propose two concrete ways to make co-location work and quantify the memory each saves. (c) Memory fits is not the same as SLO fits: A peaks at 45% GPU compute utilisation and B at 30%, but their peaks coincide at midday. Discuss compute contention, isolation mechanisms (MIG, time-slicing, MPS) and when you would refuse co-location. (d) What telemetry proves co-location is safe in production?",
+  "hints": [
+   "Add weights plus KV for both models and compare with 80 GB; the overflow is small, which is the trap.",
+   "Quantising weights or capping KV reservation both shrink footprint; quantify each against the overflow.",
+   "Coincident peaks sum: 45% + 30% summed peak utilisation leaves little headroom and bursts can still saturate, and decode is memory-bandwidth bound."
+  ],
+  "editorial": "(a) A totals 32+24 = 56 GB, B totals 16+12 = 28 GB, sum = 84 GB > 80 GB. They do not fit at full KV reservation; the overflow is 4 GB, before CUDA context and fragmentation overhead, which makes it worse. (b) Option 1: quantise A's weights from fp16 to int8 (the assumption behind halving), taking 32 GB to 16 GB and saving 16 GB; total becomes 68 GB, leaving 12 GB headroom, at a quality risk that must be evaluated. Option 2: cap KV reservations, e.g. A at 18 GB and B at 10 GB, saving 8 GB for a total of 76 GB; the cost is lower max concurrency and more preemption under burst, so admission control must enforce the caps. A third option is sharing a base model with LoRA adapters if A and B are fine-tunes of one base, eliminating duplicate weights entirely. (c) Compute: coincident peaks already sum to 75% utilisation before bursts, so combined instantaneous demand can exceed the GPU, and LLM decode is memory-bandwidth bound, so two decoders contend for bandwidth and both slow down roughly proportionally; latency tails, not means, break first. MIG gives hard isolation of compute and memory but rigid partitions waste capacity and cannot be resized without restart; time-slicing/MPS shares flexibly but with weak isolation and noisy-neighbour risk. Refuse co-location when both models are latency-critical with coincident peaks, when one tenant is untrusted, or when failure/upgrade blast radius matters more than utilisation. (d) Telemetry: per-model TTFT/TPOT p95/p99 before and after co-location, GPU SM and memory-bandwidth utilisation, KV-cache occupancy and preemption rate per model, and SLO burn by model. Safe means neither model's tail moved, not that average utilisation looks good.",
+  "followups": [
+   "A and B are fine-tunes of the same base model. Redesign the deployment around adapters and recompute memory.",
+   "One model is batch/offline and the other interactive. How does that change the co-location decision and the scheduler?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-429",
+  "company": "amazon",
+  "title": "Spot capacity, interruptions and checkpointing KV state",
+  "role": "SDE, ML Infrastructure",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "On-demand GPU capacity costs $3.60/hour; spot costs $1.20/hour with an 8% probability of interruption per hour and 2 minutes' warning. (a) For a 2-hour offline batch inference job with checkpointing every 10 minutes (2% overhead), estimate expected interruptions, expected lost work, and expected cost on spot versus on-demand. (b) For interactive serving, a replica holds 64 in-flight requests each with 512 MiB of KV cache. On interruption warning, how much KV state must move to drain gracefully, and how long does transfer take at 25 GB/s? (c) Decide where spot belongs in the serving fleet and what fraction you would run, with reasoning.",
+  "hints": [
+   "Expected interruptions = rate x duration; expected lost work per interruption is half the checkpoint interval.",
+   "KV to move is requests x per-request cache; convert GiB to GB carefully or state the approximation.",
+   "Interactive SLOs and spot interruptions conflict unless redundancy absorbs the loss; batch work tolerates restart."
+  ],
+  "editorial": "(a) Expected interruptions in 2 hours = 0.08 x 2 = 0.16. With checkpoints every 10 minutes, an interruption loses on average half an interval, 5 minutes of work, so expected lost work = 0.16 x 5 = 0.8 minutes, plus 2% checkpoint overhead (2.4 minutes over 2 hours). Expected spot cost is roughly $1.20 x 2.05 hours = $2.46 versus $7.20 on-demand, a saving of about two-thirds for a few minutes of expected delay — clearly worth it for offline batch, provided the job is restartable and idempotent. The tail matters too: probability of at least one interruption is about 1-(0.92)^2 = 15% if the 8% is an independent per-hour probability (about 15% also under a Poisson rate of 0.08/hour), so deadlines must tolerate a restart. This also assumes spot is billed for the slightly extended runtime and ignores restart/reload time beyond lost checkpoint work. (b) KV state = 64 x 512 MiB = 32 GiB, about 34.4 GB. At 25 GB/s transfer takes 34.4/25 = 1.4 s, well inside the 2-minute warning — bandwidth is not the problem. The hard parts are having destination capacity with 32 GiB of free KV cache ready, pausing decode consistently, and re-establishing request state without duplicating or dropping streamed tokens. In practice many systems instead stop admitting, let short requests finish within the warning window, and retry the remainder, accepting recompute of prefill for those. (c) Spot belongs first in offline/batch pools and as burst overflow, and in interactive serving only as a minority fraction behind redundancy: for example run the SLO-critical base load on on-demand or reserved capacity, and let spot carry perhaps 20-30% of interactive replicas only if losing all of them simultaneously still leaves enough capacity at target utilisation, because interruptions correlate during capacity crunches. Autoscaling must replace interrupted replicas automatically and admission control must shed batch traffic first when spot capacity vanishes.",
+  "followups": [
+   "Interruption probability rises to 25%/hour during a regional capacity crunch. At what point does spot stop being cheaper for the batch job once deadline penalties are included?",
+   "How does prefix-cache sharing change the drain problem: what state is shared, and what must move per request?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-430",
+  "company": "amazon",
+  "title": "Chunked prefill and head-of-line blocking of decode",
+  "role": "ML Engineer, Inference Platform",
+  "topic": "LLM systems",
+  "difficulty": "Medium",
+  "type": "Quantitative reasoning",
+  "recency": "2025–2026",
+  "minutes": 35,
+  "prompt": "A long prompt of 8,192 tokens takes 800 ms to prefill, during which decode for 32 ongoing requests stalls. The inter-token latency (TPOT) SLO is 50 ms. (a) What TPOT violation does one such prefill cause? (b) Chunked prefill processes the prompt in chunks interleaved with decode steps. What chunk size keeps each prefill chunk under 25 ms, how many chunks are needed, and what happens to the long request's time-to-first-token? (c) Chunking adds 8% prefill overhead. When is that trade worth it, and how would you schedule chunks against decode in production?",
+  "hints": [
+   "Prefill time scales roughly linearly with chunk tokens here: 800 ms for 8,192 tokens is about 0.098 ms/token.",
+   "Chunk size = target chunk time divided by per-token time; number of chunks = 8,192 / chunk size.",
+   "TTFT for the long request worsens because its chunks share the GPU with decode; TPOT for everyone else is protected."
+  ],
+  "editorial": "(a) A single 800 ms prefill stalls decode for 800 ms, so 32 ongoing requests each see an inter-token gap of about 800 ms plus one normal decode step, against a 50 ms TPOT SLO — roughly a 16x violation, visible to every streaming user as a freeze. One long prompt has taxed 32 unrelated requests. (b) Prefill cost is 800/8,192 = 0.098 ms per token. For a 25 ms chunk budget, chunk size = 25/0.098 = about 256 tokens. The prompt needs 8,192/256 = 32 chunks. Interleaving each chunk with decode steps bounds the added decode stall to roughly 25 ms, so the inter-token gap is about 25 ms plus one decode step — inside the 50 ms SLO only if the decode step itself is under about 25 ms. The long request's TTFT worsens: its prefill work is spread across 32 scheduling slots shared with decode, so TTFT is about 32 x (25 ms + decode step) before queueing (e.g. about 1.44 s if a decode step is 20 ms), and longer under load or if chunks are scheduled less often than every step. That is the right trade for interactive serving — protect the many streaming users, charge the delay to the request causing it — but it must be bounded so long prompts are not starved indefinitely. (c) The 8% overhead (800 ms becomes 864 ms of GPU work; note it also means a 256-token chunk really takes about 27 ms, so holding the 25 ms chunk budget requires chunks of about 237 tokens and 35 chunks) is worth it whenever TPOT SLOs matter and long prompts are common; it is not worth it for offline batch, where throughput is all that counts. Production scheduling: give decode strict priority, fill remaining token budget per step with prefill chunks (a per-step token budget, e.g. decode tokens first, then prefill up to a cap), age prefill requests so TTFT has a bound, and monitor TPOT p99 against prefill admission rate. Tune chunk size from measured per-token prefill cost, which varies with model and hardware, rather than hard-coding 256.",
+  "followups": [
+   "Prefill cost is actually quadratic in prompt length due to attention. How does chunk sizing change for a 32k-token prompt?",
+   "How do you set the per-step token budget when decode batch size varies from 1 to 128?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-431",
+  "company": "amazon",
+  "title": "Error budgets, failover capacity and N+1",
+  "role": "SDE, ML Infrastructure",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative system design",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "An inference service has a 99.9% monthly availability SLO and runs 12 replicas across 3 availability zones, 4 per zone, each replica serving 50 requests/second at SLO against peak demand of 420 requests/second. (a) How much downtime does the error budget allow in a 30-day month? (b) If one zone fails, what capacity remains, what fraction of peak demand can be served, and what must happen to the rest? (c) How many replicas per zone are needed so that losing one zone still serves peak, and what does that imply for normal utilisation? (d) Connect this to error-budget policy: what changes when half the budget is burned?",
+  "hints": [
+   "Error budget = 0.1% of 30 days; convert to minutes.",
+   "Losing one of three zones removes a third of replicas; remaining capacity is 8 x 50 = 400 req/s.",
+   "N+1 across zones means two zones alone must carry peak: replicas per zone x 2 x 50 >= 420."
+  ],
+  "editorial": "(a) 99.9% availability allows 0.1% downtime: 0.001 x 30 x 24 x 60 = 43.2 minutes per month. That is the entire budget for deploys, failures and overload combined, on a time-based definition; a request-based 99.9% SLO instead budgets 0.1% of requests, which converts to minutes only at a stated traffic rate. (b) Losing one zone removes 4 replicas, leaving 8 x 50 = 400 req/s against 420 req/s peak: 95.2% of demand can be served, and the remaining 20 req/s (4.8%) must be shed by priority, queued briefly, or served degraded (smaller model, shorter outputs). Without a pre-planned shedding policy, overload instead degrades latency for 100% of requests and burns budget far faster. Note normal utilisation is already 420/(12x50) = 70%, so there is little slack. (c) For two zones to carry peak: 2 zones x R replicas x 50 >= 420, so R >= 4.2, i.e. 5 replicas per zone, 15 total. Normal utilisation then falls to 420/(15x50) = 56%. That idle-looking capacity is the price of zone-failure tolerance; the alternative is accepting shedding during zone events and spending error budget, which may be rational if zone failures are rare and shedding is graceful. (d) Error-budget policy makes the trade explicit: with budget healthy, ship features and run leaner; when half the budget is burned, freeze risky deploys, raise replica floors, disable spot for critical capacity, and prioritise reliability work. The budget converts an argument about caution into arithmetic both product and engineering can read.",
+  "followups": [
+   "Demand grows 20% next quarter. Recompute replicas per zone for zone-loss tolerance and normal utilisation.",
+   "How would multi-region active-active change the arithmetic and the data-consistency problems for a stateless inference API?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-432",
+  "company": "amazon",
+  "title": "Tensor-parallel placement and stranded GPUs",
+  "role": "ML Engineer, Inference Platform",
+  "topic": "LLM systems",
+  "difficulty": "Hard",
+  "type": "Quantitative reasoning",
+  "recency": "2025–2026",
+  "minutes": 40,
+  "prompt": "A cluster has 24 GPUs. Model X replicas need tensor parallelism across 8 GPUs (TP=8) and you run 2 of them; model Y replicas need TP=4 and you run 2; model Z replicas need TP=2. (a) How many GPUs are used by X and Y, how many remain, and how many Z replicas fit? (b) One X replica is retired. How many Z replicas can now run in total, and what fragmentation appears if a new TP=8 replica is requested later while Z replicas are scattered? (c) Explain placement rules that minimise stranded capacity: gang scheduling, topology awareness (NVLink domains), and defragmentation. (d) Why can a TP=8 replica not simply use any 8 free GPUs?",
+  "hints": [
+   "Multiply replicas by TP degree for each model and subtract from 24.",
+   "Fragmentation is free GPUs that cannot form a usable group of the required size and topology.",
+   "Tensor parallelism exchanges activations every layer, so interconnect bandwidth and latency inside the group matter enormously."
+  ],
+  "editorial": "(a) X uses 2 x 8 = 16 GPUs, Y uses 2 x 4 = 8 GPUs, total 24. Zero GPUs remain, so zero Z replicas fit despite Z being small; the cluster is exactly full. (b) Retiring one X replica frees 8 GPUs, fitting 8/2 = 4 Z replicas. That fills the cluster again (8 + 8 + 8 = 24), so fragmentation appears after later churn: for example, if two of those Z replicas then retire, freeing 4 GPUs in that NVLink domain, and one Y replica retires, freeing 4 GPUs in another domain, there are 8 free GPUs in aggregate but split 4-and-4 across domains, so no TP=8 placement exists without migrating running replicas. (This assumes NVLink domains of 8 GPUs; state the domain size for your cluster.) That is stranded capacity: free in total, unusable in shape. (c) Placement rules: gang scheduling (allocate all GPUs of a replica atomically or not at all, so partial allocations never deadlock the cluster), topology-aware bin packing (place small replicas to preserve whole NVLink domains for large ones, e.g. pack Z into already-fragmented domains first), reservation of domain-aligned blocks for expected large replicas, and periodic defragmentation by draining and migrating small replicas during low traffic, since live-migrating KV state is expensive. Track stranded GPUs as a first-class metric. (d) Tensor parallelism all-reduces activations at every layer, many times per token; across NVLink this is fast, across PCIe or the network it becomes the bottleneck and can slow decode several-fold, breaking latency SLOs. So a TP group must sit inside a high-bandwidth domain, typically one node or an NVLink island, which is why placement is a topology problem and not just counting free GPUs.",
+  "followups": [
+   "A TP=8 model could instead run as two TP=4 replicas with pipeline parallelism. What latency and throughput trade-offs decide between them?",
+   "How would you price stranded capacity when deciding whether to accept a large replica request that fragments the cluster?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "company": "netflix",
+  "confidence": "Medium",
+  "difficulty": "Medium",
+  "editorial": "Batch 8 produces 8/0.018 ≈ 444 tokens/s, i.e. about 11 completed 40-token answers/s, so it cannot sustain 24 requests/s and the queue grows without bound. Batch 32 produces 32/0.028 ≈ 1,143 tokens/s, about 28.6 answers/s, which clears arrivals: demand is about 84% of that capacity (about 19% above the 24/s arrival rate), before prefill and scheduling overhead, so real headroom is lower. But statically waiting to collect 32 requests makes the first arrival wait about 31/24 ≈ 1.29 s before prefill even starts, destroying time-to-first-token for a throughput gain that continuous (iteration-level) batching already captures: admit each request as soon as a slot frees, let the running batch grow toward 32 under load, and cap admission by a token/KV budget rather than request count alone. Note the honest trade-off: an individual answer decodes in 40×28 ms = 1.12 s inside batch 32 versus 40×18 ms = 0.72 s at batch 8, so bigger batches buy system throughput with per-request latency. Ship continuous batching with a small maximum queue wait (a few ms to tens of ms), a max batch/token budget tuned to the latency SLO, and load-adaptive behaviour: overnight, when arrivals cannot fill the batch, start immediately at small batch size and consider consolidating replicas instead of adding artificial delay. Monitor queue wait, batch-size distribution, tokens/s and p95 time-to-first-token separately, because mean throughput can look healthy while the tail breaches the SLO.",
+  "followups": [
+   "How does your policy change if output length varies from 10 to 200 tokens instead of being fixed at 40?",
+   "Prefill of a new request stalls ongoing decodes on your stack. How do you bound that interference?"
+  ],
+  "frequency": "Recurring family",
+  "hints": [
+   "Convert step time to tokens/s and then to completed requests/s at 40 tokens each; compare with the 24 requests/s arrival rate.",
+   "Waiting to accumulate 32 arrivals at 24/s takes about 31/24 s for the first request. Continuous batching avoids that wait by admitting requests into a running decode.",
+   "Judge the policy on throughput, time-to-first-token and tail latency together, and make the maximum wait adaptive to load."
+  ],
+  "id": "netflix-433",
+  "minutes": 30,
+  "prompt": "A Netflix replica generating personalised 'why this title' explanations receives 24 requests/s. Each answer is about 40 output tokens. Measured decode step time is 18 ms at batch 8 and 28 ms at batch 32. A teammate proposes waiting until 32 requests accumulate before starting, to maximise GPU throughput. Evaluate that proposal quantitatively and design the batching policy you would actually ship, including what happens when arrivals dip overnight.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Batch 32 explanations, or answer sooner?",
+  "topic": "LLM systems",
+  "type": "Case"
+ },
+ {
+  "company": "netflix",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "With 8 replicas utilisation is 720/800 = 0.90; with 9 it is 720/900 = 0.80. Capacity exceeding demand is not enough, because queueing delay grows like 1/(1−rho). In a crude partitioned M/M/1 approximation each replica sees 90 requests/s against mu = 100/s at c = 8, giving mean queue wait rho/(mu−lambda) = 0.9/10 = 90 ms, plus 10 ms mean service, so about 100 ms mean sojourn. At c = 9 each replica sees 80/s, mean queue wait is 0.8/20 = 40 ms and sojourn about 50 ms: one extra replica roughly halves mean latency, and the tail improves even more because waiting-time tails stretch sharply near saturation. Little's law gives mean in-flight requests L = 720×0.10 ≈ 72 at 8 replicas versus 720×0.05 = 36 at 9, which sizes connection pools, KV memory and timeout budgets. Treat M/M/1 as a sanity model, not truth: real LLM service time depends on prompt/output length, batching couples requests, arrivals are bursty and correlated with the premiere, and a shared queue with good load balancing beats static partitioning. Validate with measured arrival burstiness, service-time distribution by token count, queue wait versus utilisation, and p95/p99 latency; provision for a target utilisation (often 0.7–0.8 for latency-sensitive stages) plus failure headroom: with 9 replicas losing one returns rho to 0.90 (not past 1, but back to the roughly 100 ms partitioned-model sojourn), so 9 is a latency choice, not full N+1 protection at the 50 ms level. The partitioned M/M/1 estimate is conservative relative to a pooled M/M/c queue with a shared queue; use it for the shape of the trade-off, not as a p95 prediction.",
+  "followups": [
+   "Arrivals arrive in 5-second bursts at twice the mean rate. How does that change replica count or queue design?",
+   "When is it better to shed or degrade requests than to add the ninth replica?"
+  ],
+  "frequency": "Reported pattern",
+  "hints": [
+   "Compute utilisation rho = lambda/(c·mu) for 8 and 9 replicas; latency blows up as rho approaches 1, not linearly.",
+   "As a rough per-replica M/M/1 approximation, mean queue wait is rho/(mu − lambda_replica). Compare 90 vs 80 requests/s per replica.",
+   "Little's law, L = lambda·W, converts mean sojourn time into mean in-flight requests for capacity and connection budgeting."
+  ],
+  "id": "netflix-434",
+  "minutes": 35,
+  "prompt": "Netflix adds an LLM reranking stage to search. At premiere-night peak it receives 720 requests/s; each replica completes about 100 short requests/s at the target quality setting, with roughly exponential service times. Finance asks why you want 9 replicas when 8 give 800 requests/s of capacity, 'more than demand'. Use queueing reasoning to justify or refute the ninth replica, estimate in-flight requests, and state what you would measure before trusting the model.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Premiere night queueing and the ninth replica",
+  "topic": "LLM systems",
+  "type": "Case"
+ },
+ {
+  "company": "netflix",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "KV storage per token is 2×32×8×128×2 bytes = 131,072 bytes = 128 KiB. Caching only the reusable 1,200-token prefix therefore costs 1,200×128 KiB = 150 MiB per title (caching all 1,800 tokens would be 225 MiB and would wrongly include per-user history), so caching 1,000 titles needs about 146 GiB and must be budgeted against KV space for live decoding. A hit skips prefill of 1,200 tokens at 12,000 tokens/s, saving about 100 ms of time-to-first-token and the associated compute; that is valuable only if hit rate is high, which argues for caching hot titles (premiere, trending rows) rather than everything. Design: key the cache by hash of the exact token prefix plus model/tokenizer/rubric/synopsis versions, never include per-user history in a shared entry, and route requests for the same title to the replica holding its prefix (cache-aware routing) or the hit never happens. Evict by expected value — expected hits per unit time × 100 ms saved, divided by MiB held — approximated with LRU/LFU with admission control so one-hit wonders do not flush hot titles, and reserve a bounded fraction of KV memory for prefixes so decode capacity is protected. Invalidate on synopsis or rubric edits via version in the key rather than deletion races. Measure hit rate, TTFT saved, evictions, and quality incidents; if hit rate is low, the memory is better spent on larger decode batches.",
+  "followups": [
+   "Two users share a title but have different languages and maturity ratings in the prompt. Where do you split the cacheable prefix?",
+   "How would quantising KV cache to int8 change the sizing and the risks?"
+  ],
+  "frequency": "Recurring family",
+  "hints": [
+   "KV bytes per token = 2 (K and V) × layers × KV heads × head dimension × bytes per element.",
+   "Latency saved is reusable tokens divided by prefill rate; memory cost is cached tokens times bytes per token. Compare both.",
+   "Cache keys must cover model version, tokenizer, rubric/synopsis version and any per-user content; a stale or cross-user hit is a correctness and privacy bug."
+  ],
+  "id": "netflix-435",
+  "minutes": 40,
+  "prompt": "Netflix generates title explanations with a prompt made of a shared system/rubric block, a title synopsis, then per-user viewing history. A popular title's prompt prefix segment is 1,800 tokens: the first 1,200 tokens (system/rubric plus synopsis) are identical across users and reusable, and the last 600 tokens are per-user history. The model has 32 layers, 8 KV heads, head dimension 128, fp16 KV cache, and prefills at 12,000 tokens/s. Size the KV cache, compute the latency saved by a prefix-cache hit, and design eviction and correctness rules for the cache.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Prefix cache for title explanations",
+  "topic": "LLM systems",
+  "type": "System design"
+ },
+ {
+  "company": "netflix",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "The failure is head-of-line blocking: one unchunked 4,096-token enrichment prefill monopolises the GPU for 4,096/16,000 ≈ 256 ms, during which search requests cannot prefill and ongoing decodes stall, so a search answer needing roughly 20×20 ms = 400 ms of decode plus its own prefill easily exceeds 600 ms at p95. Fix it at the scheduler. Use chunked prefill: split long prefills into chunks of, say, 512 tokens (about 32 ms each) interleaved with decode steps, bounding worst-case blocking to roughly one chunk. Give search strict priority for admission and decode slots, but protect enrichment with aging or a guaranteed minimum token share so it still completes; preempt or pause enrichment sequences (recompute or swap KV) when search load spikes, since it has no deadline. Admit work by token/KV budget per class rather than request count, because one enrichment request costs as much prefill as dozens of search requests. Separate queues with per-class concurrency limits make the policy observable, and if interference persists, physically partition a small search pool — isolation is the reliable fallback when deadlines are tight. Validate with per-class p95/p99 TTFT and completion latency, preemption counts, and enrichment throughput, and alert on search queue wait rather than GPU utilisation, which will look 'healthy' while deadlines burn. The guaranteed enrichment share must be implemented as preemptible chunk slots that yield at chunk boundaries when search is backlogged; a non-preemptible guaranteed share would reintroduce exactly the blocking being removed. The 400 ms decode figure also assumes the stated 20 ms step holds at the operating batch size.",
+  "followups": [
+   "Chunked prefill slightly reduces total throughput. How do you choose chunk size from data rather than guessing?",
+   "Enrichment becomes deadline-bound during a catalogue launch. How does the scheduler adapt?"
+  ],
+  "frequency": "Reported pattern",
+  "hints": [
+   "A 4,096-token prefill at 16,000 tokens/s occupies the GPU for about 256 ms if run unchunked — compare with the 600 ms deadline.",
+   "Chunked prefill bounds how long any single job blocks decode steps and short requests; pick a chunk size from the blocking budget.",
+   "Priority alone starves the low class; combine priority with aging or a guaranteed minimum share, and admit by tokens, not requests."
+  ],
+  "id": "netflix-436",
+  "minutes": 40,
+  "prompt": "One Netflix GPU pool serves two LLM features: search answers with a 600 ms p95 deadline (short prompts, ~20 output tokens) and offline-style catalogue enrichment with 4,096-token prompts and no deadline. Prefill runs at 16,000 tokens/s and decode steps take 20 ms. Search p95 is breaching whenever enrichment jobs run. Diagnose the interference, quantify it, and design a scheduler that protects search without starving enrichment.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Long synopses blocking short search answers",
+  "topic": "LLM systems",
+  "type": "System design"
+ },
+ {
+  "company": "netflix",
+  "confidence": "Medium",
+  "difficulty": "Medium",
+  "editorial": "Reserving maximum length for 512 sequences needs 512×2,048×64 KiB = 64 GiB, far above the 40 GiB KV budget, even though average sequences use only 1,200 tokens. The reservation policy strands memory on tokens most requests never generate — classic internal fragmentation — and caps concurrency well below what the hardware could serve. With demand (paged) allocation, KV is allocated in blocks as sequences actually grow, so the budget supports about 40 GiB/(1,200×64 KiB) ≈ 546 average-length sequences before block waste (about 542 after it), meeting the 512 target: 512 average sequences use 37.5 GiB, leaving only about 6% spare, so headroom is thin, not comfortable. Remaining waste is at most one partial block per sequence: with 16-token blocks, average waste is about 7.5 tokens per sequence, so 512 sequences waste roughly 3,840 tokens ≈ 0.23 GiB — negligible next to the roughly 26.5 GiB reserved-but-unused at average length under the reservation policy (512×848×64 KiB); the reservation demand also exceeds the whole budget by 24 GiB. Paging also enables prefix sharing and copy-on-write for shared prompts. The operational catch is admission control: averages do not protect you when many sequences grow long simultaneously, so admit by current plus projected KV usage, set a high-water mark, and define behaviour at the limit — queue, preempt lowest-priority sequences (recompute later), or degrade to a shorter answer — rather than OOM-crashing the replica. Track KV utilisation, block fragmentation, preemptions and length distribution by feature; if p99 length grows, the safe concurrency falls even though the average looks fine.",
+  "followups": [
+   "What breaks first if the 2,048-token cap is raised and the top 5% of sequences reach 8,000 tokens while average length stays 1,200?",
+   "How do prefix-cache blocks interact with eviction when decode needs the memory back?"
+  ],
+  "frequency": "Recurring family",
+  "hints": [
+   "Reserved memory = concurrency × max length × bytes per token. Compare with the 40 GiB budget before discussing averages.",
+   "With demand allocation, concurrency ≈ budget / (average length × bytes per token), but admission must still survive length spikes.",
+   "Paged blocks waste on average half a block per sequence; quantify that for 512 sequences and compare with reservation waste."
+  ],
+  "id": "netflix-437",
+  "minutes": 30,
+  "prompt": "A Netflix explanation service reserves KV cache for each request's maximum length of 2,048 tokens. KV costs 64 KiB per token, the KV budget is 40 GiB, average actual sequence length is 1,200 tokens, and the team wants 512 concurrent sequences. Show why the reservation policy fails, size the concurrency the budget really supports, and explain what paged KV allocation changes, including its remaining waste with 16-token blocks.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "KV fragmentation caps your concurrency",
+  "topic": "LLM systems",
+  "type": "Case"
+ },
+ {
+  "company": "netflix",
+  "confidence": "Medium",
+  "difficulty": "Medium",
+  "editorial": "Decode time is 60/55 ≈ 1.1 s at the median but 220/55 = 4.0 s at p95, so an SLO or budget built on the median understates both tail latency and work. Sustained cost is $3.20 per GPU-hour producing 1,800×3,600 = 6.48M tokens/hour, i.e. about $0.49 per million output tokens; 800M tokens/day therefore costs roughly $395/day in GPU time alone, before prefill, redundancy and idle headroom. Cutting generated tokens by 35% saves about $138/day at this scale and, more importantly, removes the longest decodes that occupy batch slots and KV memory, improving tail latency for everyone. But a blunt max-token cap truncates exactly the complex cases that may need length, so implement it as a product policy: prompt for concise answers, set per-intent token budgets, stop sequences, summarise-then-expand patterns, and graceful truncation with a 'more detail' affordance rather than mid-sentence cuts. Evaluate with task-resolution rate, user follow-up rate and satisfaction by intent and language, not just tokens; a cap that saves $138/day but pushes users to human support is a loss. Also budget capacity on mean tokens per request and p95 concurrency, and re-forecast whenever prompt or model changes shift the length distribution. Two cautions on the arithmetic: the token cap that achieves a 35% cut cannot be derived from the median and p95 alone (the full length distribution is needed), and the $138/day is only realised if the freed GPU capacity is actually released or reused — with a fixed fleet and unchanged prefill it is headroom, not cash. The 55 tokens/s per-sequence rate must also hold at the operating batch size for the latency figures to apply.",
+  "followups": [
+   "Output length doubles for one language. How do you detect and budget for that segment?",
+   "When is paying for longer answers actually cheaper overall for the business?"
+  ],
+  "frequency": "Reported pattern",
+  "hints": [
+   "Latency and cost scale with actual tokens generated; the mean, driven by the tail, sets cost — not the median.",
+   "Cost per million tokens = hourly GPU price divided by tokens produced per hour.",
+   "A cap saves money only if truncation does not destroy task completion; measure quality by segment, not just tokens saved."
+  ],
+  "id": "netflix-438",
+  "minutes": 30,
+  "prompt": "Netflix support-assistant answers have median output 60 tokens but p95 output 220 tokens, decoded at 55 tokens/s per sequence. The fleet sustains 1,800 output tokens/s per GPU at $3.20/GPU-hour and generates 800M output tokens/day. Finance budgeted using the median. Compute decode latency at median and p95, the true daily cost, and evaluate capping output at a level that cuts tokens by 35%, including quality safeguards.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Variable output length breaks the cost model",
+  "topic": "LLM systems",
+  "type": "Case"
+ },
+ {
+  "company": "netflix",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "Predicted large-model completion is 180 + 120 + 50×22 = 1,400 ms, well past the 900 ms deadline; it can only fit about (900−300)/22 ≈ 27 tokens, so sending a typical 50-token answer there guarantees a late or truncated result. The small model predicts 40 + 50 + 50×9 = 540 ms, comfortably inside the deadline. Route by predicted completion time, not by static traffic split: estimate queue wait from current depth and recent service rate, prefill from prompt tokens, decode from a predicted output-length distribution for that query type, and add a margin for variance (route to the large model only if a high predicted percentile (chosen from the deadline-miss budget, e.g. p95 — p80 still breaches about 20% of the time) is within deadline). Re-evaluate while queued: if a large-model request's remaining budget shrinks below its decode need, restart on the small model early only if its predicted completion from now still fits and decode has not produced user-visible output; restarting duplicates prefill, so it is not free. Protect quality with per-intent rules — high-stakes or complex queries may wait or get a partial answer, simple navigational queries go small first — and alert on small-model share rather than hard-capping it when the alternative is a certain deadline miss, so a large-model outage does not silently degrade everything. Prove acceptability with randomised holdout where feasible, plus logged model/version on every response and quality metrics (resolution, clicks, reformulations) sliced by intent and predicted difficulty, since naive comparison is confounded by which requests got routed where. Alert on fallback rate: a rising rate is an early warning of capacity trouble, not a free lunch.",
+  "followups": [
+   "Output length prediction is poor for a new query type. How does routing stay safe?",
+   "The small model is on the same GPUs as the large one. What changes?"
+  ],
+  "frequency": "Recurring family",
+  "hints": [
+   "Predict completion as queue + prefill + expected output tokens × per-token decode time, for each model, before routing.",
+   "Use a safety margin and predicted output length distribution; routing on mean estimates breaches deadlines half the time.",
+   "Log which model served each request and compare quality on matched slices; beware selection bias because hard requests may route differently."
+  ],
+  "id": "netflix-439",
+  "minutes": 35,
+  "prompt": "Netflix search answers have a 900 ms deadline and need about 50 output tokens. The large model currently shows 180 ms queue wait, 120 ms prefill and 22 ms/token decode; a smaller model shows 40 ms queue, 50 ms prefill and 9 ms/token, with slightly worse answer quality. Design the routing policy: when do you send a request to the small model, how do you predict completion time, and how do you prove the quality trade-off is acceptable?",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Deadline-aware fallback to a smaller model",
+  "topic": "LLM systems",
+  "type": "System design"
+ },
+ {
+  "company": "netflix",
+  "confidence": "Medium",
+  "difficulty": "Medium",
+  "editorial": "Time-to-first-token is 90 + 140 = 230 ms, while full completion takes 230 + 80×20 = 1,830 ms; streaming makes the feature feel responsive at 230 ms but does not by itself reduce GPU work. With 18% of users leaving after about 12 tokens and generation running to 80, wasted output averages 0.18×68 ≈ 12.2 tokens per request, about 15% of all generated tokens, occupying batch slots and KV memory that delay other users. If scroll-away reliably cancels generation within about 3 further tokens, waste falls to roughly 0.18×3 = 0.54 tokens per request, saving about 11.7 tokens per request (≈15% of generated output tokens; realised capacity gain depends on how batch step time varies with batch size). Implement end-to-end cancellation: client disconnect or visibility change closes the stream, the gateway propagates cancellation to the inference server, and the scheduler frees the sequence slot and KV blocks at the next decode step; make cancellation idempotent and measure cancel latency in tokens. For slow clients, bound per-connection buffered tokens, apply backpressure by pausing delivery (and, if the buffer stays full, cancelling generation) rather than buffering a whole answer in memory, and never let one stalled connection block a shared batch. Also handle partial-answer UX: mark truncated text cleanly, cache completed explanations for reuse, and log abandonment point to tune answer length. Success metrics are TTFT p95, tokens generated per viewed answer, cancellation latency and GPU tokens/s spent on unseen text. Pausing delivery to a slow client does not by itself pause generation: the bounded buffer must trigger pausing or cancelling the sequence itself, otherwise tokens keep being produced into the buffer.",
+  "followups": [
+   "Users often scroll back to a half-generated explanation. When is resuming or caching better than cancelling?",
+   "How do you test cancellation correctness under flaky mobile connections?"
+  ],
+  "frequency": "Reported pattern",
+  "hints": [
+   "Time-to-first-token is queue plus prefill; total time adds all decode steps. Streaming improves perceived latency, not total work.",
+   "Wasted tokens = abandonment rate × tokens generated after abandonment; cancellation latency determines how many you still pay for.",
+   "A slow client must not let server buffers grow unboundedly: bound buffered tokens and pause or drop according to product rules."
+  ],
+  "id": "netflix-440",
+  "minutes": 30,
+  "prompt": "Netflix streams LLM explanations token-by-token into a browsing row: 90 ms queue, 140 ms prefill, then 80 decode steps at 20 ms/step (treat queue, prefill and decode as additive stages). About 18% of users scroll away after roughly 12 tokens, but generation currently runs to completion. Compute time-to-first-token and total time, quantify the wasted work, and design cancellation and slow-client backpressure so streaming actually saves resources instead of just feeling faster.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Streaming explanations users scroll past",
+  "topic": "LLM systems",
+  "type": "System design"
+ },
+ {
+  "company": "uber",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "Arrivals exceed completions by 10/s, so the 600-deep queue fills in 600/10 = 60 s; after that requests are dropped late, after consuming gateway and tool-call resources, and queueing delay for admitted work approaches 600/40 = 15 s before service even starts. Aggressive retries make it worse: if 60% of requests retry once, offered load rises toward 50×1.6 = 80/s against 40/s capacity, a retry storm that also multiplies downstream tool calls (trip lookup, refunds) and can cascade into those services. The fix is explicit backpressure. Bound every queue and apply admission control at the edge: estimate wait from queue depth, reject or degrade immediately when predicted wait exceeds the deadline, and return a fast fallback (status page, templated answer, callback) instead of queueing hopeless work. Prioritise by intent — safety and stranded-rider cases ahead of receipt questions — and shed low-priority classes first. Require client retries to use exponential backoff with jitter, a retry budget, and idempotency keys so agent tool actions are not duplicated; server-side, cap retries to downstream tools and circuit-break failing ones. Scale capacity if possible, but design for the minutes before it arrives. Illustratively, if shedding cuts admitted load to 35/s while capacity recovers to 55/s, a full 600 queue drains in 600/(55−35) = 30 s. Measure admitted versus offered load, queue wait by priority, retry amplification and tool-call fan-out; utilisation alone hides the collapse. The 15 s queueing figure is the FIFO aggregate approximation (600 queued ÷ 40/s completions); priority classes will see very different waits, which is the point of shedding by class.",
+  "followups": [
+   "How do you set queue depth from a latency deadline rather than picking a round number?",
+   "A partner integration ignores your retry guidance. What server-side defences remain?"
+  ],
+  "frequency": "Recurring family",
+  "hints": [
+   "Queue fill time = capacity divided by excess arrival rate, 600/(50−40). After that, something must be rejected or shed.",
+   "Retries multiply offered load: if 60% of requests retry once, effective arrivals rise toward 80/s against 40/s capacity.",
+   "Shed early and cheaply at admission with a fast, honest response; protect in-flight work and high-priority intents like safety."
+  ],
+  "id": "uber-441",
+  "minutes": 40,
+  "prompt": "During a city outage, Uber's LLM support agent receives 50 requests/s but can complete 40/s. The request queue holds 600. Clients retry aggressively, and each agent request makes several tool calls. Explain what happens over the next minutes, compute how fast the queue fills, and design admission control, retry policy and load shedding that keep the system useful instead of collapsing.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Support-agent backpressure during an outage",
+  "topic": "LLM systems",
+  "type": "System design"
+ },
+ {
+  "company": "uber",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "One prompt per option prefills 24×(900+60) = 23,040 tokens, i.e. 23,040/18,000 ≈ 1.28 s of serial prefill work on one replica — already past the 500 ms deadline before any decoding, unless spread across replicas at proportionally higher fleet cost. A single packed prompt prefills 900 + 24×60 = 2,340 tokens, about 130 ms, leaving room to decode a compact ranking; it is the cheapest in compute but couples all options in one context, inviting position bias (options listed first scored higher), distraction as options grow, and all-or-nothing parse failure if the output format breaks. Per-option prompts with prefix caching reuse the 900-token rubric KV, so uncached prefill is only 24×60 = 1,440 tokens, about 80 ms of aggregate prefill work (wall-clock can be lower if the 24 prompts prefill/decode concurrently, at the cost of batch slots), while keeping each option isolated and independently scoreable; the costs are KV memory for the cached rubric, cache-aware routing so requests land where the prefix lives, and 24 decode streams to schedule, though each output is a few tokens. Recommendation: prefix-cached per-option scoring if the serving stack supports it reliably, with constrained output (a numeric score) and calibration checks; otherwise packed prompting with shuffled option order in evaluation to measure position bias, strict output parsing with a deterministic fallback ranking, and a hard token budget. In all designs keep the classical ranker as fallback on timeout, and evaluate ranking quality (pickup success, ETA error, user choice) against the non-LLM baseline — a fast LLM rerank that worsens choices is worse than none. Isolated per-option scores also need cross-option calibration: a score produced without seeing the alternatives may not be comparable across options, whereas the packed prompt compares directly but risks position bias. Decode length for the packed ranking must be budgeted explicitly (e.g. option ids only) or the 370 ms of remaining budget is illusory.",
+  "followups": [
+   "Options grow from 24 to 100. Which design breaks first and why?",
+   "How would you detect position bias in the packed design from production logs?"
+  ],
+  "frequency": "Reported pattern",
+  "hints": [
+   "Count prefill tokens for each design: separate prompts repeat the 900-token rubric 24 times; packed and cached designs pay it once.",
+   "Prefill time is tokens divided by 18,000 tokens/s; leave room in the 500 ms budget for decode and network.",
+   "Packed prompts risk position bias and parse failures; cached separate prompts keep isolation but need cache-aware routing and memory."
+  ],
+  "id": "uber-442",
+  "minutes": 35,
+  "prompt": "Uber wants an LLM to rerank 24 trip options (vehicle types, pickup points, ETAs) using a shared 900-token rubric plus 60 tokens per option. Prefill runs at 18,000 tokens/s on one replica (treat prefill work as serialised on that replica unless you explicitly parallelise across replicas) and the ranking deadline is 500 ms. Compare three designs quantitatively: one prompt per option, one packed prompt containing all options, and per-option prompts with prefix caching. Recommend one and name its quality risks.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "LLM reranking 24 trip options",
+  "topic": "LLM systems",
+  "type": "Case"
+ },
+ {
+  "company": "uber",
+  "confidence": "Medium",
+  "difficulty": "Medium",
+  "editorial": "Fourteen replicas give utilisation 2,400/2,520 ≈ 95%, where queueing delay is extremely sensitive to small arrival increases: a demand bump of just over 5% exceeds total capacity (exactly +5% is rho = 1), queues grow unboundedly, and p95 latency breaches long before that. Capacity planning for latency-sensitive LLM serving targets a utilisation ceiling, not bare equality. At an illustrative 70% target (the right ceiling comes from the latency SLO and measured queueing curve, not from a universal constant), effective per-replica capacity is 180×0.7 = 126 requests/s, so replicas needed = ceil(2,400/126) = 20, giving actual utilisation 2,400/(20×180) ≈ 67%. That headroom absorbs bursts, a replica loss (19 replicas still run at about 70%), and the fact that per-replica throughput falls when prompts lengthen or batching is less efficient. Autoscaling does not remove the need: Friday surge is predictable, so pre-warm replicas before the ramp, because detecting load, starting instances and loading model weights into GPU memory takes minutes during which queues build. Use load signals that lead latency — queue depth, in-flight tokens, predicted wait — rather than GPU utilisation, which saturates early under batching. Pair capacity with graceful degradation (smaller model, templated answers, admission control) for demand beyond forecast, and review forecast error after each surge. The planner's arithmetic is correct and the conclusion is wrong: exceeding mean demand is necessary, nowhere near sufficient.",
+  "followups": [
+   "Peak demand forecast is uncertain by ±30%. How do you choose replica count and degradation triggers?",
+   "Per-replica throughput drops to 140 requests/s when conversations lengthen. How does the plan change?"
+  ],
+  "frequency": "Recurring family",
+  "hints": [
+   "Utilisation at 14 replicas is 2,400/2,520 ≈ 95%; queueing delay explodes long before utilisation reaches 100%.",
+   "Replicas needed = peak demand divided by (per-replica rate × target utilisation), rounded up.",
+   "Autoscaling reacts after the surge starts and model loading takes time; pre-warming and headroom are part of capacity, not waste."
+  ],
+  "id": "uber-443",
+  "minutes": 30,
+  "prompt": "Uber's rider-support LLM peaks at 2,400 requests/s during Friday surge. Each replica saturates at about 180 requests/s (throughput at full utilisation, where latency is already poor). A planner proposes 14 replicas because 14×180 = 2,520 exceeds peak demand. Evaluate that plan, compute replicas needed at a safer target utilisation, and discuss autoscaling lag and failure headroom.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Sizing replicas for the Friday surge",
+  "topic": "LLM systems",
+  "type": "Case"
+ },
+ {
+  "company": "uber",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "A prefix-cache hit skips prefill of 2,600 tokens at 20,000 tokens/s, saving about 130 ms of time-to-first-token; at an 85% hit rate the expected saving is roughly 0.85×130 ≈ 110 ms per request, plus the freed prefill compute for other work. Storing that prefix costs 2,600×96 KiB ≈ 244 MiB of KV memory per cached variant, which must be budgeted against decode KV and multiplied if several policy/language variants are hot. Safety comes from structure, not hope: cache only the shared prefix that contains no rider data, key it by a hash of the exact prefix tokens plus model, tokenizer, policy and tool-schema versions, and append per-rider context after the cached boundary so it is computed fresh and never written into a shared entry. Route requests to replicas holding the needed variant (cache-aware load balancing) while respecting capacity, and treat a version bump as automatic invalidation — old entries become unreachable and are evicted, avoiding delete races during a policy rollout. Guard against subtle leaks: identical prefixes must be byte-identical, per-city or per-language variants get distinct keys, and logs must not record cached content alongside rider identifiers. Test with canary prompts that would reveal cross-rider contamination, and monitor hit rate, TTFT, eviction rate and variant count; if hit rate collapses, the 244 MiB is better returned to decode capacity. Block-level detail matters: per-rider suffix blocks must be private to the request — never deduplicated or hash-shared across riders — and freed on completion, so the only cross-rider reuse is the identical shared prefix. A shared-prefix hit also reveals at most that the shared policy text is cached, which contains no rider data.",
+  "followups": [
+   "Policy updates hourly during an incident. How do you roll versions without a hit-rate cliff?",
+   "A regulator requires proof no rider data persists in cache. What evidence do you produce?"
+  ],
+  "frequency": "Reported pattern",
+  "hints": [
+   "A hit skips 2,600 tokens of prefill; expected saving multiplies by the 85% hit rate. Memory is 2,600 × 96 KiB.",
+   "Only the shared, non-personal prefix may be cached and shared; the per-rider suffix must never enter a shared cache entry.",
+   "Include model, tokenizer, policy and tool-schema versions in the key so updates invalidate automatically."
+  ],
+  "id": "uber-444",
+  "minutes": 40,
+  "prompt": "Uber's support agent prompt is 3,200 tokens: 2,600 tokens of shared system instructions, policy and tool schemas, then 600 tokens of per-rider trip context. Prefill runs at 20,000 tokens/s, KV cache costs 96 KiB/token, and prefix-cache hit rate is 85%. Quantify the benefit and memory cost, and design keying, routing and invalidation so one rider's context can never be served to another.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Agent prefix cache without leaking riders",
+  "topic": "LLM systems",
+  "type": "System design"
+ },
+ {
+  "company": "uber",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "Total demand is 2,200 tokens/s against 1,200 tokens/s capacity, so some class must wait; the scheduler's job is to make that choice explicit and bounded. With weights 5:3:2, guaranteed shares under full contention are 600, 360 and 240 tokens/s respectively. Safety demand of 500 tokens/s fits inside its 600 guarantee, so safety cases are protected even during a rider-support surge; rider support gets at least 360 of its 900 demand and summarisation at least 240 of 800, so neither starves, and their queues signal where capacity or degradation is needed. Implement weighted fair queueing over token budgets: each class accrues virtual service in generated tokens, the scheduler admits decode slots to the class furthest behind its weighted share, and per-class concurrency/KV limits stop one class monopolising memory even when it has token share. Make it work-conserving — if safety is idle, lend its unused share to rider support and summarisation rather than wasting GPU — while reclaiming share promptly when safety demand returns, which requires preemptible low-priority sequences. Add aging within classes, deadlines that escalate priority as they approach, and admission control per class so queues stay bounded. Monitor per-class tokens/s versus guarantee, queue wait and deadline misses; persistent saturation of rider support at its guarantee is a capacity or product decision to surface, not a scheduling bug to hide. With safety using only 500 of its 600 guarantee and both other classes backlogged, work-conserving redistribution of the unused 100 tokens/s in weight ratio 3:2 gives rider support about 420 tokens/s and summarisation about 280 tokens/s in steady state, not merely their 360/240 guarantees. A token-share guarantee is also not a latency guarantee: prefill contention and queueing within the safety class need their own bounds.",
+  "followups": [
+   "Safety demand spikes to 900 tokens/s during an incident. What should the scheduler do, and what must humans decide?",
+   "How do you prevent a class gaming the scheduler by splitting requests?"
+  ],
+  "frequency": "Recurring family",
+  "hints": [
+   "Guaranteed share under contention = weight/total weight × capacity: 5/10, 3/10 and 2/10 of 1,200 tokens/s.",
+   "Schedule in tokens, not requests, because classes differ in output length; a long summary is not equal to a short safety reply.",
+   "Make the scheduler work-conserving: unused share from an idle class is lent to backlogged classes, then reclaimed when demand returns."
+  ],
+  "id": "uber-445",
+  "minutes": 40,
+  "prompt": "One Uber GPU pool with about 1,200 decode tokens/s of capacity serves three LLM classes: safety/driver-urgent support demanding 500 tokens/s, rider support demanding 900 tokens/s, and internal trip summarisation demanding 800 tokens/s. Pure priority starves summarisation; pure FIFO lets summaries delay safety cases. Design a weighted fair scheduler with weights 5:3:2, compute guaranteed shares, and handle bursts and idle capacity.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Fair scheduling across rider, driver and safety",
+  "topic": "LLM systems",
+  "type": "System design"
+ },
+ {
+  "company": "uber",
+  "confidence": "Medium",
+  "difficulty": "Medium",
+  "editorial": "The KV budget holds 48 GiB/96 KiB = 524,288 tokens. At the 1,500-token average that is 349 concurrent conversations (350 would need 525,000 tokens, slightly over the 524,288-token budget), so the team's limit has zero slack even at the average — and in the stress case where conversations are at the 6,000-token p95 length it is only about 87 conversations, and just 100 long conversations need 100×6,000×96 KiB ≈ 55 GiB, exceeding the entire budget. A fixed request-count limit therefore either OOMs and crashes the replica during a long-context spike or, if set for p95, wastes most capacity on typical short conversations. Admit by tokens instead: track current KV tokens plus a growth reserve per active sequence, admit new requests only while projected usage stays below a high-water mark, and let concurrency float — hundreds of short chats or dozens of long ones. Complement this with per-request context caps and summarisation of old turns so a single rider cannot consume unbounded KV, chunked prefill so long prompts do not stall decodes, and a defined overload behaviour: queue new arrivals, preempt lowest-priority sequences with recompute on resume, or degrade to a smaller-context model — never crash. Fragmentation matters too: paged KV blocks keep waste near half a block per sequence instead of stranding memory. Monitor KV token utilisation, length distribution, preemptions and admission rejections by class; alert on token headroom, not request count, because requests are the wrong unit. Note p95 length describes the tail of the distribution, not every conversation: the 87 figure is a stress bound for a spike of long conversations, which is exactly the correlated case admission control must survive.",
+  "followups": [
+   "How much growth reserve per sequence is enough without stranding capacity?",
+   "Long histories are also the highest-value support cases. How do you avoid systematically degrading them?"
+  ],
+  "frequency": "Reported pattern",
+  "hints": [
+   "Token capacity = 48 GiB / 96 KiB. Divide by average and by p95 length to get very different safe concurrencies.",
+   "100 conversations at 6,000 tokens already need about 55 GiB — more than the whole budget.",
+   "Admit against current plus reserved-growth KV tokens, with per-request caps and preemption rules, not a fixed request count."
+  ],
+  "id": "uber-446",
+  "minutes": 30,
+  "prompt": "Uber's agent replica has a 48 GiB KV budget at 96 KiB per token. Average conversation length is 1,500 tokens but p95 is 6,000 tokens because some riders paste long histories. The team admits up to 350 concurrent requests based on the average. Show the risk quantitatively and design admission control that survives long-context spikes without wasting capacity on short ones.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Admit by tokens, not by requests",
+  "topic": "LLM systems",
+  "type": "Case"
+ },
+ {
+  "company": "uber",
+  "confidence": "Medium",
+  "difficulty": "Medium",
+  "editorial": "At a 45% hit rate, net saving per request is 0.45×$0.004 − $0.0002 = $0.0016, so daily saving is 2M×$0.0016 = $3,200/day, alongside lower latency for cache hits. Break-even hit rate is $0.0002/$0.004 = 5%: below that, lookup cost exceeds avoided generation. At only a 3% hit rate the cache loses 2M×(0.03×$0.004 − $0.0002) = −$160/day before counting engineering and incident cost, so hit rate by intent must be measured, not assumed from a pilot on easy intents. Safeguards decide whether savings are real. Cache only answers that are non-personalised or parameterised by verified fields (city, policy version, fare rules), key entries by intent plus those parameters and policy/model version, set TTLs aligned to policy change cadence, and invalidate on policy updates. Semantic matching needs a similarity threshold tuned on labelled pairs, because a near-miss intent ('cancel my trip' vs 'cancel my subscription') returning a confident wrong answer costs more than generation. Log cache hits with the served answer version, sample hits for human quality review, track resolution and recontact rate for cached versus generated answers, and provide a kill switch per intent. Expand cache coverage intent by intent only where hit rate, correctness and resolution all hold. The saving assumes a hit avoids the full $0.004 generation cost and that lookup is paid on hits and misses alike; any per-hit serving/parameterisation cost reduces the net saving and raises the break-even hit rate.",
+  "followups": [
+   "Generation cost halves with a smaller model. How does the cache business case change?",
+   "How do you detect a stale cached answer before riders complain?"
+  ],
+  "frequency": "Recurring family",
+  "hints": [
+   "Net saving per request = hit rate × generation cost avoided − lookup cost. Multiply by 2M requests.",
+   "Break-even hit rate = lookup cost / generation cost.",
+   "A cached answer is a correctness liability: version it by policy, expire it, and never cache personalised or time-sensitive content without checks."
+  ],
+  "id": "uber-447",
+  "minutes": 30,
+  "prompt": "Uber support receives 2M LLM requests/day at an all-in generation cost of $0.004 per request. A semantic/template answer cache costs $0.0002 per lookup (paid on every request) and a pilot shows a 45% overall hit rate (driven by common intents like receipts and cancellations). Compute daily savings, the break-even hit rate, and the result if hit rate is only 3%. Then design the safeguards that keep cached answers correct.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "When does an answer cache pay for itself?",
+  "topic": "LLM systems",
+  "type": "Case"
+ },
+ {
+  "company": "uber",
+  "confidence": "Medium",
+  "difficulty": "Hard",
+  "editorial": "Predicted completion on the large model is 300 + 200 + 80×18 = 1,940 ms, missing the 1,200 ms deadline; within budget it could decode only about (1,200−500)/18 ≈ 38 tokens. The small model predicts 60 + 80 + 80×7 = 700 ms, comfortably inside, and the templated response takes 30 ms. Route by predicted completion with a variance margin: large model only when a high predicted percentile of completion (set by the miss budget) fits, otherwise small model, and template as the guaranteed floor when both are saturated or the intent is a known safety script. Streaming reframes the deadline usefully — first token at queue+prefill (500 ms large, 140 ms small) and first actionable instruction soon after matter more than the last token — so stream partial guidance immediately, continue generation in the background if useful, and cancel generation when the rider acts, disconnects or a human agent takes over, freeing batch slots. Escalate rather than degrade for safety-critical intents: a fast template plus immediate human handoff beats a slow eloquent answer. Prevent silent quality erosion by logging tier on every response, capping degradation share with alerts, and comparing resolution, recontact and safety outcomes by tier and rider segment; if stranded or vulnerable riders disproportionately land on the template tier, that is a capacity and prioritisation failure to fix, not an acceptable steady state. Rehearse the degradation path under load tests so the fallback is proven before the incident that needs it.",
+  "followups": [
+   "The small model is also saturated during a citywide outage. What is your last-resort behaviour?",
+   "How do you set the variance margin when queue estimates are noisy?"
+  ],
+  "frequency": "Reported pattern",
+  "hints": [
+   "Predict completion per tier: queue + prefill + 80 × per-token decode. Compare each with 1,200 ms before choosing.",
+   "Streaming changes what the deadline means: first useful token or first actionable instruction may matter more than full completion.",
+   "Degradation must be explicit in logs and metrics by tier, with quality guardrails per intent, especially safety-related ones."
+  ],
+  "id": "uber-448",
+  "minutes": 40,
+  "prompt": "Uber's in-trip assistant must deliver about 80 tokens of guidance within a 1,200 ms completion deadline (first actionable instruction much sooner). The large model currently queues 300 ms, prefills in 200 ms and decodes at 18 ms/token; a smaller model queues 60 ms, prefills in 80 ms and decodes at 7 ms/token; a templated safe-completion response takes 30 ms. Design deadline-aware degradation across these tiers, including streaming, cancellation and how you avoid silently giving worse help to the riders who need it most.",
+  "recency": "2025–2026",
+  "role": "ML Engineer",
+  "title": "Stranded rider, 1.2-second deadline",
+  "topic": "LLM systems",
+  "type": "System design"
+ },
+ {
+  "id": "anthropic-449",
+  "company": "anthropic",
+  "title": "Task manager with deadlines, owners and daily quotas",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement a stateful TaskManager. API: create_task(task_id, owner, title, created_at, deadline, priority) -> bool; assign(task_id, owner, at) -> bool; complete(task_id, at) -> bool; delete(task_id, at) -> bool; list_due(owner, start, end, limit) -> [task_id]; search(owner, query, limit) -> [task_id]; quota_left(owner, day_start) -> int. Timestamps are integer seconds and calls may arrive out of order only for reads; writes have non-decreasing at. A task is due in [start, end): start inclusive, end exclusive; deadline == end is excluded, deadline == start included. Each owner may complete at most 5 tasks per UTC day window [day_start, day_start+86400); the quota resets exactly at day_start+86400, and a completion at that instant counts in the new day. If quota is exhausted, complete returns False and the task stays open. create_task with an existing live or deleted id is idempotent-no-op returning False (ids are never reused). Completing an already completed task returns True without consuming quota again; completing a deleted/unknown task returns False. assign moves quota responsibility to the new owner only for future completions. list_due returns open tasks only, ordered by (deadline asc, priority desc, created_at asc, task_id asc). search is case-insensitive substring on title among that owner's open tasks, ranked by earliest match position, then the list_due order; empty query returns []. Target: writes O(log n), list_due/search O(k log n) or better for k returned, excluding unavoidable scan justification. Edge cases: (1) deadline before created_at is rejected; (2) limit <= 0 returns []; (3) reassign to same owner is a no-op True; (4) delete after complete returns False; (5) quota boundary completions; (6) ties on every sort key. Spec pins: priority is an integer (higher is more urgent); create_task returns False for deadline < created_at or a reused id. assign/complete/delete on unknown or deleted tasks return False; assign on a completed task and delete on a completed task return False; delete on an open task returns True (repeat delete False). Completing after the deadline is allowed. quota_left normalises day_start down to the containing UTC day boundary and returns 5 minus that day's completions for the owner at completion time (never below 0); unknown owners have quota_left 5. list_due with start >= end and search with limit <= 0 return [].",
+  "hints": [
+   "Keep per-owner sorted structures keyed by the full list_due tuple so ordering never needs a re-sort.",
+   "Store completion day per task to make repeat complete idempotent without double-counting quota.",
+   "Decide tombstones vs removal first: id-reuse and delete-after-complete rules force remembering deleted ids."
+  ],
+  "editorial": "Data structures: dict task_id -> record (owner, title, created_at, deadline, priority, state, completed_day); per-owner sorted list / balanced tree keyed by (deadline, -priority, created_at, task_id); per-(owner, day_start) completion counter; tombstone set for deleted ids. Invariants: every open task appears in exactly one owner's sorted structure, matching record.owner; quota counter equals number of distinct tasks completed by that owner in that day window; completed/deleted tasks are in no owner's open structure. Complexity: create/assign/delete O(log n) with a balanced tree (O(n) insert with a plain sorted list — state this trade-off), list_due O(log n + k) via range scan on deadline (stopping at end/limit), search O(m) over the owner's open titles unless a substring/trigram index is added — the O(k log n) target cannot hold for arbitrary substring search without such an index, quota_left O(1). Boundary handling: compare deadline >= start and deadline < end; day_start = (at // 86400) * 86400 so at == day_start+86400 lands in the next bucket; check quota before mutating state so a rejected completion leaves everything untouched. Worked mini example: owner A has tasks t1 deadline 100 priority 1, t2 deadline 100 priority 9, t3 deadline 200 priority 9, all created at 0. list_due(A, 100, 200, 10) returns [t2, t1]: t3 is excluded because deadline == end, and t2 precedes t1 on priority desc. If A already completed 5 tasks in [0, 86400), completing t1 at 86399 returns False, but at 86400 it succeeds and quota_left(A, 86400) becomes 4 (5 - 1).",
+  "followups": [
+   "Add recurring tasks that spawn the next instance on completion — where does quota apply?",
+   "Support shared tasks with multiple owners and a per-task completion quorum."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-450",
+  "company": "anthropic",
+  "title": "Job scheduler with priority aging and worker quotas",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement a stateful JobScheduler. API: submit(job_id, tenant, priority, submitted_at, est_seconds) -> bool; cancel(job_id, at) -> bool; poll(worker_id, at) -> job_id or None; finish(job_id, at, success) -> bool; pending(tenant) -> int; search(prefix, limit) -> [job_id]. priority is an integer 0..9 (9 highest). Effective priority at time at is min(9, priority + (at - submitted_at)//300): one aging step per full 300 seconds waited, so at submitted_at+300 exactly the job has aged once. poll returns the pending job with highest effective priority; ties break by submitted_at asc, then job_id asc. Each tenant may have at most 3 running jobs concurrently; poll must skip (not drop) jobs whose tenant is at quota and consider the next job. A worker may hold at most 1 running job; poll by a busy worker returns None. submit with a duplicate id (ever seen) returns False and changes nothing. finish on a running job frees tenant and worker slots; finish on a pending/unknown/finished job returns False; a failed job (success=False) is requeued with its original submitted_at (so it keeps aging) at most 2 times, then dropped. cancel works only on pending jobs. search returns pending job_ids with that prefix, ordered by submitted_at asc then job_id asc. Target: submit/cancel/finish O(log n); poll must not scan all pending jobs in the common case — justify any scan. Edge cases: (1) aging cap at 9; (2) tenant quota blocking head-of-line; (3) third failure drops the job; (4) poll with empty queue; (5) cancel of running job; (6) equal effective priority after aging. Spec pins: submit returns False for priority outside 0..9 or est_seconds <= 0; est_seconds is stored for reporting and does not affect ordering. Waited time is clamped at 0, so poll before submitted_at gives no aging. finish on a running job returns True whether success is True or False (the third failure drops the job and still returns True); cancel returns True only for a pending job. pending(unknown tenant) is 0; search with limit <= 0 returns [] and an empty prefix matches all pending jobs. finish does not check which worker held the job.",
+  "hints": [
+   "Aging makes a static heap key stale — bucket by base priority and compute effective priority from the oldest in each bucket.",
+   "Tenant quota means poll needs a fallback path when the best job is blocked; think per-tenant queues plus a global view.",
+   "Track retry count and original submitted_at separately from enqueue time."
+  ],
+  "editorial": "Data structures: dict job_id -> record (tenant, priority, submitted_at, state, retries, worker); ten buckets by base priority, each ordered by (submitted_at, job_id) — a plain FIFO append breaks when submissions arrive out of order or a failed job is requeued with its original submitted_at, so buckets must be ordered sets (or submissions/requeues inserted in order); per-tenant running counter; per-worker current job; seen-id set. Invariants: a job is in exactly one of pending/running/finished/dropped; tenant running count never exceeds 3 and equals running jobs of that tenant; a worker holds at most one job. Complexity: submit/cancel/finish O(log n) or O(1) with buckets and lazy deletion; poll examines bucket heads — the oldest job in a bucket has the highest effective priority in that bucket, so comparing at most 10 heads gives the global best in O(10) before quota skipping; quota skipping may need deeper scans (worst case O(n) when many head jobs belong to quota-full tenants), which should be bounded and discussed. search(prefix) is O(n) over pending ids unless a trie of pending ids is maintained. Boundary handling: aging uses integer floor division, so 299 seconds waited gives no step and 300 gives exactly one; cap with min(9, ...). Worked mini example: job a priority 5 submitted at 0, job b priority 7 submitted at 500. At at=600, a's effective priority is 5 + 600//300 = 7, b's is 7 + 100//300 = 7; tie breaks to a (earlier submitted_at), so poll returns a. If a's tenant already has 3 running jobs, poll skips a and returns b instead, leaving a pending.",
+  "followups": [
+   "Add deadlines: jobs expire if not started by submitted_at + ttl — how does expiry interact with aging?",
+   "Support preemption of low-priority running jobs when a priority-9 job arrives."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-451",
+  "company": "anthropic",
+  "title": "Notification queue with dedupe windows and retry backoff",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement a stateful NotificationQueue. API: enqueue(user, kind, dedupe_key, at, payload) -> bool; poll(user, at, limit) -> [(kind, payload)]; ack(user, dedupe_key, at) -> bool; fail(user, dedupe_key, at) -> bool; unread(user, at) -> int. A notification is deliverable when at >= visible_at. enqueue creates visible_at = at. Dedupe: if the same (user, dedupe_key) was enqueued in the window (at-3600, at] — i.e. strictly more than 3600 seconds must pass — enqueue returns False and keeps the original; at exactly previous_at+3600 it is still a duplicate, at previous_at+3601 it is accepted as new. poll returns up to limit deliverable, un-acked notifications ordered by (visible_at asc, enqueue sequence asc), and marks them in-flight: they are not returned by another poll until ack, fail, or 60 seconds pass (in-flight expiry is at poll_at+60, exclusive: at poll_at+60 they are deliverable again). ack removes permanently and is idempotent (acking twice returns True the second time if it was ever acked, False if never existed). fail schedules retry with visible_at = at + min(3600, 30 * 2^failures) where failures is the count before this fail starting at 0, so delays are 30, 60, 120, ... capped at 3600; after 5 fails the notification is dropped. unread counts deliverable plus in-flight, excluding acked/dropped/future-retry. Target: enqueue/ack/fail O(log n), poll O(k log n). Edge cases: (1) dedupe boundary at exactly +3600; (2) in-flight expiry boundary; (3) backoff sequence and drop after the 5th fail (the 3600 cap is defensive only: scheduled delays are 30/60/120/240 and the 5th fail drops, so the cap never binds); (4) ack of unknown key; (5) poll limit 0; (6) same dedupe_key for different users is independent. Spec pins: if a live (un-acked, undropped) notification exists for (user, dedupe_key), enqueue returns False regardless of the dedupe window and does not update the dedupe timestamp; a new generation is accepted only after the previous one is acked/dropped and >3600s since the last accepted enqueue. ack acts on the current live generation if one exists (any state, including future-retry) and returns True; with no live generation it returns True iff some earlier generation was acked, else False. fail is valid only while in-flight (poll_at <= at < poll_at+60); otherwise False. poll with limit <= 0 returns [] and marks nothing in-flight.",
+  "hints": [
+   "Keep a per-user heap by visible_at and a dict by dedupe_key; lazy deletion handles acked entries.",
+   "Store last_enqueue_at per (user, key) even after ack, because dedupe outlives delivery.",
+   "Sequence numbers make ordering total when visible_at ties."
+  ],
+  "editorial": "Data structures: dict (user, dedupe_key) -> record (kind, payload, visible_at, state, failures, seq, in_flight_until); per-user min-heap of (visible_at, seq, key) with lazy deletion; last-seen enqueue time per (user, key); acked-key set for idempotent ack. Invariants: a live notification has exactly one current heap entry that matches its visible_at; dedupe window is checked against the last accepted enqueue, not the last attempt; in-flight items are invisible strictly before in_flight_until. Complexity: enqueue/ack/fail O(log n), poll O((k + stale) log n), unread cannot be a pure O(1) counter because future-retry items become deliverable as time passes with no intervening write: promote due items from the heap on read (amortised O((promoted) log n)) and maintain the counter between promotions, or scan. Boundary handling: duplicate iff at - last_at <= 3600; deliverable iff visible_at <= at and (not in-flight or at >= in_flight_until); backoff computed before incrementing failures. Worked mini example: enqueue(u, 'mail', 'k1', 0, p) succeeds; enqueue again at 3600 returns False (3600 - 0 = 3600, still within window); at 3601 it would succeed only if the first generation were already acked/dropped; while it is still live, enqueue returns False. poll(u, 10, 5) returns it and hides it until 70; poll(u, 69, 5) returns [], poll(u, 70, 5) returns it again. poll(u, 70, 5) returns it again, and fail at 70 (while in-flight) sets visible_at = 70 + 30 = 100; poll at 100 returns it and a second fail at 100 sets 100 + 60 = 160.",
+  "followups": [
+   "Add per-kind rate limits (at most 3 'promo' per user per day) without breaking dedupe.",
+   "Support priority kinds that jump the queue but cannot starve normal notifications forever."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "anthropic-452",
+  "company": "anthropic",
+  "title": "File version store with snapshots and quota",
+  "role": "ML Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement a stateful FileVersionStore. API: put(path, content, at, author) -> version_id or None; get(path, at) -> content or None; get_version(path, version_id) -> content or None; history(path, start, end) -> [(version_id, at, author)]; delete(path, at) -> bool; restore(path, version_id, at, author) -> version_id or None; usage(author) -> int (bytes). Versions are numbered per path starting at 1, increasing by 1, never reused even after delete. put is idempotent for identical (path, content, author) as the current head: it returns the existing head version_id and creates no new version. Each author has a quota of 1,000,000 bytes counting the sum of sizes of all versions they authored that still exist (deleting a path frees its versions' bytes); a put that would exceed quota returns None and changes nothing — exactly reaching the quota is allowed. get(path, at) returns the content of the latest version with version_at <= at (inclusive), or None if none exists yet or the path was deleted at or before at with no later put; a delete at time d hides versions for get at >= d, but get at < d still returns history. history returns versions with start <= version_at < end ordered by version_id asc. restore creates a new version whose content equals the target version's content (subject to quota and the idempotency rule). Writes have non-decreasing at per path. Target: put/get/history O(log n + k). Edge cases: (1) get exactly at a version time and exactly at delete time; (2) quota exactly met vs exceeded by 1 byte; (3) idempotent put after restore; (4) history on unknown path returns []; (5) restore of a version from a deleted path fails; (6) same content by a different author is a new version. Spec pins: content is bytes and size is len(content). delete on an unknown or already-deleted path returns False; put after delete resurrects the path with a fresh version (never idempotent against the pre-delete head). Versions are retained after delete for history/get_version and past-time get, but restore while deleted returns None; quota is refunded on delete only for versions not already refunded, so retained archival versions are not quota-counted. get(path, at) reflects the last write event (put/restore/delete) with event time <= at, so same-timestamp put/delete order is call order, and a delete interval remains visible to past-time gets even after resurrection. Idempotent put returns the head even if quota is full. usage(unknown author) is 0; get_version on unknown path/version is None.",
+  "hints": [
+   "Per-path sorted list of (at, version_id) plus a version dict gives binary-search get.",
+   "Quota is per author across paths — maintain a running byte counter, adjusted on put and delete.",
+   "Delete is a tombstone with a timestamp, not erasure, because past gets must still work."
+  ],
+  "editorial": "Data structures: dict path -> {versions: list of records (version_id, at, author, content, size), head_id, deleted_at or None, next_id}; per-author byte counter. Invariants: version ids per path are strictly increasing and never reused; author usage equals sum of sizes of that author's quota-counted versions (versions refunded by a delete stay retained for history but leave the quota sum, tracked with a per-version counted flag); head is the last version while not deleted. A per-path event log (put/restore/delete with timestamps and call order) is needed so past-time get sees delete intervals correctly even after resurrection and same-timestamp writes. Complexity: put O(1) amortised append plus O(1) quota check, get O(log v) binary search over version times, history O(log v + k), delete O(v) to refund quota (or maintain per-path author subtotals for O(1)). Boundary handling: get uses bisect_right on times so version_at == at is included; delete hides when at >= deleted_at; quota check is usage + size > 1_000_000 rejects, equality passes. Worked mini example: put('/a', 'hello', 10, 'sam') -> version 1, usage(sam) = 5. put('/a', 'hello', 20, 'sam') returns 1 again (idempotent head), usage stays 5. put('/a', 'hello!', 30, 'sam') -> version 2, usage = 5 + 6 = 11. get('/a', 29) returns 'hello', get('/a', 30) returns 'hello!'. delete('/a', 40) frees 11 bytes, usage(sam) = 0; get('/a', 40) is None but get('/a', 39) still returns 'hello!'.",
+  "followups": [
+   "Add branching: fork a path at a version and merge histories.",
+   "Add content-addressed dedupe so identical bytes across paths count once toward quota."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-453",
+  "company": "openai",
+  "title": "Token-bucket rate limiter with per-key quotas",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 45,
+  "prompt": "Implement a stateful RateLimiter. API: configure(key, capacity, refill_per_second, at) -> bool; allow(key, at, cost=1) -> bool; tokens(key, at) -> float; reset(key, at) -> bool. Each key has a token bucket starting full at first configure. Tokens refill continuously: tokens(at) = min(capacity, stored + refill_per_second * (at - last_at)) for at >= last_at; timestamps are floats and calls for a key have non-decreasing at (a call with earlier at is treated as at == last_at, no negative refill). allow succeeds iff tokens(at) >= cost, deducting cost; exactly equal tokens succeeds and leaves 0. cost <= 0 is rejected (False, no deduction); cost > capacity can never succeed and must not drain the bucket. configure on an existing key first applies refill under the old capacity/rate up to `at`, then updates capacity/refill and clamps current tokens to the new capacity. reset restores the bucket to full at time at and is idempotent. Unknown keys: allow/tokens/reset return False/0.0/False. Different keys are fully independent. Target: O(1) per operation, O(number of keys) memory. Edge cases: (1) refill capped at capacity after long idle; (2) fractional tokens accumulating across calls; (3) boundary tokens == cost; (4) reconfigure shrinking capacity below current tokens; (5) out-of-order timestamp; (6) floating-point tolerance: compare with epsilon 1e-9 so 0.1+0.2 style error does not reject a legitimate request. Spec pins: capacity and refill_per_second must be finite and >= 0 and cost finite, else configure/allow returns False with no change. tokens() is a pure read: it does not advance last_at, so a future-dated tokens() call cannot mint tokens for an earlier allow. reset on a known key returns True and sets last_at to max(last_at, at).",
+  "hints": [
+   "Lazy refill: store (tokens, last_at) and only materialise on access — no timers or threads.",
+   "Clamp on every read, not just on allow, so tokens() never exceeds capacity.",
+   "Use an epsilon in the >= comparison and clamp tiny negative residue to 0."
+  ],
+  "editorial": "Data structures: dict key -> [capacity, refill_rate, stored_tokens, last_at]. Invariants: 0 <= stored_tokens <= capacity after every operation; last_at never moves backwards; tokens are only deducted on a successful allow. Complexity: O(1) time per call, O(keys) space. Boundary handling: refill = min(capacity, stored + rate * max(0, at - last_at)); success iff refilled + 1e-9 >= cost; on success store refilled - cost (clamped at 0), on failure store refilled so fractional progress is not lost. tokens() must not materialise/advance last_at (pure read), and a cost above capacity + 1e-9 never succeeds, so the epsilon cannot be used to overdraw a full bucket. Worked mini example: configure('k', 10, 2.0, at=0) starts with 10 tokens. allow('k', 0, cost=10) succeeds, leaving 0. allow('k', 2.5, cost=5): refill = 0 + 2.0 * 2.5 = 5.0, exactly enough, succeeds leaving 0. allow('k', 3.0, cost=1): refill = 2.0 * 0.5 = 1.0, succeeds. tokens('k', 100) = min(10, 0 + 2.0 * 97) = 10, capped. A cost of 11 at any time returns False and leaves tokens unchanged.",
+  "followups": [
+   "Add a global bucket shared across keys plus per-key buckets, both must pass.",
+   "Support borrowing: allow negative balance down to -capacity with debt repaid by refill."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-454",
+  "company": "openai",
+  "title": "TTL cache with LRU eviction and size quotas",
+  "role": "ML Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement a stateful Cache with capacity in entries and per-entry TTL. API: put(key, value, at, ttl_seconds) -> bool; get(key, at) -> value or None; delete(key, at) -> bool; size(at) -> int; keys_by_recency(at) -> [key] most-recently-used first. An entry put at time at with ttl t expires at at + t: get at time < at+t hits, get at exactly at+t misses and the entry is removed. ttl <= 0 means put stores nothing and returns False. put on an existing live key updates value, resets expiry from the new at, and makes it most-recently-used; put on an expired key behaves as a fresh insert. When inserting a new key would exceed capacity, evict least-recently-used live entries first; expired entries encountered during eviction are dropped without counting as evictions but also free space. get on a hit makes the key most-recently-used; get on a miss changes nothing. size(at) counts only live entries at time at (purging expired ones). Capacity 0 cache stores nothing. Re-putting the same key/value is idempotent in content but still refreshes recency and expiry. Target: get/put/delete O(1) amortised. Edge cases: (1) expiry boundary exactly at at+ttl; (2) eviction order after a get refreshes recency; (3) updating existing key at full capacity evicts nobody; (4) size() after time jumps past many expiries; (5) delete of expired key returns False; (6) ties in recency are impossible — define order by operation sequence, not timestamps. Spec pins: the constructor is Cache(capacity) with capacity >= 0. delete takes the current time: delete(key, at). Timestamps are non-decreasing across operations. Values may be None (a stored None is a hit for recency/size purposes even though get returns None). put into a capacity-0 cache returns False. Before evicting, all entries expired at `at` are purged, so a live LRU entry is never evicted while an expired entry occupies space. keys_by_recency purges expired entries and does not change recency.",
+  "hints": [
+   "OrderedDict or hash map + doubly linked list gives O(1) move-to-front and evict-from-back.",
+   "Check expiry lazily on access; size() may need a purge pass — decide and justify.",
+   "Recency is operation order: two puts at the same timestamp still have a definite LRU order."
+  ],
+  "editorial": "Data structures: OrderedDict key -> (value, expires_at) ordered LRU-first to MRU-last, or dict plus doubly linked list. Invariants: dict and recency order contain exactly the same keys; size never exceeds capacity after a put; an entry with expires_at <= at is treated as absent everywhere. Complexity: get/put/delete O(1) amortised; size(at) needs a min-heap of expiries (with version stamps for updates) to purge e expired entries in O(e log n); each entry is purged once, so this is amortised across operations. Purging all expired entries before any eviction is required by the spec pins. Boundary handling: live iff at < expires_at; update-in-place never triggers eviction; evict from LRU end until size < capacity before inserting a new key. Worked mini example: capacity 2. put(a, 1, at=0, ttl=10); put(b, 2, at=0, ttl=100); get(a, at=1) hits and makes b the LRU. put(c, 3, at=2, ttl=100) evicts b, leaving {a, c}. get(a, at=10) misses because 10 is not < 0+10, and a is removed, so size(at=10) = 1 (only c).",
+  "followups": [
+   "Add byte-size capacity where values have sizes and eviction frees enough bytes.",
+   "Add stale-while-revalidate: expired entries are served once while a refresh is pending."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-455",
+  "company": "openai",
+  "title": "Leaderboard with sliding-window scores",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement a stateful Leaderboard. API: record(user, points, at) -> bool; score(user, at, window) -> int; top(k, at, window) -> [(user, score)]; rank(user, at, window) -> int or None; reset(user) -> bool. Points may be negative; record with points == 0 is a no-op returning False. score sums the user's recorded points with timestamps in (at - window, at]: the left edge is exclusive, the right edge inclusive — an event at exactly at-window does not count, an event at exactly at counts. window must be > 0 else score/top/rank return 0/[]/None. top(k, ...) returns users with score > 0 only, ordered by score desc, then earliest first-scoring event in the window asc, then user asc; k <= 0 returns []. rank is 1-based competition ranking ('1224'): tied scores share a rank and the next rank skips; rank of a user with score <= 0 or no events in window is None. record is not idempotent by default, but each call may carry an event_id: record(user, points, at, event_id) with a previously seen event_id is ignored returning False. Events may arrive out of order by at. reset(user) removes all their events and their event_ids become reusable. Target: record O(log n), score O(log n), top O(u log k) for u users — justify. Edge cases: (1) both window boundaries; (2) negative points pulling a user out of top; (3) tie on score and first-event time; (4) duplicate event_id with different points; (5) rank skipping after ties; (6) out-of-order event landing inside a previously queried window. Spec pins: points are non-zero integers; event_id=None means no dedup, otherwise event_ids are globally unique across users (a duplicate under another user is ignored) until the owning user is reset. The tie-break 'first-scoring event' means the earliest event of any sign in the window. reset returns True only if the user had events. rank counts users with strictly greater score, plus 1.",
+  "hints": [
+   "Per-user sorted event list with prefix sums gives O(log n) window score via binary search.",
+   "First-scoring event in window is the first event after at-window — binary search finds it too.",
+   "top over all users is the expensive part; discuss when a heap or segment tree would beat a scan."
+  ],
+  "editorial": "Data structures: dict user -> sorted list of (at, points) with parallel prefix-sum list (rebuild lazily if out-of-order inserts are frequent, or use a balanced tree / sortedcontainers-style structure); set of seen event_ids mapped to user. Invariants: prefix sums match event points in timestamp order; an event_id affects scores at most once until its user is reset; top/rank/score all use the same (at-window, at] interval. Complexity: record O(log n) search plus O(n) list insert worst case (state this; a balanced BST keyed by time with subtree point-sums fixes it (a Fenwick tree over compressed times only works if all event times are known in advance)), score O(log n) via two binary searches and prefix difference, top O(u log n + u log k) (each user's window score costs O(log n) via binary search, then a bounded heap), rank O(u log n). Boundary handling: left index = bisect_right(times, at-window), right index = bisect_right(times, at); score = prefix[right] - prefix[left]. Worked mini example: record(A, 10, at=100), record(A, 5, at=200), record(B, 15, at=150). score(A, at=200, window=100): interval (100, 200] excludes the t=100 event, so score = 5. score(B, 200, 100) = 15. top(2, 200, 100) = [(B, 15), (A, 5)]. With window=101, A's interval is (99, 200], score = 10 + 5 = 15, tying B; A ranks first on earlier first event (100 < 150), both rank 1.",
+  "followups": [
+   "Maintain top-k incrementally as time advances and events expire from the window.",
+   "Add per-team leaderboards where a user's points count toward exactly one team at record time."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "openai-456",
+  "company": "openai",
+  "title": "Experiment assignment with sticky bucketing and quotas",
+  "role": "ML Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement a stateful ExperimentAssigner. API: create(exp_id, variants, weights, salt) -> bool; assign(exp_id, user_id, at) -> variant or None; set_weights(exp_id, weights, at) -> bool; counts(exp_id) -> {variant: int}; exclude(exp_id, user_id) -> bool. variants is a list of names, weights are non-negative integers summing to 10000 (basis points); create fails (False) if the sum is not exactly 10000, variants are empty/duplicated, or exp_id exists. Assignment is deterministic and sticky: bucket = hash(salt + ':' + exp_id + ':' + user_id) mod 10000, mapped through cumulative weights in variant order; the same user always gets the same variant while weights are unchanged, regardless of at or call order, and repeat assign does not double-count in counts. When set_weights changes weights, users whose bucket falls in a changed region may move variant; counts must reflect each user's current variant, and a user who has already been assigned keeps their original variant if their bucket region's variant is unchanged (mover handling is pinned below). Quota: each variant may cap enrolment via create(..., caps={variant: max_users}); once a variant is full, new users who would land there get None (not reassigned to another variant), but already-enrolled users keep theirs. exclude removes a user: later assign returns None, counts decrement, and exclusion is idempotent. assign to unknown experiment returns None. Target: assign O(v) for v variants or O(log v), counts O(v). Edge cases: (1) weights summing to 9999 or 10001; (2) zero-weight variant gets nobody but remains in counts; (3) cap exactly reached; (4) assign after exclude then re-include is not supported — excluded is permanent; (5) bucket exactly on a cumulative boundary belongs to the next variant (intervals are [lo, hi)); (6) duplicate assign under a full cap still returns the enrolled variant. Spec pins: bucket uses a stable hash — the first 8 bytes of SHA-256(salt + ':' + exp_id + ':' + user_id) as a big-endian integer, mod 10000 — never Python's salted hash(). create also accepts caps; caps must name known variants with non-negative integer caps, else create returns False. set_weights validates length/sum/unknown experiment (False, no change) and recomputes every enrolled non-excluded user's variant from their bucket under the new weights; movers are grandfathered even if a variant then exceeds its cap (the cap then blocks only new enrolments until counts fall below it). counts(unknown experiment) is {}; exclude on an unknown experiment returns False, but excluding a never-assigned user pre-excludes them and returns True. The `at` arguments do not affect assignment.",
+  "hints": [
+   "Deterministic hashing gives stickiness for free; stored assignments are only needed for counts, caps and exclusions.",
+   "Cumulative intervals [lo, hi) make boundary buckets unambiguous — test bucket == hi.",
+   "Counts must be derived from current assignments, so weight changes need a recomputation strategy."
+  ],
+  "editorial": "Data structures: dict exp_id -> {variants, cumulative weights, salt, caps, assignments: dict user -> variant, excluded: set, counts per variant}. Invariants: weights sum to 10000; counts[v] equals number of assigned non-excluded users currently in v and never exceeds cap[v]; after set_weights every enrolled non-excluded user's variant is recomputed from bucket and current weights, so counts are a pure function of buckets and current weights; counts may temporarily exceed a cap after a weight change (grandfathered movers), and the cap then blocks only new enrolments. Complexity: assign O(log v) binary search over cumulative weights plus O(1) dict work, set_weights O(u) if all assignments are recomputed or O(1) lazy with version stamps — discuss the trade-off, counts O(v). Boundary handling: bucket in [cum[i-1], cum[i]) maps to variant i, so bucket == cum[i-1] belongs to variant i, not i-1; cap check is counts[v] >= cap[v] blocks new enrolment only. Worked mini example: variants [control, treatment], weights [5000, 5000]. A user with bucket 4999 -> control; bucket 5000 -> treatment (boundary belongs to the next interval); bucket 9999 -> treatment. If treatment cap is 1 and one treatment user is enrolled, the next treatment-bucket user gets None, while the enrolled user re-assigning still gets treatment and counts stay {control: c, treatment: 1}.",
+  "followups": [
+   "Add mutual-exclusion layers so a user is in at most one experiment per layer.",
+   "Support gradual ramp: increase treatment weight over time while keeping enrolled users stable."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-457",
+  "company": "google",
+  "title": "Calendar booking with conflict and quota rules",
+  "role": "ML Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement a stateful Calendar. API: book(event_id, room, start, end, organiser) -> bool; cancel(event_id) -> bool; free_slots(room, day_start, day_end, min_duration) -> [(start, end)]; events(room, start, end) -> [event_id]; organiser_load(organiser, start, end) -> int (minutes). Times are integer minutes. An event occupies [start, end): start inclusive, end exclusive, so an event ending at 60 and another starting at 60 in the same room do not conflict. book fails if end <= start, event_id was ever used, the room has an overlapping live event, or the organiser would exceed 480 booked minutes overlapping [start, end)'s day window [floor(start/1440)*1440, +1440) — exactly 480 is allowed. Overlap is start < other_end and other_start < end. cancel frees the room and organiser quota and is idempotent-false: cancelling twice returns False the second time, cancelling unknown returns False. events(room, start, end) returns live events overlapping [start, end), ordered by (start asc, end asc, event_id asc). free_slots returns maximal gaps within [day_start, day_end) not covered by live events, clipped to the window, keeping only gaps with length >= min_duration, ordered by start. organiser_load sums overlap minutes of the organiser's live events with [start, end), counting partial overlaps proportionally. Target: book/cancel O(log n), queries O(log n + k). Edge cases: (1) back-to-back events; (2) event spanning midnight and quota day attribution by start day; (3) free slot exactly min_duration long is kept; (4) cancel then rebook same slot with new id succeeds; (5) quota exactly 480 vs 481; (6) events partially overlapping the query window are included. Spec pins: an event's full duration counts against the organiser quota of the UTC day containing its start, even if it spans midnight. Queries with start >= end return [] (organiser_load returns 0); free_slots with min_duration <= 0 returns all maximal positive-length gaps.",
+  "hints": [
+   "Per-room sorted intervals: check only predecessor and successor for overlap.",
+   "Quota needs organiser minutes per day — maintain counters keyed by (organiser, day).",
+   "free_slots is a sweep over clipped intervals merging coverage."
+  ],
+  "editorial": "Data structures: dict event_id -> record (room, start, end, organiser, live); per-room sorted list of (start, end, event_id) with lazy deletion or balanced tree; per-(organiser, day) booked-minutes counter (full duration attributed to the start day) and per-organiser sorted intervals for organiser_load; seen-id set. Invariants: live events in a room never overlap; organiser day counter equals sum of durations of live events starting that day; cancelled events appear in no query. Complexity: book O(log n) to find neighbours plus O(1) quota check, cancel O(log n), events/free_slots O(log n + k), organiser_load O(log n + k) over the organiser's events overlapping the range (checking the predecessor interval that starts before the window). Sorted-list insertion is O(n) worst case; a balanced tree is needed for the O(log n) book/cancel target. Boundary handling: half-open intervals everywhere, so overlap test is start < other_end and other_start < end, and touching endpoints pass; quota rejects only when total > 480. Worked mini example: book(e1, R, 0, 60, sam) and book(e2, R, 60, 120, sam) both succeed (back-to-back). book(e3, R, 30, 90, sam) fails on overlap. free_slots(R, 0, 240, 60) returns [(120, 240)] since the gap length 120 >= 60. organiser_load(sam, 30, 90) = overlap of e1 (30..60 = 30) + e2 (60..90 = 30) = 60 minutes.",
+  "followups": [
+   "Add recurring weekly events with exceptions for single occurrences.",
+   "Support room capacity: up to c overlapping events allowed, find earliest slot for a duration."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-458",
+  "company": "google",
+  "title": "Inventory reservation with expiry and oversell guard",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement a stateful Inventory. API: add_stock(sku, qty, at) -> bool; reserve(res_id, sku, qty, at, ttl) -> bool; confirm(res_id, at) -> bool; release(res_id, at) -> bool; available(sku, at) -> int; search(prefix, at) -> [(sku, available)]. qty must be positive. A reservation holds qty units during [at, at+ttl): at exactly at+ttl it has expired and units return to the pool. available = total_stock - confirmed_sold - sum of live reservations. reserve succeeds iff qty <= available(sku, at) at that moment; exactly equal succeeds. res_id is unique forever: reusing an id (even after expiry/release) returns False. confirm converts a live reservation to sold; confirm at exactly expiry time fails (already expired); confirm is idempotent — confirming an already confirmed reservation returns True without double-selling. release frees a live reservation; releasing a confirmed/expired/unknown reservation returns False; releasing twice returns False the second time. add_stock increases total and never makes available negative. search returns skus with the prefix and available > 0 at time at, ordered by available desc then sku asc. Calls may have non-decreasing at globally. Target: reserve/confirm/release O(log n), available O(1) amortised with lazy expiry. Edge cases: (1) expiry boundary; (2) reserve exactly all available; (3) confirm after release; (4) expired reservations freeing stock for a later reserve at the same timestamp; (5) unknown sku available is 0 and reserve fails; (6) ttl <= 0 reserve fails. Spec pins: only a successful reserve consumes its res_id — a reserve rejected for insufficient stock, unknown sku, qty <= 0 or ttl <= 0 may be retried with the same res_id. add_stock creates the sku if needed and returns False for qty <= 0. Calls have non-decreasing `at`. Confirming an already-confirmed reservation returns True even after its original expiry time.",
+  "hints": [
+   "Lazy expiry with a min-heap of (expiry, res_id) per sku, purged on each access.",
+   "Maintain available as a counter adjusted on reserve/confirm/release/expiry rather than summing.",
+   "State machine per reservation: live -> confirmed / released / expired, transitions only from live (plus idempotent confirm)."
+  ],
+  "editorial": "Data structures: dict sku -> {total, sold, reserved_live, expiry heap}; dict res_id -> record (sku, qty, expires_at, state). Invariants: available = total - sold - reserved_live >= 0 always; reserved_live equals sum of qty over reservations in live state not yet expired as of last purge; each res_id transitions at most once out of live. Complexity: reserve/confirm/release O(log n) for heap push, available O(e log n) for e expiries purged on that call (each reservation is purged once, so amortised O(log n) per reservation over its life — not O(1) per available call in the worst case), search O(s log s) over matching skus after purging each matching sku. A failed reserve does not consume its res_id, as the example shows. Boundary handling: purge expiries with expires_at <= at before any operation at time at, so a reservation expiring at T frees stock for a reserve also at T, and confirm at T sees it expired. Worked mini example: add_stock('A', 10, 0); reserve(r1, 'A', 7, at=0, ttl=60) succeeds, available = 3. reserve(r2, 'A', 4, at=10, ttl=60) fails (4 > 3); reserve(r2, 'A', 3, at=10, ttl=60) succeeds, available = 0. At at=60, r1 expires (60 <= 60), freeing 7, so available('A', 60) = 7 and confirm(r1, 60) returns False. confirm(r2, 60) succeeds, sold = 3, available stays 7.",
+  "followups": [
+   "Add waitlist: when stock frees, grant queued reservations in FIFO order with fairness across skus.",
+   "Support multi-sku atomic reservation: all items reserved or none."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-459",
+  "company": "google",
+  "title": "Log search with ranking, time windows and quotas",
+  "role": "ML Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement a stateful LogSearch. API: ingest(doc_id, text, at, severity) -> bool; search(query, start, end, limit) -> [doc_id]; delete(doc_id) -> bool; count(term, start, end) -> int. Documents are tokenised on non-alphanumeric boundaries, lowercased. ingest with an existing live doc_id replaces its text/severity but keeps its original at (idempotent re-ingest of identical content changes nothing and returns True); ingest after delete creates a fresh doc with the new at. search matches documents containing ALL query terms (AND semantics), with at in [start, end): start inclusive, end exclusive. Ranking: score = sum over query terms of term frequency in the doc, plus severity bonus (error=3, warn=1, info=0); order by score desc, then at desc (newer first), then doc_id asc. Empty query or limit <= 0 returns []. count(term, start, end) returns number of live docs in the window containing term at least once. Per-caller quota is out of scope, but ingest quota: at most 10000 live docs; ingest of a new doc beyond that evicts the oldest live doc by (at asc, doc_id asc) — replacement never triggers eviction. Target: ingest O(tokens), search must use an inverted index, not scan all docs; state complexity in posting-list sizes. Edge cases: (1) window boundaries; (2) duplicate terms in query count once for matching and scoring; (3) replaced doc's old terms no longer match; (4) eviction of a doc that is then searched; (5) case and punctuation in query vs text; (6) tie on score and at. Spec pins: severity must be one of error/warn/info, else ingest returns False with no change. Duplicate query terms are deduplicated for both matching and scoring. count normalises its term the same way as documents and returns 0 unless it tokenises to exactly one term. delete on unknown/already-deleted doc returns False. When ingest of a new doc would exceed 10000 live docs, the oldest existing live doc is evicted before inserting, so the new doc is always retained. Search with start >= end returns [].",
+  "hints": [
+   "Inverted index term -> set/dict of doc_id -> frequency; intersect smallest posting list first.",
+   "Replacement means removing old postings — store per-doc term counts to undo exactly.",
+   "Eviction needs an oldest-first structure keyed by (at, doc_id) with lazy deletion."
+  ],
+  "editorial": "Data structures: dict doc_id -> {at, severity, term_counts}; inverted index dict term -> dict doc_id -> freq; min-heap of (at, doc_id) for eviction with lazy checks. Invariants: index postings exactly reflect live docs' current term counts; live doc count <= 10000; a replaced doc keeps original at so window membership is stable. Complexity: ingest O(tokens) plus O(old tokens) on replace, search O(smallest posting list × number of query terms) by intersecting from the rarest term and probing the other postings, then O(m log limit) to rank m matches; count O(posting size) for the window filter. Ingest is O(tokens + old tokens + log N) including the eviction heap. Boundary handling: window filter at >= start and at < end applied during scoring; duplicate query terms deduplicated for both matching and scoring (state it); eviction only on genuinely new doc_id when at capacity. Worked mini example: ingest(d1, 'disk disk full', at=10, 'error'); ingest(d2, 'disk ok', at=20, 'info'); ingest(d3, 'disk full', at=30, 'warn'). search('disk full', 0, 100, 10): d1 score = freq(disk)=2 + freq(full)=1 + 3 = 6; d3 score = 1 + 1 + 1 = 3; d2 lacks 'full'. Result [d1, d3]. search('disk', 10, 20, 10) returns [d1] only: d2 at=20 is excluded by end-exclusive, d1 at=10 included.",
+  "followups": [
+   "Add phrase queries requiring adjacent terms using positional postings.",
+   "Add time-decayed ranking and discuss how it changes index design."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "google-460",
+  "company": "google",
+  "title": "Feature-flag rollout with percentage and allowlists",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement a stateful FeatureFlags. API: create(flag, percent, salt) -> bool; is_enabled(flag, user, at) -> bool; set_percent(flag, percent, at) -> bool; allow(flag, user) -> bool; deny(flag, user) -> bool; clear_override(flag, user) -> bool; enabled_count(flag) -> int. percent is an integer 0..100. A user is bucketed by hash(salt + ':' + flag + ':' + user) mod 10000; enabled by rollout iff bucket < percent * 100 (so percent=100 enables everyone, percent=0 nobody; bucket exactly percent*100 is disabled). Rollout is monotonic: raising percent never disables a previously rollout-enabled user, lowering may. Overrides beat rollout: deny beats allow if both were set — the most recent override call wins, so allow after deny re-enables. clear_override removes any override and is idempotent (True even if none existed, False only for unknown flag). enabled_count counts distinct users who have ever called is_enabled and are currently enabled (by override or rollout) — it must update correctly when percent changes or overrides change, without recounting users who never checked. create on existing flag returns False; set_percent outside 0..100 returns False and changes nothing; is_enabled on unknown flag returns False. Assignment must be deterministic across calls and independent of at (at is recorded for audit only). Target: is_enabled O(1), set_percent O(u) worst case for u seen users — justify or improve. Edge cases: (1) percent 0 and 100; (2) bucket boundary; (3) deny then allow then clear; (4) enabled_count after percent drop; (5) same user checking repeatedly counts once; (6) different flags bucket the same user independently via salt/flag in hash. Spec pins: bucket uses a stable hash — first 8 bytes of SHA-256(salt + ':' + flag + ':' + user) big-endian, mod 10000. create returns False for percent outside 0..100. allow/deny/set_percent on an unknown flag return False; enabled_count(unknown flag) is 0. An override for a user who has never called is_enabled does not count in enabled_count until they check.",
+  "hints": [
+   "Store seen users per flag with their bucket so percent changes can recompute counts.",
+   "Override state is a per-user tri-state: none / allow / deny, last write wins.",
+   "Monotonicity falls out of bucket < threshold — never rehash on percent change."
+  ],
+  "editorial": "Data structures: dict flag -> {percent, salt, seen: dict user -> bucket, overrides: dict user -> bool}. Invariants: bucket per (flag, user) is fixed once computed; enabled(user) = override if present else bucket < percent*100; enabled_count equals number of seen users currently enabled. Complexity: is_enabled O(1) hash plus dict ops, allow/deny/clear O(1), set_percent O(u) to recompute count over seen users (or maintain a sorted bucket list for O(log u) rollout count plus override adjustments — discuss), enabled_count O(1) if maintained: allow/deny/clear adjust it only for already-seen users, and set_percent recomputes it over seen users (O(u)) or via a sorted bucket list plus override adjustments. Boundary handling: strict inequality bucket < percent*100 gives exactly percent*100 of 10000 buckets enabled; percent validated before mutation. Worked mini example: flag f at percent=25: threshold = 2500. User with bucket 2499 enabled, bucket 2500 disabled, bucket 0 enabled. Raising percent to 50 (threshold 5000) keeps the 2499 user enabled and enables the 2500 user. If the 2499 user is then denied, is_enabled returns False despite rollout; clear_override restores True. If 3 seen users have buckets 100, 2600, 9000 at percent=25 with no overrides, enabled_count = 1.",
+  "followups": [
+   "Add scheduled ramps: percent increases automatically at specified times.",
+   "Add group targeting where membership changes over time but bucketing stays stable."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-461",
+  "company": "meta",
+  "title": "Sliding-window metrics aggregator with late events",
+  "role": "ML Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement a stateful MetricsAggregator. API: record(metric, value, at, event_id) -> bool; sum(metric, at, window) -> float; count(metric, at, window) -> int; average(metric, at, window) -> float or None; top_metrics(at, window, k) -> [(metric, sum)]. Events count toward a query if at_event in (at - window, at]: left exclusive, right inclusive. window must be > 0. record is idempotent per event_id globally: a repeated event_id is ignored (False) even if value/metric differ. Events may arrive out of order, but an event more than 3600 seconds older than the newest event seen for that metric is rejected as too late (False); exactly 3600 older is accepted. average returns None when count is 0. top_metrics orders by sum desc, then metric name asc, includes only metrics with count > 0 in window, k <= 0 returns []. Values may be negative. Memory must be bounded: events older than max_window=86400 relative to the newest event for that metric may be pruned, and queries with window > 86400 are clamped to 86400 — state this in behaviour. Target: record O(log n), sum/count/average O(log n), top_metrics O(m log k). Edge cases: (1) both window boundaries; (2) late-event boundary at exactly 3600; (3) duplicate event_id after pruning — ids of pruned events may be forgotten, state the consequence; (4) average of empty window; (5) negative values in top_metrics ordering; (6) out-of-order event changing a past query result. Spec pins: window <= 0 gives sum 0, count 0, average None, top_metrics []. Pruning drops events with at_event <= newest_at - 86400 for that metric; historical queries whose window reaches into pruned time therefore undercount, by design. A duplicate event_id whose original was pruned is forgotten: replaying it with its original timestamp is rejected as too late, but reusing the id with a fresh timestamp is accepted as a new event. Values must be finite.",
+  "hints": [
+   "Per-metric sorted timestamps with prefix sums; out-of-order inserts are the design tension.",
+   "Pruning and prefix sums interact: keep a base offset so sums stay correct after dropping a prefix.",
+   "Track newest_at per metric separately for the lateness rule."
+  ],
+  "editorial": "Data structures: dict metric -> sorted list of (at, value) with prefix sums and a pruned-base offset; global set of live event_ids; per-metric newest_at. Invariants: prefix sums reflect retained events in timestamp order; an event_id is counted at most once while retained; retained events are within 86400 of the metric's newest event. Complexity: record O(log n) search, O(n) insert worst case with lists (a balanced tree or bucketed-by-second arrays fix this — discuss), queries O(log n) via bisect_right on both edges, top_metrics O(m log n + m log k) since each metric's window sum costs O(log n). Boundary handling: left = bisect_right(times, at-window), right = bisect_right(times, at); lateness rejects iff newest_at - at > 3600. Worked mini example: record('cpu', 10, at=100, e1); record('cpu', 20, at=200, e2); record('cpu', 30, at=300, e3). sum('cpu', at=300, window=200): interval (100, 300] excludes t=100, sum = 20 + 30 = 50, count = 2, average = 25.0. Re-recording e2 with value 999 returns False and changes nothing. If newest is 300, an event at -3300 is exactly 3600 older (300 - (-3300) = 3600) and accepted; at -3301 it is rejected.",
+  "followups": [
+   "Add percentile queries (p95) over the window — what structure replaces prefix sums?",
+   "Support downsampling: minute buckets rolled into hour buckets with bounded error."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-462",
+  "company": "meta",
+  "title": "Feed ranking with dedupe, quotas and recency decay",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement a stateful FeedRanker. API: publish(post_id, author, at, quality) -> bool; follow(user, author) -> bool; unfollow(user, author) -> bool; feed(user, at, limit) -> [post_id]; hide(user, post_id) -> bool. quality is a float 0..1. feed considers posts by followed authors with post_at in (at - 86400, at]: exactly 24h old is excluded, a post at exactly at is included, future posts excluded. Score = quality * 100 - age_hours, where age_hours = (at - post_at)/3600. Order by score desc, then post_at desc, then post_id asc. Author quota: at most 2 posts per author in the returned feed; extra posts from that author are skipped, and later authors fill the limit. Dedupe: identical (author, quality, post_at) posts are near-duplicates — only the smallest post_id of such a group is eligible. hide removes a post for that user only, is idempotent, and hidden posts do not consume author quota. publish with duplicate post_id returns False; follow is idempotent (True if already following); unfollow of a non-followed author returns False. limit <= 0 returns []. Target: publish/follow/hide O(1)-ish, feed O(p log limit) for p candidate posts — justify candidate generation. Edge cases: (1) 24h boundary; (2) author quota interacting with limit filling; (3) near-duplicate group where smallest id is hidden — state whether the next duplicate becomes eligible (spec: yes, dedupe applies after hide filtering); (4) score ties; (5) unfollow then feed excludes author immediately; (6) quality outside 0..1 rejected. Spec pins: duplicate post_id is rejected forever (there is no delete). follow(user, user) is allowed and makes the user's own posts eligible. hide on an unknown post returns False and records no tombstone; hide on a known post returns True and is idempotent. Quality must be finite and within 0..1. Dedupe equality on quality is exact float equality.",
+  "hints": [
+   "Candidate generation from per-author recent-post lists beats scanning all posts.",
+   "Apply filters in spec order: window, hide, dedupe, rank, author quota — order changes results.",
+   "A bounded heap with quota skipping needs care: you may need more than limit candidates."
+  ],
+  "editorial": "Data structures: dict post_id -> (author, at, quality); per-author list of post_ids sorted by at; per-user followed set and hidden set. Invariants: feed output respects window, hide, dedupe and per-author cap simultaneously; a post appears at most once; ordering is total via the tie-break chain. Complexity: publish O(1) append if post times are non-decreasing per author, otherwise ordered insertion into the per-author list (O(n) list insert, O(log n) balanced tree), feed O(p log p) naive sort of p candidates or O(p log limit) with a heap plus quota-aware oversampling — since quota can skip arbitrarily many, worst case remains O(p log p), which should be stated honestly. Boundary handling: window is post_at > at-86400 and post_at <= at; score uses exact float age_hours; dedupe key (author, quality, post_at) keeps min post_id among non-hidden. Worked mini example: user follows A and B; at=36000. Posts: p1 A quality 0.9 at 36000 score 90; p2 A 0.8 at 36000 score 80; p3 A 0.7 at 36000 score 70; p4 B 0.6 at 32400, age 1h, score 60 - 1 = 59. feed(limit=3) ranks p1, p2, p3, p4 but author cap 2 skips p3, returning [p1, p2, p4]. A post at at-86400 = -50400 would be excluded entirely.",
+  "followups": [
+   "Add seen-tracking so already-viewed posts are demoted but not removed.",
+   "Add diversity re-ranking (MMR) over topics while keeping author quota."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-463",
+  "company": "meta",
+  "title": "Moderation queue with SLA deadlines and reviewer quotas",
+  "role": "ML Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement a stateful ModerationQueue. API: submit(item_id, reporter, severity, at) -> bool; claim(reviewer, at) -> item_id or None; resolve(item_id, reviewer, at, action) -> bool; escalate(item_id, at) -> bool; queue_stats(at) -> {severity: count}; search(reporter, limit) -> [item_id]. severity in {low, medium, high, critical} with SLA seconds {low: 86400, medium: 21600, high: 3600, critical: 600}; deadline = at + SLA. claim returns the pending item with earliest deadline; ties by severity rank desc, then submitted_at asc, then item_id asc. An item is breached when at > deadline (at exactly deadline is not yet breached); breached items are claimed before non-breached regardless of deadline order — equivalently earliest deadline first already implies this, verify and state it. Each reviewer may hold at most 5 claimed items; claim by a reviewer at quota returns None. resolve only by the claiming reviewer; resolving frees quota; resolve is idempotent for the same reviewer/action (second call True, no state change), but a different reviewer resolving an already resolved item returns False. escalate raises severity one level (critical stays critical, returns True), recomputes deadline as min(old deadline, at + new SLA), and works on pending or claimed items; escalating resolved/unknown returns False. submit duplicate item_id returns False forever. search returns that reporter's unresolved items ordered by deadline asc, item_id asc. Target: submit/claim/resolve/escalate O(log n). Edge cases: (1) breach boundary at exactly deadline; (2) reviewer quota full; (3) escalate shortening deadline below current time; (4) resolve by wrong reviewer; (5) claim from empty queue; (6) severity tie at same deadline. Spec pins: submit with an unknown severity returns False. queue_stats counts pending (unclaimed) items only and always includes all four severities (0 if none). search includes pending and claimed items; limit <= 0 returns []. resolve on a pending item returns False; after resolution, the same reviewer with a different action returns False. Escalating a critical item returns True and still applies deadline = min(old deadline, at + 600).",
+  "hints": [
+   "Heap by (deadline, -severity_rank, submitted_at, item_id) with lazy deletion for escalations.",
+   "Escalation changes the key — push a new heap entry and version-stamp items.",
+   "Reviewer quota is a counter checked before popping, so a full reviewer does not consume an item."
+  ],
+  "editorial": "Data structures: dict item_id -> record (reporter, severity, submitted_at, deadline, state, claimed_by, version); min-heap of (deadline, -severity_rank, submitted_at, item_id, version); per-reviewer claimed counter; per-reporter item set. Invariants: heap entries with stale version or non-pending state are skipped on claim; reviewer counter equals their claimed-unresolved items and never exceeds 5; deadline never increases on escalate. Complexity: submit/escalate O(log n) heap push, claim O(log n) amortised including stale pops, resolve O(1), queue_stats O(1) with maintained per-severity pending counters (adjusted on submit/claim/escalate/resolve), search O(r log r) for the reporter's r unresolved items. Boundary handling: breached iff at > deadline; earliest-deadline-first automatically prioritises breached items because their deadlines are in the past — the spec's two rules coincide, which the solution should note. Worked mini example: submit(i1, r, 'high', at=0) deadline 3600; submit(i2, r, 'critical', at=100) deadline 700; submit(i3, r, 'low', at=0) deadline 86400. claim at 200 returns i2 (earliest deadline). escalate(i1, at=3000): severity becomes critical, deadline = min(3600, 3000+600) = 3600. At at=3600 i1 is not breached; at 3601 it is. If a reviewer already holds 5 items, claim returns None even though i1 and i3 are pending.",
+  "followups": [
+   "Add reviewer specialisation: some severities only claimable by senior reviewers.",
+   "Add auto-assignment balancing load while respecting SLA order."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "meta-464",
+  "company": "meta",
+  "title": "Presence store with heartbeat expiry and friend search",
+  "role": "AI Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement a stateful PresenceStore. API: heartbeat(user, at, status) -> bool; set_friends(user, friends) -> bool; online_friends(user, at) -> [user]; last_seen(user) -> int or None; search_online(prefix, at, limit) -> [user]; go_offline(user, at) -> bool. status in {online, busy, away}. A user is present at time at if their last heartbeat hb satisfies at - hb < 45 (strictly): at hb+44 present, at hb+45 absent. heartbeat with at earlier than the stored last heartbeat is ignored (False) — presence never moves backwards; equal at updates status and returns True. go_offline marks absent immediately regardless of heartbeat recency, until the next heartbeat with at >= offline_at; a heartbeat with at < offline_at after going offline is ignored. online_friends returns friends currently present (any status), ordered by status rank (online, then busy, then away), then last heartbeat desc, then user asc; the user themself is never included even if in their friend list. set_friends replaces the friend list (deduplicated) and is idempotent. search_online returns present users whose name starts with prefix, ordered by user asc, up to limit; limit <= 0 returns []. Quota: a user may heartbeat at most once per second — a second heartbeat with the same at but different status still updates status (same-second rule), but more than 10 heartbeats within any 10-second window [at-9, at] are rate-limited: excess returns False and does not update presence. Target: heartbeat O(1), online_friends O(f log f), search_online must not scan all users if a trie/sorted structure is claimed — justify. Edge cases: (1) expiry boundary hb+45; (2) out-of-order heartbeat; (3) offline then stale heartbeat; (4) rate-limit window boundary; (5) self in friend list; (6) status ordering ties. Spec pins: presence requires 0 <= at - hb < 45 (a future heartbeat does not make a user present before it). heartbeat with an unknown status returns False and does not count toward the rate limit; every accepted heartbeat, including same-second status updates, counts toward the 10-per-10s limit. go_offline with at earlier than the last heartbeat is ignored (False); go_offline for an unknown user returns False. last_seen is the last accepted heartbeat time (go_offline does not change it), or None. set_friends creates the user if needed and returns True.",
+  "hints": [
+   "Presence is derived from last heartbeat at query time — no expiry timers needed.",
+   "Rate limiting needs recent heartbeat times per user; a small deque suffices.",
+   "Sorted user list + bisect gives prefix search without a trie."
+  ],
+  "editorial": "Data structures: dict user -> {last_hb, status, offline_at, recent_hb deque}; dict user -> friend set; sorted list of usernames for prefix search (bisect on prefix range). Invariants: last_hb never decreases; a user is present iff not offline-after-last-hb and 0 <= at - last_hb < 45; recent_hb contains accepted heartbeat times within the rate window. Complexity: heartbeat O(1) amortised except a first heartbeat inserting into the sorted username list is O(u) (use a balanced tree/trie to avoid it), online_friends O(f log f) for f friends, search_online O(log u + m) to find the prefix range plus O(m) presence checks, last_seen O(1). Boundary handling: present iff at - hb <= 44; rate limit counts accepted heartbeats in [at-9, at] and rejects when that count would exceed 10; offline wins until a heartbeat at >= offline_at. Worked mini example: heartbeat(amy, at=100, 'online'); heartbeat(ben, at=120, 'busy'); both friends of sam. online_friends(sam, at=144): amy 144-100=44 < 45 present, ben present; order [amy, ben] by status rank. At at=145: amy 145-100=45, absent; result [ben]. go_offline(ben, 130) then heartbeat(ben, 129, 'online') is ignored (129 < 130), so ben stays absent until a heartbeat at >= 130.",
+  "followups": [
+   "Add multi-device presence: user is present if any device heartbeat is fresh, status from the freshest device.",
+   "Add typing indicators with a 5-second expiry layered on presence."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-465",
+  "company": "microsoft",
+  "title": "Meeting-room booking with quotas and half-open intervals",
+  "role": "Software Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement a stateful `RoomBooker(rooms, max_active_per_user)` where `rooms` maps room_id to seat capacity and all times are integer epoch seconds. API: `book(request_id, user_id, room_id, start, end, attendees, now) -> booking_id or None`, `cancel(booking_id, now) -> bool`, and `available(start, end, min_capacity, now) -> list[room_id]`. A booking occupies the half-open interval [start, end), so a meeting ending at 10:00 and another starting at 10:00 in the same room do not conflict. Reject (return None) when end <= start, start < now, attendees < 1 or attendees > capacity, the room is unknown, the interval overlaps an existing non-cancelled booking in that room, or the user already holds `max_active_per_user` non-cancelled bookings with end > now (bookings that have already ended never count against the quota). Booking ids are assigned sequentially as \"b1\", \"b2\", ... only to successful bookings. Idempotency: replaying `book` with the same request_id and identical arguments returns the original booking_id without consuming quota again; the same request_id with different arguments returns None. `cancel` returns True for a known booking that has not started yet (now < start), including on repeat calls; it returns False for unknown ids and once now >= start. `available` returns rooms with capacity >= min_capacity and no overlapping booking, sorted by (capacity, room_id). State your time complexity per operation and handle out-of-order `now` values gracefully (a later call may carry an earlier clock). Spec pins: only successful bookings are ledgered — a failed request_id may be retried and can later succeed; replaying a successful request_id after cancellation returns the original (cancelled) booking_id without rebooking. Repeat cancel of an already-cancelled booking returns True even after its start time; cancel of a never-cancelled booking at/after start returns False. available with end <= start returns []; `now` does not filter available (past intervals are answered as recorded).",
+  "hints": [
+   "Store each room's bookings sorted by start; with non-overlapping intervals, checking the neighbours of the insertion point is enough.",
+   "Half-open intervals make the overlap test `start < other_end and other_start < end`; touching endpoints pass automatically.",
+   "Keep a request_id -> (arguments, booking_id) ledger for idempotent replay, and count quota from live bookings rather than a counter you must decrement on expiry."
+  ],
+  "editorial": "Data structures: per room, a sorted list of (start, end, booking_id) for non-cancelled bookings, plus dicts booking_id -> record and request_id -> (payload, booking_id). Invariant: intervals within a room never overlap, so an overlap check only needs the predecessor and successor of the candidate start (bisect), giving O(log n) search and O(n) worst-case list insertion, or O(log n) with a balanced tree. Quota: maintain per-user sets of booking ids and count those with end > now at book time; because `now` may move backwards, do not destructively expire bookings, just filter. Boundaries: [start, end) means end == other_start is legal; start == now is legal; cancel at now == start is refused. Idempotent replay is checked before all validation so a retry after the meeting start still returns the original id. Mini example: rooms {A:4, B:10}, quota 2. book(r1,u,A,100,200,3,50) -> b1; book(r2,u,A,200,300,3,50) -> b2 (touching is fine); book(r3,u,B,150,250,5,50) -> None (quota full, both end after 50); available(200,300,2,50) -> [B] since A is busy 200-300 and B fits; cancel(b2,60) -> True, then book(r3,...) with the same arguments succeeds because a failed request_id is not ledgered — only successful outcomes are replayed (spec pin).",
+  "followups": [
+   "How do you support recurring weekly bookings without materialising a year of intervals?",
+   "Two replicas receive bookings for the same room concurrently. What locking or versioning keeps the no-overlap invariant?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-466",
+  "company": "microsoft",
+  "title": "Chat unread and mention counts with monotonic read cursors",
+  "role": "Software Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement `ChatState()` for a team-chat product. API: `create_channel(channel_id, members)`, `add_member(channel_id, user_id)`, `remove_member(channel_id, user_id)`, `post(request_id, channel_id, message_id, author_id, mentions, ts) -> seq or None`, `mark_read(user_id, channel_id, up_to_message_id) -> int`, `unread(user_id, channel_id) -> int`, and `unread_mentions(user_id, channel_id) -> int`. Each channel assigns sequence numbers 1, 2, 3, ... in post order. Timestamps must be non-decreasing within a channel; a post with ts earlier than the channel's last accepted ts is rejected (None), as is a post by a non-member or to an unknown channel. Posting is idempotent: the same request_id with identical arguments returns the original seq and creates no duplicate; the same message_id under a different request_id is rejected. A member's own messages never count as unread for them. `mark_read` advances the user's read cursor to that message's seq but never backwards, and returns the resulting unread count; marking an unknown message is a no-op returning current unread. A user who joins a channel starts with the cursor at the current tail (no historical unread); a removed member's unread queries return -1, and if they rejoin they again start at the tail. `unread_mentions` counts messages after the cursor whose mentions list contains the user (excluding self-mentions). Give complexity per operation for a channel with n messages and m members. Spec pins: create_channel returns False if the channel exists; add_member returns False for unknown channel or existing member; remove_member returns False for unknown channel or non-member. message_id uniqueness is per channel. Mentions are deduplicated and self-mentions dropped before counting. mark_read/unread/unread_mentions for a non-member or unknown channel return -1. A failed post does not consume its request_id; replaying a successful request_id with different arguments returns None.",
+  "hints": [
+   "Unread is arithmetic on sequence numbers, not a scan: tail_seq - cursor - (own messages after cursor).",
+   "Keep per-user sorted lists of their own message seqs and of seqs mentioning them; bisect gives counts after any cursor.",
+   "The cursor only moves forward, so mark_read is max(cursor, target_seq) and rejoining resets it to the tail."
+  ],
+  "editorial": "Data structures: per channel, dict message_id -> seq, last_ts, tail seq, member set, and per-user cursor; per (channel, user) sorted lists own_seqs and mention_seqs. Invariants: seqs are dense from 1; cursor <= tail; cursor never decreases while membership is continuous. unread = (tail - cursor) - (own messages with seq > cursor), the second term via bisect_right on own_seqs, so queries are O(log n) and post is O(1 + number of mentions) amortised appends. Boundaries: a message exactly at the cursor is read; equal timestamps are allowed (non-decreasing, order broken by arrival seq); a post with ts equal to last_ts but arriving later gets the higher seq. Idempotency ledger maps request_id -> (payload, seq); message_id uniqueness is checked separately. Mini example: channel c with members {a,b}; post(r1,c,m1,a,[],10) -> 1; post(r2,c,m2,b,[a],10) -> 2; post(r3,c,m3,b,[],9) -> None (ts went backwards); unread(a,c) = 1 (only m2), unread_mentions(a,c) = 1, unread(b,c) = 1 (m1; own m2 excluded); mark_read(a,c,m2) -> 0; add_member(c,d) then unread(d,c) = 0 despite history; remove_member(c,b) then unread(b,c) = -1.",
+  "followups": [
+   "Messages can be edited to add a mention after some users read past them. How do counts change?",
+   "A user is in 5,000 channels; design `total_unread(user)` without scanning all of them per call."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-467",
+  "company": "microsoft",
+  "title": "Code-review assignment under load caps and expiry",
+  "role": "Software Engineer, Developer Platform",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement `ReviewAssigner(reviewers_per_pr, max_open_per_reviewer)`. API: `add_reviewer(reviewer_id, tags)`, `set_available(reviewer_id, available, ts)`, `submit(request_id, pr_id, author_id, tags, ts) -> list[reviewer_id]`, `complete(pr_id, reviewer_id, ts) -> bool`, and `reassign_expired(now, sla_seconds) -> list[(pr_id, old_reviewer, new_reviewer)]`. On submit, choose exactly `reviewers_per_pr` distinct reviewers who are available, are not the author, and have open assignments < max_open_per_reviewer; assignment is atomic — if fewer than required are eligible, assign nobody and return []. Ranking of eligible reviewers: more overlapping tags with the PR first, then fewer open assignments, then earlier last-assigned timestamp (never assigned counts as -infinity), then reviewer_id ascending. Submitting the same request_id with identical arguments returns the original list without double-counting load; a second submit for an already-open pr_id under a new request_id returns the current assignees. `complete` frees one slot and is idempotent (repeat returns True, unknown pair returns False). `reassign_expired` finds open assignments with now - assigned_ts > sla_seconds (strictly greater; exactly sla is still valid), processes them in (assigned_ts, pr_id, reviewer_id) order, and for each moves it to the best currently-eligible reviewer by the same ranking, excluding the author, current assignees of that PR, and anyone who previously held this PR; if nobody is eligible the assignment stays and is reported with new_reviewer = None. Reassigned slots get assigned_ts = now. State complexity in terms of reviewers R and open assignments A. Spec pins: add_reviewer on an existing reviewer updates their tags and returns True; set_available on an unknown reviewer returns False. A failed (atomic, []) submit creates no PR and does not consume its request_id, so it may be retried. Once every assignee of a PR has completed, the PR is closed and a new submit for that pr_id returns []. Selection is the top reviewers_per_pr by the ranking computed at submit time. complete by a reviewer who was reassigned away from the PR returns False; complete by a reviewer who already completed that slot returns True. In reassign_expired, an assignment with no eligible replacement keeps its original assigned_ts and is reported again on the next call.",
+  "hints": [
+   "Atomicity means: select the full set first, mutate load counters only once you know the set is complete.",
+   "Ranking keys change as load changes, so a static heap goes stale; either sort eligible reviewers per submit or use lazy heap entries with version stamps.",
+   "Track per-PR history of past assignees so expiry reassignment never bounces a PR back to someone who already sat on it."
+  ],
+  "editorial": "Data structures: dict reviewer -> {tags, available, open_count, last_assigned}; dict pr -> {author, tags, assignees: reviewer -> assigned_ts, history set}; request ledger for idempotency. Invariants: open_count equals the number of open (pr, reviewer) pairs for that reviewer and never exceeds the cap; assignees of a PR are distinct and exclude the author and history. Submit filters eligible reviewers O(R) and sorts O(R log R) — acceptable and simpler than a heap whose keys (overlap depends on PR tags, load changes constantly) invalidate entries; mention the heap-with-versions optimisation and why overlap makes it awkward. Boundaries: open == cap is ineligible; age == sla is not expired; a reviewer set unavailable keeps existing assignments but receives no new ones. Mini example: reviewers_per_pr=2, cap=1; reviewers ann{py}, bob{py,ml}, cy{ml}, author dan. submit(r1,pr1,dan,{py,ml},100): overlaps bob=2, ann=1, cy=1; ann before cy on id tie-break, so [bob, ann]. submit(r2,pr2,dan,{ml},110): only cy is under cap, need 2, so [] and cy's load stays 0. complete(pr1,ann,120) frees ann; reassign_expired(100+3601, 3600) moves bob's slot to cy (ann is in history, dan is author), returning [(pr1,bob,cy)].",
+  "followups": [
+   "Reviewers have time zones and working hours; how does eligibility change without breaking atomicity?",
+   "Fairness audit: how would you detect that the ranking starves new reviewers of context-building reviews?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "microsoft-468",
+  "company": "microsoft",
+  "title": "Library holds queue with pickup-window expiry",
+  "role": "Software Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement `Library(copies, hold_ttl, pickup_window, loan_seconds, max_holds_per_user)` where `copies` maps title_id to total copies. All times are integer seconds and every method first processes expirations as of its `now` argument: a waiting hold placed at t expires when now >= t + hold_ttl, and a reserved copy whose pickup deadline is d is released when now >= d. API: `place_hold(request_id, user_id, title_id, now) -> position or None`, `checkout(request_id, user_id, title_id, now) -> loan_id or None`, `return_item(loan_id, now) -> bool`, `cancel_hold(user_id, title_id, now) -> bool`, `queue_position(user_id, title_id, now) -> int` (1-based, 0 if not queued), and `available_copies(title_id, now) -> int`. Holds queue FIFO by (placed_ts, arrival order). A user may hold at most max_holds_per_user active holds (waiting or reserved) and at most one active hold per title; re-placing an existing hold returns its current position. When a copy is free and the queue is non-empty it is reserved for the head of the queue with pickup deadline now + pickup_window; only that user may check it out, and checkout before the deadline converts the reservation into a loan due now + loan_seconds. If the queue is empty and a copy is free, anyone may check out directly. Returning a loan frees the copy, which is immediately reserved for the next waiting hold if any; return is idempotent (repeat True, unknown loan False). When a reservation expires or is cancelled, the copy passes to the next waiting hold with a fresh pickup window starting at the current now, cascading within the same call. place_hold/checkout are idempotent per request_id with identical arguments. State your invariants and complexity. Spec pins: `now` is non-decreasing across calls. place_hold enqueues and immediately reserves a free copy for the head of the queue (so a hold placed when a copy is free is reserved at once, position 1); reserved holds count in queue_position in FIFO order. Replaying place_hold with the same request_id while the hold is active returns its current position; after the hold ends (checkout/cancel/expiry) the same request_id may place a fresh hold. Replaying a successful checkout returns the original loan_id even after return; a failed checkout does not consume its request_id. Loan ids are \"loan1\", \"loan2\", ... for successful checkouts only. Unknown title: place_hold/checkout return None, available_copies 0, queue_position 0. A reserved hold is exempt from hold_ttl (only the pickup deadline applies). There is no per-user loan limit.",
+  "hints": [
+   "Maintain the accounting identity per title: copies = available + on_loan + reserved, and update it in exactly one place.",
+   "Expiry is lazy: before serving any call, pop expired holds/reservations from the front of the queue and cascade the freed copy.",
+   "A reserved head-of-queue hold is still 'in the queue' for position purposes until checkout, cancel, or expiry."
+  ],
+  "editorial": "Data structures: per title a deque of hold records (user, placed_ts, state waiting/reserved, deadline), counters available/on_loan/reserved, dict loan_id -> (user,title), per-user active-hold count, and a request ledger. Invariant: available + on_loan + reserved == copies; a copy is available only if the waiting queue is empty (fairness: walk-ins never jump the queue); at most one reserved hold per free copy, always the earliest non-expired hold. Expiry processing is amortised O(1) per hold over its lifetime since each hold leaves the deque once; queue_position is O(queue length) unless you index positions, which is the honest trade-off to state. Boundaries are exclusive at the deadline: at now == deadline the reservation is already gone, so checkout at exactly the deadline fails for the expired holder; the copy cascades to the next waiting hold in the same call, and only that user may then check out. Mini example: copies {T:1}, hold_ttl=1000, pickup_window=100, loan=5000, max_holds=3. checkout(r1,amy,T,0) -> loan1. place_hold(r2,ben,T,10) -> 1; place_hold(r3,cy,T,20) -> 2. return_item(loan1,100) reserves T for ben until 200; checkout(r4,cy,T,150) -> None (not her turn); at now=200 ben's reservation has expired, so queue_position(ben,T,200)=0 and cy is reserved until 300; checkout(r5,cy,T,250) succeeds with due 5250.",
+  "followups": [
+   "A title gets extra copies mid-queue. How do reservations fan out fairly?",
+   "Users game holds with multiple accounts. What signals and limits would you add?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-469",
+  "company": "amazon",
+  "title": "Warehouse picker assignment with capacity and deadlines",
+  "role": "Software Development Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement `PickerDispatch(per_item_seconds)` for a fulfilment centre. API: `add_picker(picker_id, zone, capacity_items, shift_end)`, `submit_task(request_id, task_id, zone, items, priority, deadline, now) -> bool`, `assign(now, travel) -> list[(task_id, picker_id)]`, `complete(task_id, now) -> bool`, and `cancel_task(task_id, now) -> bool`. `travel` maps (from_zone, to_zone) to seconds; a missing pair means unreachable. A picker may carry several assigned tasks at once provided the sum of their items <= capacity_items. `assign` considers queued tasks in order (priority descending, deadline ascending, submission order ascending) and for each task picks, among pickers with enough remaining capacity, the one minimising (estimated_finish, current_load_items, picker_id), where estimated_finish = now + travel[(picker_zone, task_zone)] + items * per_item_seconds. A picker is eligible only if estimated_finish <= deadline and estimated_finish <= shift_end (both inclusive). If no picker is eligible the task stays queued and assignment continues with the next task (no head-of-line blocking); assignments made earlier in the same `assign` call consume capacity for later tasks. Submitting an existing task_id returns False; replaying the same request_id with identical arguments returns the original result. `complete` frees the task's items from its picker and is idempotent for known tasks (repeat True); completing a queued-but-unassigned task returns False. `cancel_task` removes a queued or assigned task, freeing capacity if assigned, and is likewise idempotent. A picker's zone never changes. Give complexity for T queued tasks and P pickers. Spec pins: add_picker on an existing picker_id returns False and changes nothing. submit_task returns False for items <= 0 or priority not an integer; a failed submit does not consume its request_id, and replaying a successful request_id with different arguments returns False. Task ids are never reusable, even after completion/cancellation. complete on a cancelled/queued/unknown task returns False (repeat complete of a completed task True); cancel_task on a completed/unknown task returns False (repeat cancel of a cancelled task True). A missing travel pair means unreachable even within the same zone. assign returns pairs in task-consideration order. Note estimated_finish does not include work already assigned to the picker beyond the capacity check — that is the specified model.",
+  "hints": [
+   "Sort the queue once per assign call; capacity and load mutate as you place tasks, so eligibility is re-evaluated per task.",
+   "Estimated finish, not travel alone, is the ranking key — a nearby but loaded picker may finish later; load is only the tie-break.",
+   "Keep per-picker load counters and a task record with state queued/assigned/done/cancelled so complete/cancel adjust counters exactly once."
+  ],
+  "editorial": "Data structures: dict picker -> {zone, capacity, load, shift_end}; dict task -> record with state and assignee; submission sequence counter; request ledger. Invariants: picker load equals sum of items of its assigned tasks and never exceeds capacity; a task is assigned to at most one picker; done/cancelled tasks hold no capacity. Complexity: sorting O(T log T) plus O(T*P) eligibility scanning; note that indexing pickers by zone prunes unreachable ones, and a heap does not directly work because the key depends on the task's zone and deadline. Boundaries: finish exactly at deadline or shift_end is allowed; items exactly filling remaining capacity is allowed. Mini example: per_item=10; pickers p1 zone A cap 10 shift_end 10000, p2 zone B cap 10 shift_end 10000; travel A->A=0, B->A=300. Tasks t1 zone A items 6 prio 1 deadline 1000, t2 zone A items 6 prio 2 deadline 1000, both submitted at 0. assign(0): t2 first (higher priority): p1 finish=60, p2 finish=360, so t2->p1 (load 6). t1: p1 has 4 capacity left < 6, so t1->p2 with finish 360 <= 1000. Result [(t2,p1),(t1,p2)]. complete(t2,100) drops p1 load to 0; a repeat complete(t2,101) still returns True and changes nothing.",
+  "followups": [
+   "Pickers move: after completing a task a picker is in that task's zone. What breaks in your estimates?",
+   "Priorities starve low-priority tasks forever. Design aging that keeps deadlines feasible."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-470",
+  "company": "amazon",
+  "title": "Delivery-locker reservations with size fit and expiry",
+  "role": "Software Development Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement `LockerBank(lockers, hold_seconds, pickup_window, max_active_per_user)` where `lockers` maps locker_id to size \"S\", \"M\", or \"L\" (S < M < L). API: `reserve(request_id, user_id, size, now) -> reservation_id or None`, `mark_deposited(reservation_id, now) -> bool`, `collect(reservation_id, now) -> bool`, `cancel(reservation_id, now) -> bool`, and `free_count(size, now) -> int`. Reserving picks the smallest sufficient free locker (exact size preferred, then larger), tie-broken by locker_id ascending, and holds it until now + hold_seconds; at now >= that expiry a not-yet-deposited reservation lapses and the locker becomes free. `mark_deposited` succeeds only while the reservation is live and not yet deposited, and sets a pickup deadline of now + pickup_window; if that deadline passes uncollected the parcel is overdue but the locker stays occupied (and still counts against the user's quota) until collected. `collect` frees the locker and is idempotent (repeat True; unknown id False; collecting before deposit returns False). `cancel` frees a live, not-yet-deposited reservation and is idempotent in the same way. A user may have at most max_active_per_user active reservations (reserved, deposited, or overdue); exceeding it returns None. Reservation ids are \"r1\", \"r2\", ... for successes only. Replaying `reserve` with the same request_id and identical arguments returns the original reservation_id even if it has since expired, without reserving again; same request_id with different arguments returns None. Every method first applies expirations as of its `now`. State complexity and invariants. Spec pins: free_count(size, now) counts free lockers of exactly that size. mark_deposited repeat returns False. cancel returns True only for a live undeposited reservation or a repeat cancel of an already-cancelled one; cancel of a deposited/collected/expired/unknown reservation returns False. collect of a cancelled/expired/unknown reservation returns False. A failed reserve does not consume its request_id. State transitions are irreversible if `now` moves backwards. A deposited parcel is overdue when now >= pickup deadline, but collect remains allowed.",
+  "hints": [
+   "Keep free lockers in per-size sorted sets so smallest-sufficient is: check exact size, then the next size up.",
+   "An expiry heap of (expiry, reservation_id, version) lets each call lazily release lapsed holds; version stamps ignore stale entries after deposit/cancel.",
+   "Quota counts states, not just reservations: overdue parcels still occupy a locker and a quota slot."
+  ],
+  "editorial": "Data structures: per-size sorted set (or heap with lazy deletion) of free locker ids; dict reservation -> {user, locker, state, expiry/deadline}; expiry heap with version stamps; per-user active count; request ledger. Invariants: a locker is in exactly one of free-set or held-by-one-reservation; active count per user equals their reservations in reserved/deposited/overdue states and never exceeds the quota at creation. Reserve/collect/cancel are O(log n); expiry processing is amortised O(log n) per lapsed reservation. Boundaries: deposit at exactly the hold expiry fails (the hold lapsed at that instant); collect at exactly the pickup deadline succeeds; the parcel is overdue from that instant (spec pin) but collect is allowed any time after deposit. Mini example: lockers {L1:S, L2:M, L3:M}, hold=100, pickup=1000, quota=2. reserve(q1,u1,S,0) -> r1 in L1; reserve(q2,u1,S,0) -> r2 in L2 (smallest sufficient, L2 before L3); reserve(q3,u1,M,0) -> None (quota). mark_deposited(r1,50) True, pickup deadline 1050. At now=100 r2 lapses, so free_count(M,100)=2 (L2, L3) while free_count(S,100)=0. collect(r1,2000) -> True despite being overdue, freeing L1; collect(r1,2001) -> True again.",
+  "followups": [
+   "Lockers are spread across sites and users prefer the nearest site with a fit. Extend the ranking.",
+   "How do you prevent reservation squatting (reserve, let lapse, re-reserve) from starving others?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-471",
+  "company": "amazon",
+  "title": "Sponsored-ads auction with budgets, caps and second pricing",
+  "role": "Software Development Engineer, Ads",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement `AdAuction(slots, reserve_cents)` for sponsored placements. API: `add_campaign(campaign_id, advertiser_id, budget_cents, daily_impression_cap)`, `run_auction(request_id, auction_id, now, bids) -> list[(campaign_id, payment_cents)]`, and `spent(campaign_id) -> int`. Each bid is (campaign_id, bid_cents, quality) with quality a positive float; unknown campaigns and non-positive bids are ignored. Rank score = bid_cents * quality. Eligibility: a campaign may win only if its remaining budget >= its bid_cents (checked against the bid, not the eventual payment) and it has won fewer than daily_impression_cap auctions in the current UTC day, where day = now // 86400 and the cap resets when the day changes. Select up to `slots` winners greedily by (score desc, bid_cents desc, campaign_id asc), at most one slot per advertiser. Each winner pays second-price style: payment = min(bid_cents, max(reserve_cents + 1, floor(next_score / own_quality) + 1)), where next_score is the score of the highest-ranked eligible bid that did not win a slot because slots ran out or its advertiser already won (if none, the reserve floor applies, so payment = reserve_cents + 1). Winners are charged immediately and their daily impression count increments. Idempotency: replaying run_auction with the same auction_id returns the original result with no further charges, regardless of the bids passed the second time; request_id is accepted for symmetry but auction_id is the dedup key. Budgets never reset. Give complexity in bids B and explain your rounding choices. Spec pins: add_campaign returns False for an existing campaign_id or negative budget/cap and changes nothing; spent(unknown campaign) is 0. If a campaign bids multiple times in one auction, only its highest-ranked bid (score, then bid) is considered. A bid is eligible only if bid_cents > reserve_cents, and payment = min(bid_cents, max(reserve_cents + 1, floor(next_score / own_quality) + 1)), so the reserve is a real floor even when a low loser sets next_score. The same first eligible loser sets next_score for every winner (this is the specified simplification, not slot-by-slot pricing). Daily impression counts are stored per (campaign, day), so out-of-order `now` cannot reset a cap. slots <= 0 returns [] and is ledgered under its auction_id.",
+  "hints": [
+   "Filter eligibility before ranking, but remember ineligible bids must not set the price either.",
+   "The price-setting 'next' bid is the first eligible loser in ranked order — including one skipped only because its advertiser already won.",
+   "Store per-campaign impression counts keyed by day; a lazily reset single counter breaks if `now` moves backwards across midnight."
+  ],
+  "editorial": "Data structures: dict campaign -> {advertiser, budget, spent, cap, day, impressions}; dict auction_id -> result for idempotent replay. Invariants: spent <= budget always (eligibility required remaining >= bid >= payment); impressions_today <= cap within a day; at most one winner per advertiser per auction. Complexity O(B log B) for the sort, O(B) selection. Boundaries: remaining budget exactly equal to bid is eligible; the impression that reaches the cap is allowed, the next is not; an auction at now exactly on a day boundary belongs to the new day. Rounding: floor(...) + 1 makes the winner pay the smallest whole cent that still beats the next score; cap at bid handles quality > 1 cases where the formula could exceed the bid. Mini example: slots=1, reserve=10; campaigns c1 (adv A, budget 10000, cap 100), c2 (adv B, budget 10000, cap 100). Bids: c1 bid 200 quality 1.0 (score 200), c2 bid 150 quality 1.2 (score 180). c1 wins, pays floor(180/1.0)+1 = 181. Replaying the same auction_id returns [(c1,181)] and spent(c1) stays 181. If c2's advertiser were also A, c2 would still set the price as first eligible loser even though it could never win alongside c1. Store impression counts per (campaign, day) rather than a lazily reset counter, so out-of-order `now` across midnight cannot reset a cap.",
+  "followups": [
+   "Quality scores are re-estimated hourly and can change between bid and charge. What do you snapshot?",
+   "Advertisers split one campaign into many to dodge the per-advertiser slot limit. How do you detect it?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "amazon-472",
+  "company": "amazon",
+  "title": "Yard trailer parking with check-in forfeiture",
+  "role": "Software Development Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement `YardParking(slots, max_dwell_seconds, early_grace, late_grace)` where `slots` maps slot_id to max trailer length. API: `reserve(request_id, truck_id, length, start, end, now) -> reservation_id or None`, `check_in(reservation_id, now) -> bool`, `check_out(reservation_id, now) -> bool`, `cancel(reservation_id, now) -> bool`, and `available(length, start, end, now) -> list[slot_id]`. Reservations occupy half-open [start, end); reject when end <= start, end - start > max_dwell_seconds, start < now, no slot fits the length, or the truck already has a reservation overlapping [start, end) (one truck, one place at a time). Choose the smallest sufficient slot that is free for the whole interval, tie-broken by slot_id. `check_in` succeeds only for a live reservation with start - early_grace <= now <= start + late_grace (both inclusive); checking in twice returns True. If now > start + late_grace and the truck never checked in, the reservation is forfeited: the slot is freed from that moment (the remaining interval can be re-booked) and check_in returns False. `check_out` after check-in frees the slot immediately, truncating the reservation so the tail interval becomes bookable; it is idempotent. `cancel` before start frees the slot; cancelling at or after start without check-in counts as a no-show forfeiture and returns False; repeat cancel of an already-cancelled reservation returns True. reserve is idempotent per request_id with identical arguments. `available` lists fitting slots free for [start, end), sorted by (slot length, slot_id), applying forfeitures as of now first. State complexity and how you represent truncated/forfeited intervals. Spec pins: check_out returns True only after check-in (repeat check-out True; check-out before check-in or unknown False). cancel of a checked-in reservation returns False (use check_out), including an early check-in before start. Repeat cancel after a no-show forfeiture returns False (the strike stands); repeat cancel of a cancelled reservation returns True. check_in after cancel/check-out/forfeiture returns False; check_in before the early window returns False and leaves the reservation live. Replaying a successful reserve after cancellation/forfeiture returns the original reservation_id without rebooking; a failed reserve does not consume its request_id. available with end <= start or length <= 0 returns []. Once forfeiture is observed, the reservation no longer blocks any interval.",
+  "hints": [
+   "A reservation's effective interval shrinks on early check-out or forfeiture; store effective_end separately from booked end.",
+   "Per-slot sorted interval lists with neighbour checks handle overlap; smallest-sufficient scans slots in length order.",
+   "Forfeiture is lazy: when any call arrives with now past start + late_grace, an unchecked reservation stops blocking."
+  ],
+  "editorial": "Data structures: slots sorted by (length, slot_id); per-slot sorted list of (start, effective_end, reservation_id); dict reservation -> record with state booked/checked_in/done/cancelled/forfeited; per-truck interval list for the one-place rule; request ledger. Invariants: effective intervals on a slot never overlap; effective_end <= booked end, with equality until check-out/forfeiture truncates it; a truck's live reservations never overlap. Reserve is O(S log n) over S slots in the worst case (length order prunes too-small slots); overlap checks are bisect neighbour checks. Boundaries: check-in at exactly start - early_grace or start + late_grace succeeds; dwell exactly max_dwell_seconds is allowed; touching reservations [a,b) and [b,c) coexist. Mini example: slots {P1:10, P2:20}, max_dwell=10000, early=100, late=200. reserve(q1,truck1,8,1000,2000,0) -> r1 in P1 (smallest fit). reserve(q2,truck2,8,1500,2500,0) -> r2 in P2 (P1 busy). check_in(r1,900) -> True (exactly early bound). check_out(r1,1600) truncates P1, so reserve(q3,truck3,8,1600,2000,1600) fits P1. If instead truck2 never arrives, at now=1201 r2 is forfeited and P2's [1500,2500) tail becomes bookable from 1201 onward.",
+  "followups": [
+   "Trailers sometimes overstay past end. Design overstay handling that does not cascade into chaos.",
+   "Slots have features (reefer plugs, shade). Extend smallest-sufficient to multi-attribute fit."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "netflix-473",
+  "company": "netflix",
+  "title": "Continue-watching ranking from cross-device watch history",
+  "role": "Software Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement `WatchHistory(finish_fraction=0.95, finish_remaining_seconds=60, stale_seconds=90*86400)`. API: `record(request_id, user_id, title_id, position, duration, ts) -> bool`, `continue_watching(user_id, now, limit) -> list[title_id]`, and `remove(user_id, title_id) -> bool`. Events arrive from many devices and may be out of order: an event with ts earlier than the stored last_ts for that (user, title) is ignored (return False); an event with ts equal to last_ts keeps the larger position; duration must be > 0 and 0 <= position <= duration, else reject. Replaying the same request_id with identical arguments returns True without changing state. A title is finished when position/duration >= finish_fraction or duration - position <= finish_remaining_seconds; finished titles leave the row but are remembered with their finish ts, and a later event (ts greater than finish ts) with position/duration < 0.10 starts a fresh watch, while a later event at higher progress is treated as a stray sync and ignored. `continue_watching` considers unfinished titles with progress >= 0.02 or position >= 120 seconds, excludes titles whose age now - last_ts > stale_seconds (exactly stale_seconds is kept), and ranks by score = exp(-age_hours/72) + 0.25 * progress descending, tie-broken by last_ts descending then title_id ascending, returning at most limit titles. `remove` deletes the row entry (but not the finished record) and returns whether an entry existed. State complexity per operation and how you avoid rescanning a user's whole history on every record. Spec pins: at equal ts, the event with the larger position wins as a whole record (position and duration); equal position keeps the stored record. A restart event (progress < 0.10 after finishing) that also satisfies the finished rule for a very short title finishes again immediately. Ignored stray-sync events do not update last_ts. remove on a finished title returns False; remove on an unfinished title returns True and retains a last_ts tombstone, so older/equal-ts events stay ignored and only a strictly later event recreates the entry. Only successful records are ledgered by request_id; the same request_id with different arguments returns False. continue_watching excludes titles with last_ts > now and returns [] for limit <= 0.",
+  "hints": [
+   "One record per (user, title): latest ts wins, so cross-device dedup is just an upsert with a ts guard.",
+   "Finished is a state, not a deletion — you need finish_ts to distinguish a rewatch restart from a late sync event.",
+   "Ranking needs a sort of the user's unfinished titles; bound it with a heap of size limit when history is large."
+  ],
+  "editorial": "Data structures: dict (user,title) -> {position, duration, last_ts, finished_ts or None}; per-user dict of titles; request ledger. Invariants: at most one entry per (user,title); last_ts never decreases; finished entries never appear in the row. Record is O(1); continue_watching filters and scores the user's entries O(H log limit) with a bounded heap for H history entries — precomputing scores is impossible since decay depends on now. Boundaries: progress exactly 0.95 finishes; remaining exactly 60s finishes; age exactly stale_seconds is kept; an event at ts == finish_ts does not restart (needs strictly later). Mini example: record(r1,u,T1,1800,3600,1000) progress 0.5; record(r2,u,T2,2700,3600,1000) progress 0.75; record(r3,u,T1,900,3600,900) ignored (older ts). At now=1000 both ages are 0, scores T1=1+0.125=1.125, T2=1+0.1875=1.1875, so continue_watching(u,1000,10)=[T2,T1]. record(r4,u,T2,3500,3600,2000): remaining 100 > 60 but fraction 0.972 >= 0.95, so T2 finishes and the row becomes [T1]. record(r5,u,T2,100,3600,3000) restarts T2 at progress 0.028, back in the row.",
+  "followups": [
+   "Profiles share an account and kids' titles must not leak into the adult row. Where does profile scoping live?",
+   "Score parameters are tuned by experiment. How do you version ranking without breaking in-flight sessions?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "netflix-474",
+  "company": "netflix",
+  "title": "Offline download quota across account and devices",
+  "role": "Software Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 50,
+  "prompt": "Implement `DownloadManager(account_limit, device_limit, device_bytes, expiry_seconds, max_devices_per_title)`. API: `download(request_id, account_id, device_id, title_id, size_bytes, now) -> download_id or None`, `renew(download_id, now) -> bool`, `delete(download_id, now) -> bool`, and `active(account_id, now) -> list[download_id]`. A download is active on [created, created + expiry_seconds); at now >= expiry it is inactive and frees all quota it held. Downloading the same title on the same device while active returns the existing download_id (no double quota); the same title on another device is a separate download but a title may be active on at most max_devices_per_title devices per account. Quotas, all checked against active downloads only: at most account_limit per account, at most device_limit per device, and sum of size_bytes per device <= device_bytes. Reject with None if any quota would be exceeded or size_bytes <= 0. `renew` succeeds only while the download is still active (now < expiry) and sets expiry = now + expiry_seconds; renewing an expired or unknown download returns False. `delete` frees quota immediately and is idempotent (repeat True, unknown False). Replaying `download` with the same request_id and identical arguments returns the original download_id even if it has since expired or been deleted, without re-downloading. `active` returns the account's active download ids sorted by (expiry, title_id, device_id), applying expirations as of now first. Download ids are \"d1\", \"d2\", ... for new downloads only. State invariants and complexity, including how expiry is processed without a background timer. Spec pins: device quotas are keyed by device_id alone (device ids are globally unique). Downloading an already-active (account, device, title) returns the existing id even if size_bytes differs, and ledgers the new request_id to that id. A failed download does not consume its request_id. delete returns True for any known download_id (active, expired or already deleted) and False only for unknown ids. Expiry is irreversible if `now` moves backwards. active ties break by download_id after (expiry, title_id, device_id).",
+  "hints": [
+   "Counters (account, device, device bytes, title-device count) must mirror the active set; adjust them in one place on create/expire/delete.",
+   "An expiry heap with version stamps handles lazy expiry and renewals: stale heap entries are skipped by version mismatch.",
+   "Same title + same device is a natural idempotency key separate from request_id replay."
+  ],
+  "editorial": "Data structures: dict download_id -> record {account, device, title, size, expiry, state, version}; index (account,device,title) -> download_id for active downloads; counters per account, per device (count and bytes), per (account,title) device count; expiry heap (expiry, download_id, version); request ledger. Invariants: counters equal aggregates over active downloads; an expired/deleted download holds no quota and is absent from the index. All operations O(log n) amortised; active() is O(k log k) for k returned. Boundaries: at now == expiry the download is gone, so renew at exactly expiry fails and a fresh download of the same title creates a new id; filling device_bytes exactly is allowed. Mini example: account_limit=3, device_limit=2, device_bytes=1000, expiry=100, max_devices_per_title=2. download(q1,acc,phone,T1,400,0) -> d1; download(q2,acc,phone,T1,400,10) -> d1 again; download(q3,acc,tablet,T1,400,10) -> d2; download(q4,acc,phone,T2,700,10) -> None (phone bytes 400+700 > 1000); download(q5,acc,phone,T2,600,10) -> d3 (bytes exactly 1000, account now 3). At now=100 d1 expires (created 0), so active(acc,100) = [d2, d3] sorted by expiry 110, 110 then title.",
+  "followups": [
+   "Licences can be revoked by the studio mid-download. How does revocation interact with quota and renewals?",
+   "A device is lost and replaced. Design quota transfer without letting users exceed limits during the move."
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "netflix-475",
+  "company": "netflix",
+  "title": "Recommendation slate with dedup, caps and cooldown",
+  "role": "ML Engineer, Recommendations",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement `SlateBuilder(slate_size, max_per_genre, max_per_franchise, cooldown_seconds)`. API: `build(request_id, user_id, now, candidates) -> list[title_id]` and `mark_seen(user_id, title_id)`. Each candidate is a dict with title_id, score (float), genre, franchise (may be None), release_ts, and expires_ts (may be None). Filtering: drop candidates the user has seen, with release_ts > now, with expires_ts is not None and expires_ts <= now, and titles shown to this user in a previous slate with now - shown_ts < cooldown_seconds (exactly cooldown_seconds ago is allowed again). Dedup repeated title_ids keeping the highest score (tie: earliest expires_ts, treating None as infinity). Selection is greedy by (score desc, title_id asc) in three passes: pass 1 enforces both genre and franchise caps (franchise None is uncapped); if the slate is not full, pass 2 relaxes the genre cap only; pass 3 relaxes the franchise cap too. Within each pass, candidates are considered in the same ranked order and skipped if already selected or violating that pass's caps. Building a slate records shown_ts = now for every selected title. Idempotency: replaying build with the same request_id and identical arguments returns the cached slate without refreshing shown_ts; the same request_id with different arguments returns the cached slate as well but must not record impressions. `mark_seen` is idempotent. State complexity in candidates C and explain why greedy passes beat a single sort with caps. Spec pins: the request ledger is keyed by (user_id, request_id), so another user reusing a request_id gets their own slate. Filtering (seen/release/expiry/cooldown) happens before dedup, so a live lower-scored copy of a title survives an expired higher-scored copy; dedup ties beyond score/expires keep the earliest candidate in the input list. Pass 3 relaxes both caps. Candidates with non-finite scores are dropped. mark_seen returns None.",
+  "hints": [
+   "Dedup before ranking: one entry per title, keeping the best-scoring copy, or caps get double-counted.",
+   "Three passes over one ranked list is O(C) after the sort; each pass only adds, never removes.",
+   "Cooldown and seen are per-user state consulted at filter time; shown_ts updates only on a fresh build."
+  ],
+  "editorial": "Data structures: per-user seen set and shown_ts dict; request ledger mapping request_id -> (payload fingerprint, slate). Build: filter O(C), dedup via dict O(C), sort O(C log C), three greedy passes O(C) with genre/franchise counters. Invariants: slate has distinct titles; pass-1 selections respect both caps, and caps are only ever relaxed in the documented order, so a genre-cap violation in the final slate means pass 1 could not fill the slate without one (franchise caps may still have excluded genre-legal candidates in pass 1); shown_ts is written exactly once per fresh build. Boundaries: expires_ts == now is already gone; release_ts == now is available; shown exactly cooldown_seconds ago is eligible again. Why passes: a single capped greedy pass can leave slots empty while eligible-but-capped titles exist; relaxing in stages fills the slate while violating the least important constraint first. Mini example: slate_size=3, max_per_genre=1, max_per_franchise=1, cooldown=1000. Candidates at now=5000: A score 9 genre drama franchise F1, B score 8 drama F2, C score 7 comedy F1, D score 6 comedy None. Pass 1 picks A (drama,F1), skips B (genre), skips C (franchise and genre free but F1 capped), picks D -> [A,D]. Pass 2 (genre relaxed, franchise enforced) picks B -> [A,D,B]. A second fresh build at now=5500 excludes A, B, D (cooldown) and returns [C] only.",
+  "followups": [
+   "Scores come from several models on different scales. Where does calibration belong in this pipeline?",
+   "You must guarantee one title from a promoted collection without tanking relevance. How do you slot it in?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "netflix-476",
+  "company": "netflix",
+  "title": "Edge CDN cache with TTL and LFU eviction",
+  "role": "Software Engineer, Open Connect",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement `EdgeCache(capacity_bytes, ttl_seconds)`. API: `put(request_id, key, size_bytes, now) -> bool`, `get(key, now) -> bool` (True on hit), `delete(key, now) -> bool`, and `stats() -> (hits, misses, bytes_used, entries)`. An entry stored at t is live on [t, t + ttl_seconds); a get at now >= t + ttl_seconds is a miss and removes the entry. `put` of a new key evicts other entries until the new entry fits within capacity_bytes; eviction order is least-frequently-used first: lowest access_count, then oldest last_access, then key ascending. access_count starts at 0 on put and increments on each get hit; last_access updates on put and on hits. Putting an existing live key updates its size (evicting others if it grew), resets its TTL from now, keeps its access_count, and counts as an access for last_access. A put with size_bytes > capacity_bytes or size_bytes <= 0 returns False and changes nothing (including not evicting). Replaying put with the same request_id and identical arguments returns the original result without resetting TTL or counts. `delete` returns True if a live entry was removed, False otherwise, and is safe to repeat. Expired entries must never be returned by get and must not count in stats bytes/entries after any operation at or past their expiry; eviction should prefer removing expired entries before live ones regardless of frequency. State complexity per operation and your data-structure choice for LFU order with updates. Spec pins: putting an existing but expired key is a fresh entry (access_count resets to 0). Replaying a request_id with different arguments returns False and changes nothing; a failed put (oversize/non-positive) is ledgered, so its replay returns False. All entries expired at `now` are swept before any eviction. Updating a live key does not increment access_count (only last_access). stats() reflects expirations as of the most recent operation's `now`, since it takes no clock.",
+  "hints": [
+   "LFU with tie-breaks is a total order on (count, last_access, key); a lazy heap with version stamps gives eviction candidates in order.",
+   "Expiry is checked on access and swept before eviction, so dead entries never push out live ones.",
+   "Updating an existing key is a size delta problem: free the difference by evicting others, never the key itself."
+  ],
+  "editorial": "Data structures: dict key -> {size, stored_ts, count, last_access, version}; lazy heap of (count, last_access, key, version) pushed on every access/update; expiry heap (expiry, key, version); bytes_used counter; request ledger. Invariants: bytes_used equals sum of live entry sizes and never exceeds capacity after a successful put; heap entries with stale versions are ignored. Put/get are O(log n) amortised (each eviction/expiry is paid once); stats is O(1) after sweeping expirations as of the last seen now — note stats takes no now, so it reflects the most recent operation's clock. Boundaries: get at exactly stored+ttl misses; an entry exactly filling capacity fits; eviction ties on count and last_access break by key so behaviour is deterministic in tests. Mini example: capacity=100, ttl=1000. put(q1,A,60,0), put(q2,B,40,0) fills 100. get(A,10) hit (A count 1), get(B,20) hit (B count 1), get(A,30) hit (A count 2). put(q3,C,50,40): need 50 free; evict B first (count 1 < A's 2) freeing 40, still short, evict A freeing 60; C stored, bytes_used=50. get(B,50) misses. If instead no gets happened, B (last_access 0, key B) vs A (0, A): A evicts first on key order.",
+  "followups": [
+   "Popularity shifts hourly; pure LFU keeps yesterday's hits forever. Add aging without O(n) sweeps.",
+   "Thousands of edge nodes must agree on eviction-ish behaviour. What consistency do you actually need?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "uber-477",
+  "company": "uber",
+  "title": "Ride dispatch assignment with requeue on driver cancel",
+  "role": "Software Engineer, Marketplace",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement `Dispatch(max_pickup_seconds)`. API: `add_driver(driver_id, zone, available_from)`, `request_ride(request_id, rider_id, pickup_zone, now, max_wait_seconds) -> ride_id or None`, `assign(now, travel) -> list[(ride_id, driver_id)]`, `driver_cancel(ride_id, now) -> bool`, `complete(ride_id, dropoff_zone, now) -> bool`, and `cancel_ride(ride_id, now) -> bool`. `travel` maps (driver_zone, pickup_zone) to ETA seconds; missing pair means unreachable. Rides queue FIFO by (request_ts, ride_id). A queued ride expires when now >= request_ts + max_wait_seconds and is dropped during assign. `assign` walks the queue in order; for each ride it picks among drivers who are idle, available_from <= now, and ETA <= max_pickup_seconds (inclusive) the best by (ETA asc, rating desc, idle_since asc, driver_id asc), where rating is supplied as the fourth add_driver argument and idle_since is when the driver last became idle. Assigned drivers leave the idle pool immediately within the same call. A rider may have only one active (queued or assigned) ride; a second request returns None. request_ride is idempotent per request_id with identical arguments. `driver_cancel` on an assigned ride returns the rider to the queue with their original request_ts (priority preserved, expiry still measured from the original request) and marks the driver offline (never assignable again); it returns False for queued/unknown rides. `complete` makes the driver idle in dropoff_zone with idle_since = now and available_from = now. `cancel_ride` removes a queued ride, or frees the driver (idle in their current zone) if assigned; repeat cancels return True, unknown False. Ride ids are \"r1\", \"r2\", ... State complexity for Q queued rides and D drivers and discuss greedy versus optimal matching. Spec pins: add_driver(driver_id, zone, available_from, rating) with rating required; re-adding an existing driver returns False. A driver's initial idle_since is available_from. max_wait_seconds <= 0 rejects the request (None). Queued-ride expiry is processed at the start of assign and request_ride. driver_cancel when the ride has already passed its expiry drops the ride (driver still goes offline, returns True). complete returns True only for an assigned ride or a repeat complete of a done ride; cancel_ride on a done/expired ride returns False. Cancelling an assigned ride idles the driver in their pre-assignment zone with idle_since = available_from = now. Queue order ties break by numeric ride sequence, not lexical ride_id (r2 before r10). A failed request_ride does not consume its request_id; replaying a successful one after the ride ends returns the original ride_id.",
+  "hints": [
+   "Greedy per-ride in FIFO order is the spec; optimal bipartite matching is a follow-up, not a silent upgrade.",
+   "Requeue preserves original request_ts, so expiry and fairness both anchor to the first request, not the cancel time.",
+   "Bucket idle drivers by zone so ETA lookups only scan reachable zones."
+  ],
+  "editorial": "Data structures: ride dict with state queued/assigned/done/cancelled/expired and original request_ts; queue ordered by (request_ts, ride_id); driver dict {zone, available_from, rating, idle_since, state idle/assigned/offline}; active-ride-per-rider index; request ledger. Invariants: a driver has at most one assigned ride; a rider has at most one active ride; offline drivers are never assigned. Assign is O(Q*D) naively, pruned by zone buckets; expiry is checked as rides are visited. Boundaries: ETA exactly max_pickup_seconds is assignable; a ride at exactly request_ts + max_wait is expired; available_from == now is idle. Greedy FIFO favours waiting riders and is explainable, but can strand a later rider whose only driver was taken by an earlier rider with alternatives — name that trade-off. Mini example: max_pickup=600; drivers d1 zone A rating 4.9 idle since 0, d2 zone B rating 5.0 idle since 0, both available_from 0; travel A->A=120, B->A=300. request_ride(q1,rider1,A,0,900) -> r1; request_ride(q2,rider2,A,10,900) -> r2. assign(20): r1 takes d1 (ETA 120 beats 300 despite lower rating), r2 takes d2 -> [(r1,d1),(r2,d2)]. driver_cancel(r1,100) requeues r1 with request_ts 0 and takes d1 offline; complete(r2,A,400) idles d2 in A; assign(400) gives r1->d2 with ETA 120, provided 400 < 0+900.",
+  "followups": [
+   "Batching window: holding rides 5 seconds to optimise matching. What do you gain and who pays?",
+   "Drivers cherry-pick by cancelling long pickups. What state do you track to discourage it?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "uber-478",
+  "company": "uber",
+  "title": "Surge pricing state with sliding window and smoothing",
+  "role": "ML Engineer, Marketplace",
+  "topic": "Coding systems",
+  "difficulty": "Hard",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 60,
+  "prompt": "Implement `SurgeEngine(window_seconds, update_interval=60, max_step=0.3, cap=3.0)`. API: `record_demand(request_id, zone, ts) -> bool`, `driver_online(driver_id, zone, ts)`, `driver_offline(driver_id, ts)`, `heartbeat(driver_id, zone, ts)`, and `multiplier(zone, now) -> float`. Demand counts distinct request_ids with ts in the half-open window (now - window_seconds, now]: an event exactly window_seconds old is excluded, one at exactly now is included; duplicate request_ids are ignored (return False), and events arriving with ts in the future relative to a later query are simply not counted until now reaches them. Supply counts drivers currently online in the zone whose last heartbeat (or online time) is within (now - window_seconds, now]; a driver who heartbeats in a new zone moves there; offline drivers never count; going online twice without offline is a no-op that keeps the original online time but updates zone/heartbeat. Target multiplier from ratio = demand / max(supply, 1): ratio <= 1 -> 1.0; <= 1.5 -> 1.2; <= 2 -> 1.5; <= 3 -> 2.0; <= 5 -> 2.5; otherwise cap. If supply is 0 and demand is 0 the target is 1.0. Smoothing: each zone remembers (current_multiplier, last_update_ts), starting at 1.0. A multiplier query recomputes only if now - last_update_ts >= update_interval; when it recomputes, current moves toward target by at most max_step and last_update_ts = now; otherwise the cached value is returned. Round the returned value to 2 decimals. State complexity per operation and how demand events are pruned. Spec pins: a zone's first multiplier query always recomputes (last_update_ts starts unset) and steps from 1.0. Queries with now earlier than last_update_ts return the cached value. heartbeat only updates an online driver (unknown/offline drivers: ignored, returns False); driver_online/driver_offline/heartbeat return True when they change or refresh state. Demand dedup is global by request_id; ids are forgotten once their event is pruned, so reusing an id with a fresh timestamp after pruning counts as new. The stored multiplier is unrounded; only the returned value is rounded to 2 decimals. multiplier for an unknown zone creates its state and returns 1.0 subject to smoothing.",
+  "hints": [
+   "Demand is a sliding-window count: per-zone deque of timestamps plus a request_id set for dedup, pruned from the left.",
+   "Supply is a set with freshness: count online drivers in the zone whose heartbeat is inside the window.",
+   "Smoothing state lives per zone; queries inside update_interval are pure reads of the cached multiplier."
+  ],
+  "editorial": "Data structures: per-zone deque of demand timestamps (kept sorted by insertion; out-of-order ts within the window need insertion care — either accept and sort lazily or bucket by second), global seen request_id set, driver dict {zone, online, last_heartbeat}, per-zone supply sets, per-zone (multiplier, last_update). Invariants: demand count equals distinct request_ids in (now-window, now]; multiplier stays within [1.0, cap] and changes by at most max_step per recomputation and at most once per update_interval. Record is O(1) amortised for non-decreasing ts with pruning, but an out-of-order ts needs sorted insertion into the per-zone demand structure (O(n) list insert or a balanced tree/bucketed counts); multiplier is O(supply in zone) unless heartbeat freshness is maintained with a heap. Boundaries: event at exactly now-window excluded, at now included; ratio exactly 1.5 gives 1.2 (tiers are <=); query at exactly last_update + update_interval recomputes. Mini example: window=300. Zone Z: 10 demand events at ts=1000, 4 drivers online with heartbeats at 1000. multiplier(Z,1000): demand 10, supply 4, ratio 2.5 -> target 2.0, but smoothing from 1.0 moves at most 0.3 -> 1.3. multiplier(Z,1030) returns cached 1.3. multiplier(Z,1060) recomputes (60s elapsed): window (760,1060] still contains all events, target 2.0, current -> 1.6. At now=1300 the demand events are exactly 300 old, excluded, and heartbeats are stale, so demand=0, supply=0, target 1.0, current steps down to 1.3.",
+  "followups": [
+   "Riders wait out surge and demand collapses when it drops. How do you avoid oscillation?",
+   "Zones are hexagons; surge leaks across borders. How do neighbouring zones share state?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "uber-479",
+  "company": "uber",
+  "title": "Airport curb pickup slots with no-show strikes",
+  "role": "Software Engineer",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement `PickupCurb(slots, early_grace, late_grace, strike_limit=3, strike_window=7*86400, ban_seconds=86400)` where `slots` is a list of slot_ids. API: `reserve(request_id, driver_id, start, end, now) -> reservation_id or None`, `check_in(reservation_id, now) -> bool`, `depart(reservation_id, now) -> bool`, `cancel(reservation_id, now) -> bool`, and `is_banned(driver_id, now) -> bool`. Reservations occupy half-open [start, end) on one slot; choose the free slot with smallest slot_id. Reject when end <= start, start < now, no slot is free for the whole interval, the driver already has a reservation overlapping [start, end), or the driver is currently banned. `check_in` succeeds when start - early_grace <= now <= start + late_grace (inclusive), repeat check-in returns True. If now > start + late_grace without check-in, the reservation is a no-show: the slot frees from that moment and the driver records a strike timestamped start + late_grace. `cancel` before start frees the slot with no strike; cancel at or after start without check-in is treated as a no-show (strike, returns False). `depart` after check-in frees the slot immediately, truncating the interval; idempotent. When a driver's strikes within (now - strike_window, now] reach strike_limit, they are banned until the strike that triggered the ban plus ban_seconds; is_banned reflects that, and banned drivers' existing future reservations are kept but they cannot make new ones. reserve is idempotent per request_id with identical arguments. Every method applies no-show processing as of its now before acting. State complexity and invariants. Spec pins: banned drivers may still check in to existing reservations; the ban blocks only new reserves. Cancel after check-in returns False (use depart), including early check-in before start. depart before check-in or unknown returns False; repeat depart returns True. check_in after cancel/depart/no-show returns False. Replaying a successful reserve after no-show/cancel returns the original reservation_id without a new strike; a failed reserve does not consume its request_id. Each strike that brings the in-window count to at least strike_limit sets ban_until = max(ban_until, strike_ts + ban_seconds), so a later strike after a ban expires can re-ban. No-show processing uses strike_ts = start + late_grace even when first observed much later, so a ban may already have expired by the observing call.",
+  "hints": [
+   "Strikes are a sliding window over timestamps: a per-driver deque pruned to (now - strike_window, now].",
+   "No-show processing is lazy and must run before availability checks, or dead reservations block slots.",
+   "Ban expiry is derived from the triggering strike, so store ban_until explicitly when the limit is hit."
+  ],
+  "editorial": "Data structures: per-slot sorted interval lists with effective_end for truncation/forfeiture; reservation dict with state; per-driver interval list, strike deque, ban_until; request ledger. Invariants: effective intervals per slot never overlap; a strike is recorded exactly once per no-show reservation (state transition guards it); ban_until is set only when the in-window strike count reaches the limit. Reserve scans slots O(S log n); strike checks are amortised O(1) with deque pruning. Boundaries: check-in at exactly start + late_grace succeeds, one second later is a no-show; a strike exactly strike_window old falls out of the window; ban lifts at now == ban_until. Mini example: slots [S1], early=60, late=120. reserve(q1,d1,1000,1600,0) -> r1 on S1; reserve(q2,d2,1200,1800,0) -> None (slot busy). check_in(r1,940) -> True (exactly early bound); depart(r1,1300) frees S1 early, so reserve(q3,d2,1300,1800,1300) succeeds. Separately, if d1 no-shows three reservations with strike times 1120, 200000, 400000 (all within 7 days), the third strike bans d1 until 400000 + 86400; reserve attempts before that return None, at exactly ban_until they succeed again.",
+  "followups": [
+   "Flights land late and windows shift. How do you re-time reservations without breaking slot invariants?",
+   "Fleets reserve in bulk under many driver ids. How do you keep the strike system meaningful?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
+ },
+ {
+  "id": "uber-480",
+  "company": "uber",
+  "title": "Driver quest progress with late-trip grace and one-time reward",
+  "role": "Software Engineer, Incentives",
+  "topic": "Coding systems",
+  "difficulty": "Medium",
+  "type": "ML coding",
+  "recency": "2025–2026",
+  "minutes": 55,
+  "prompt": "Implement `QuestEngine(grace_seconds=86400)`. API: `create_quest(quest_id, target_trips, start, end, reward_cents, min_rating=3)`, `enroll(request_id, driver_id, quest_id, now) -> bool`, `record_trip(request_id, trip_id, driver_id, completed_ts, rating, now) -> bool`, `progress(driver_id, quest_id, now) -> (count, target, status)`, and `claim_reward(driver_id, quest_id, now) -> (amount_cents, already_claimed)`. A quest window is [start, end): trips completed exactly at start count, exactly at end do not. Enrollment is allowed only while start <= now < end, once per driver per quest; re-enrolling returns True without resetting progress, and enroll is idempotent per request_id. `record_trip` counts a trip toward every quest the driver is enrolled in whose window contains completed_ts, provided rating >= that quest's min_rating and the trip is recorded by end + grace_seconds (now <= end + grace_seconds, inclusive); later recordings are ignored for that quest. trip_id is globally unique: recording the same trip_id again returns False and never double-counts, even with different arguments. Trips completed before enrollment still count if inside the window (enrollment is not retroactively disqualifying) — but only trips recorded after enrollment are evaluated, so state that clearly. Status is \"active\" before completion, \"completed\" once count >= target_trips (completion moment is the `now` of the recording that reached the target), and \"expired\" when now > end + grace_seconds without completion; progress for a non-enrolled driver returns (0, target, \"not_enrolled\"). `claim_reward` pays reward_cents exactly once: first claim after completion returns (reward_cents, False), repeats return (reward_cents, True), and claims before completion return (0, False). State complexity and invariants. Spec pins: create_quest returns False for a duplicate quest_id, target_trips <= 0, end <= start, or reward_cents < 0. Re-enrolling an already-enrolled driver returns True even after the window ends. record_trip returns True for a first-seen trip_id whether or not it counted toward any quest, and False only for a duplicate trip_id or an invalid rating (ratings are 1..5; an invalid rating does not consume the trip_id); its request_id is not a dedup key. progress for an unknown quest returns (0, 0, \"not_enrolled\"); claim_reward for unknown/not-enrolled returns (0, False). A completed quest stays \"completed\" after end + grace and its reward remains claimable. Count may exceed target_trips.",
+  "hints": [
+   "Trip dedup is global by trip_id, but counting is per (driver, quest): one trip can advance several quests.",
+   "Completion is an event at record time, not completed_ts — late-recorded trips complete the quest when they arrive.",
+   "Keep per-enrollment count and claimed flag; status is derived from count, now, and window plus grace."
+  ],
+  "editorial": "Data structures: quest dict; enrollment dict (driver, quest) -> {count, completed_at, claimed}; global seen trip_id set; per-driver enrollment list so record_trip only scans that driver's quests; request ledger for enroll. Invariants: count equals distinct counted trip_ids for that enrollment; reward is paid at most once (claimed flag flips atomically with the first successful claim); a trip_id is processed at most once globally. record_trip is O(quests enrolled by driver); progress/claim O(1). Boundaries: completed_ts == start counts, == end does not; rating exactly min_rating counts; recording at exactly end + grace_seconds counts, one second later does not; status flips to expired only after end + grace, so late trips can still complete during grace. Mini example: quest Q target 3, window [1000, 2000), reward 5000, min_rating 3, grace 86400. enroll(q1,d1,Q,1000) True. record_trip(t1,trip1,d1,1000,5,1100) counts (at start); record_trip(t2,trip2,d1,1500,2,1600) does not (rating); record_trip(t3,trip3,d1,1999,4,5000) counts (recorded late but within grace); record_trip(t4,trip1,d1,1000,5,5100) False (duplicate trip). progress -> (2,3,\"active\"). record_trip(t5,trip4,d1,1800,5,5200) reaches 3 -> completed at 5200; claim_reward -> (5000, False), again -> (5000, True).",
+  "followups": [
+   "Quests overlap and a trip counting everywhere feels too generous. Design exclusivity rules.",
+   "Fraudulent trips are voided days later, after reward claim. How do you claw back fairly?"
+  ],
+  "frequency": "Reported pattern",
+  "confidence": "Medium"
  }
 ];
