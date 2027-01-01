@@ -22,8 +22,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: site.handle,
-    creator: site.handle,
     title: `Sign up · ${site.name}`,
     description,
     images: [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }],

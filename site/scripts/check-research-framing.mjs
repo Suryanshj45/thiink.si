@@ -5,6 +5,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const must = [
   ["src/content/site.ts", "research company working on the problems of the superintelligence era"],
   ["src/content/site.ts", "https://www.linkedin.com/company/thiink-si/"],
+  ["src/content/site.ts", "https://www.instagram.com/thiink.si/"],
   ["src/components/Hero.tsx", "research company working on the problems of the superintelligence"],
   ["src/components/Hero.tsx", "Arena is how we build the community"],
   ["src/components/Footer.tsx", "research company working on the problems of the superintelligence era"],
@@ -20,5 +21,8 @@ for (const p of surfaces) {
   for (const banned of ["e-learning", "elearning", "online courses", "codeforces for ml"])
     if (t.includes(banned)) { console.error(`BANNED ${p}: ${banned}`); fail++; }
 }
+// Only LinkedIn + Instagram @thiink.si are official socials.
+for (const banned of ["tiktok.com", "youtube.com", "x.com/", "instagram.com/thiinksi"])
+  if (read("src/content/site.ts").toLowerCase().includes(banned)) { console.error(`BANNED social: ${banned}`); fail++; }
 if (fail) process.exit(1);
 console.log("research-framing guard ok");
