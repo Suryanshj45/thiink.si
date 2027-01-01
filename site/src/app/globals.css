@@ -916,3 +916,55 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
   .company-arrow, .page-btn { transition: none; }
   .group:hover .company-arrow, .page-btn:hover { transform: none; }
 }
+
+/* Companies premium polish (PR31 v2): loop visual, beat, cards,
+   explorer density, practice ring. Same tokens, calmer work surface. */
+.loop-hero-band { margin-top: 2.75rem; display: flex; justify-content: center; }
+.loop-visual { width: min(620px, 92vw); text-align: center; }
+.loop-visual-svg { width: 100%; height: auto; display: block; }
+.loop-orbit { animation: loop-breathe 7s ease-in-out infinite; }
+@keyframes loop-breathe { 0%,100% { opacity: 0.82; } 50% { opacity: 1; } }
+.loop-node-label { font-size: 17px; fill: var(--color-mist); letter-spacing: 0.02em; }
+.loop-centre { font-family: var(--font-serif), Georgia, serif; font-size: 44px; fill: var(--color-snow); }
+.loop-visual-caption { margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.25rem; font-size: 0.8125rem; color: var(--color-mist); }
+.loop-turn-n { font-family: var(--font-serif), Georgia, serif; font-style: italic; color: var(--color-human); margin-right: 0.35rem; }
+.loop-beat { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.loop-beat-em { font-style: italic; color: var(--color-fog); }
+.loop-turns { margin-top: 2.75rem; display: grid; gap: 0; border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .loop-turns { grid-template-columns: repeat(4, 1fr); } .loop-turns li + li { border-left: 1px solid var(--line); } }
+.loop-turns li { padding: 1.5rem 1.25rem 1.5rem 0; display: flex; flex-direction: column; gap: 0.35rem; }
+@media (min-width: 900px) { .loop-turns li { padding-left: 1.25rem; } .loop-turns li:first-child { padding-left: 0; } }
+.loop-turns strong { color: var(--color-snow); font-weight: 600; }
+.loop-turns li > span:last-child { color: var(--color-fog); font-size: 0.9375rem; line-height: 1.55; }
+.company-card { position: relative; overflow: clip; }
+.company-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(100deg, var(--color-human), var(--color-bloom), var(--color-machine)); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease-expo); }
+@media (hover: hover) { .company-card:hover::before { transform: scaleX(1); } }
+.company-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.company-card-index { font-family: var(--font-serif), Georgia, serif; font-style: italic; color: var(--color-faint); }
+.reveal[data-visible="true"] .company-card-wrap { animation: mount-fade 0.7s var(--ease-expo) both; animation-delay: var(--card-delay, 0ms); }
+.signal-sheet { margin-top: 1rem; border-radius: 1.5rem; padding: clamp(1.75rem, 4vw, 3rem); }
+.signal-quote { margin-block: 1rem 1.25rem; font-family: var(--font-serif), Georgia, serif; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.2; letter-spacing: -0.01em; max-width: 22ch; }
+.answer-scaffold { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; color: var(--color-mist); font-size: 0.9375rem; }
+.filter-pill { min-height: 2.75rem; padding-inline: 0.9rem; border-radius: 999px; border: 1px solid rgb(243 241 236 / 0.28); color: var(--color-snow); font-size: 0.875rem; transition: border-color 0.2s, background-color 0.2s, transform 0.35s var(--ease-expo); }
+.filter-pill:hover { border-color: rgb(243 241 236 / 0.5); background: rgb(243 241 236 / 0.05); transform: translateY(-1px); }
+.question-index { font-family: var(--font-mono), monospace; font-size: 0.75rem; color: var(--color-faint); }
+.difficulty-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--color-faint); }
+.difficulty-easy { background: var(--color-success); }
+.difficulty-medium { background: var(--color-human); }
+.difficulty-hard { background: var(--color-danger); }
+.timer-ring { position: relative; width: 84px; height: 84px; display: grid; place-items: center; flex-shrink: 0; }
+.timer-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.timer-track { fill: none; stroke: rgb(243 241 236 / 0.1); stroke-width: 3; }
+.timer-progress { fill: none; stroke: url(#loop-gradient); stroke: var(--color-human); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.hint-ladder { display: flex; gap: 0.4rem; }
+.hint-rung { width: 2rem; height: 3px; border-radius: 999px; background: rgb(243 241 236 / 0.14); transition: background-color 0.4s; }
+.hint-rung-on { background: var(--color-human); }
+@media (prefers-reduced-motion: reduce) {
+  .loop-orbit, .reveal[data-visible="true"] .company-card-wrap { animation: none; }
+  .company-card::before, .filter-pill, .timer-progress, .hint-rung { transition: none; }
+}
+
+.signal-facts { display: flex; flex-wrap: wrap; gap: 2.5rem; margin-block: 1.75rem; padding-top: 1.5rem; border-top: 1px solid rgb(16 18 24 / 0.12); }
+.signal-facts p { display: flex; flex-direction: column; }
+.signal-facts strong { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: 2rem; line-height: 1.1; }
+.signal-facts span { color: #4c4f57; font-size: 0.875rem; }

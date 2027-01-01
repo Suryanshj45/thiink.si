@@ -12,8 +12,11 @@ export function Practice({q}:{q:CompanyQuestion}){
  const save=(g:string)=>{setGrade(g);try{localStorage.setItem("thiink-companies-"+q.id,g)}catch{}};
  return <div className="space-y-6">
   <div className="card flex flex-wrap items-center gap-4 p-5 sm:p-6" aria-label="Practice timer">
-   <span className="font-serif text-5xl tabular-nums text-snow" aria-live="off">{mm}:{ss}</span>
-   <span className="text-sm text-faint">mock clock · {q.minutes} min suggested</span>
+   <span className="timer-ring" role="timer" aria-label={`${mm} minutes ${ss} seconds remaining`}>
+     <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" className="timer-track"/><circle cx="42" cy="42" r="38" className="timer-progress" strokeDasharray={2*Math.PI*38} strokeDashoffset={2*Math.PI*38*(1-left/(q.minutes*60))}/></svg>
+     <span className="font-serif text-[1.65rem] tabular-nums text-snow" aria-live="off">{mm}:{ss}</span>
+   </span>
+   <span className="text-sm text-faint">mock clock · {q.minutes} min suggested{running?" · running":left<q.minutes*60?" · paused":""}</span>
    <span className="ml-auto flex gap-2">
     <button className="btn btn-primary min-h-11 px-4 text-sm" onClick={()=>setRunning(r=>!r)}>{running?"Pause":"Start mock"}</button>
     <button className="btn btn-secondary min-h-11 px-4 text-sm" onClick={()=>{setRunning(false);setLeft(q.minutes*60)}}>Reset</button>
@@ -21,6 +24,7 @@ export function Practice({q}:{q:CompanyQuestion}){
   </div>
   <section aria-label="Hints" className="space-y-3">
    {q.hints.slice(0,hints).map((h,i)=><p key={i} className="notice-in border-l-2 border-human/60 py-1 pl-5 leading-7 text-fog"><strong className="font-serif text-lg italic text-human">Hint {i+1}.</strong> {h}</p>)}
+   <span className="hint-ladder" aria-hidden="true">{q.hints.map((_,i)=><span key={i} className={i<hints?"hint-rung hint-rung-on":"hint-rung"} />)}</span>
    {hints<q.hints.length&&<button className="btn btn-secondary min-h-11 px-4 text-sm" onClick={()=>setHints(h=>h+1)}>Reveal hint {hints+1} of {q.hints.length}</button>}
   </section>
   <section aria-label="Editorial">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type React from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
@@ -7,6 +8,7 @@ import { Reveal } from "@/components/Reveal";
 import { CountUp } from "@/components/Motion";
 import { Explorer } from "@/components/companies/Explorer";
 import { CompanyMark, TrademarkDisclaimer } from "@/components/companies/CompanyMark";
+import { LoopVisual } from "@/components/companies/LoopVisual";
 import { companies, companyQuestions } from "@/content/companies";
 import { site } from "@/content/site";
 
@@ -40,6 +42,7 @@ export default function CompaniesPage() {
             <a href="#bank" className="btn btn-primary btn-shine">Open the question bank</a>
             <a href="#loops" className="btn btn-secondary">Choose your loop</a>
           </div>
+          <div className="loop-hero-band"><LoopVisual /></div>
           <nav aria-label="On this page" className="mini-toc mt-8">
             <a href="#loops">Loops</a>
             <a href="#bank">Question bank</a>
@@ -59,17 +62,27 @@ export default function CompaniesPage() {
         </Reveal>
 
         <Reveal>
+          <section aria-label="How a loop feels" className="loop-beat">
+            <p className="display-section text-snow">The interview is a loop.<br /><em className="loop-beat-em">Train each turn.</em></p>
+            <ol className="loop-turns">
+              {[["Screen","Can you think out loud?"],["ML coding","Can you build it from scratch?"],["System design","Can you ship it at scale?"],["Case","Can you decide under uncertainty?"]].map(([t,d],i)=>(
+                <li key={t}><span className="loop-turn-n">{i+1}</span><strong>{t}</strong><span>{d}</span></li>))}
+            </ol>
+          </section>
+        </Reveal>
+
+        <Reveal>
           <section id="loops" aria-labelledby="companies-grid" className="scroll-mt-28 pt-16">
             <p className="eyebrow">Sixteen loops</p>
             <h2 id="companies-grid" className="display-2 mt-3 text-snow">Choose your loop.</h2>
             <p className="lead mt-4 max-w-2xl">Each company page shows the reported loop shape, the signal interviewers screen for, a prep path and the sources behind it.</p>
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {companies.map((c) => {
+              {companies.map((c, ci) => {
                 const n = companyQuestions.filter((q) => q.company === c.slug).length;
                 return (
-                  <li key={c.slug}>
-                    <Link href={`/companies/${c.slug}/`} className="card card-hover group flex h-full flex-col p-6">
-                      <CompanyMark name={c.name} slug={c.slug} />
+                  <li key={c.slug} className="company-card-wrap" style={{ "--card-delay": `${(ci % 4) * 70}ms` } as React.CSSProperties}>
+                    <Link href={`/companies/${c.slug}/`} className="card card-hover company-card group flex h-full flex-col p-6">
+                      <span className="company-card-top"><CompanyMark name={c.name} slug={c.slug} /><span aria-hidden="true" className="company-card-index">{String(ci + 1).padStart(2, "0")}</span></span>
                       <span className="mt-2 text-xs font-semibold uppercase tracking-[0.09em] text-faint">{c.region}</span>
                       <span className="mt-4 block text-sm leading-6 text-fog">{c.focus}</span>
                       <span className="mt-auto block pt-6 text-sm font-medium text-machine">

@@ -51,6 +51,19 @@ export default async function CompanyPage({ params }: { params: Promise<{ compan
         </PageHero>
 
         <Reveal>
+          <figure className="paper paper-sheet signal-sheet">
+            <p className="eyebrow paper-eyebrow">The signal they screen for</p>
+            <blockquote className="signal-quote">{c.signal}</blockquote>
+            <div className="signal-facts">
+              <p><strong>{qs.length}</strong><span>original questions</span></p>
+              <p><strong>{c.sources.length}</strong><span>public sources</span></p>
+              <p><strong>{c.region}</strong><span>reported region</span></p>
+            </div>
+            <figcaption className="paper-muted text-sm">Reported pattern — paraphrased, team- and level-dependent.</figcaption>
+          </figure>
+        </Reveal>
+
+        <Reveal>
           <div className="editorial-blocks grid gap-10 border-t border-white/10 pt-4 lg:grid-cols-2">
             <section aria-labelledby="loop" className="py-8">
               <h2 id="loop" className="text-2xl font-semibold tracking-tight text-snow">Reported loop shape</h2>

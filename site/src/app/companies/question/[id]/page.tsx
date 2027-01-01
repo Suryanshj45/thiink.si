@@ -56,6 +56,10 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
           </p>
         </section>
 
+        <ol className="answer-scaffold" aria-label="Answer scaffold">
+          {["Metric","Constraint","Failure mode","Evaluation"].map((s,i)=>(
+            <li key={s}><span className="loop-turn-n">{i+1}</span>{s}</li>))}
+        </ol>
         <div className="mount-fade-late mt-8"><Practice q={q} /></div>
 
         <section className="mt-14 border-t border-white/10 pt-8" aria-labelledby="evidence">

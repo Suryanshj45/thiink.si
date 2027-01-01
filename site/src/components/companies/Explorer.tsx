@@ -90,24 +90,29 @@ export function Explorer({ fixedCompany }: { fixedCompany?: string }) {
         <p className="text-sm text-faint" role="status">
           {list.length} original adaptations · page {current} of {totalPages} · showing {list.length ? start + 1 : 0}–{start + pageItems.length} · reported patterns, paraphrased
         </p>
-        {active > 0 && <button type="button" onClick={clear} className="btn btn-ghost ml-auto min-h-11 px-3 text-sm">Clear {active} filter{active > 1 ? "s" : ""} ×</button>}
+        {active > 0 && <span className="ml-auto flex flex-wrap items-center gap-2">
+          {[["Company",company!=="all"&&!fixedCompany?name(company):null,()=>setCompany(fixedCompany||"all")],["Role",role!=="all"?role:null,()=>setRole("all")],["Topic",topic!=="all"?topic:null,()=>setTopic("all")],["Difficulty",diff!=="all"?diff:null,()=>setDiff("all")],["Type",type!=="all"?type:null,()=>setType("all")],["Recency",rec!=="all"?rec:null,()=>setRec("all")],["Search",query||null,()=>setQuery("")]].filter(([,v])=>v).map(([k,v,fn])=>(
+            <button key={k as string} type="button" onClick={()=>{(fn as ()=>void)();resetPage();}} className="filter-pill" aria-label={`Remove ${k} filter ${v}`}>{v as string} ×</button>))}
+          <button type="button" onClick={clear} className="btn btn-ghost min-h-11 px-3 text-sm">Clear all</button></span>}
       </div>
     </div>
     <Pagination label="Question pages, top" current={current} totalPages={totalPages} start={start} shown={pageItems.length} total={list.length} onPage={p => setPage(p)} />
     <ul className="mt-4 divide-y divide-white/[0.07] border-y border-white/10">
-      {pageItems.map(q => <li key={q.id}>
+      {pageItems.map((q, qi) => <li key={q.id}>
         <Link href={`/companies/question/${q.id}/`} className="row-hover group grid gap-3 rounded-lg px-2 py-6 transition hover:bg-white/[0.03] sm:grid-cols-[1fr_auto] sm:items-center sm:px-4">
           <span>
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-3">
+              <span aria-hidden="true" className="question-index">{String(start + qi + 1).padStart(3, "0")}</span>
               <CompanyMark name={name(q.company)} slug={q.company} size="sm" />
               <span className="text-xs font-semibold uppercase tracking-[0.09em] text-machine">{q.role}</span>
+              <span className={`difficulty-dot difficulty-${q.difficulty.toLowerCase()}`} aria-label={`Difficulty ${q.difficulty}`} />
             </span>
             <span className="mt-2 block font-serif text-[1.45rem] leading-snug text-snow group-hover:underline group-hover:underline-offset-4">{q.title}</span>
             <span className="mt-1 line-clamp-2 block max-w-3xl text-sm leading-6 text-fog">{q.prompt}</span>
           </span>
           <span className="flex flex-wrap gap-2 text-xs text-mist sm:justify-end">
             <span className="chip chip-neutral">{q.topic}</span><span className="chip chip-human">{q.difficulty}</span>
-            <span className="chip chip-neutral">{q.type}</span><span className="chip chip-neutral">{q.minutes} min</span><span className="chip chip-neutral">{q.recency}</span>
+            <span className="chip chip-neutral">{q.minutes} min</span>
           </span>
         </Link></li>)}
       {list.length === 0 && <li className="p-8 text-fog">No questions match. Loosen one filter — real loops are narrower than this bank. <button type="button" onClick={clear} className="text-machine underline underline-offset-4">Clear filters</button></li>}

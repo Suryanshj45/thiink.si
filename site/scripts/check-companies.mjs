@@ -49,6 +49,11 @@ for (const [name, src, needles] of [
   ["question", questionPage, ["PageHero", 'tone="medium"', "paper mount-fade"]],
 ]) for (const needle of needles) if (!src.includes(needle)) fail(`theme: ${name} missing ${needle}`);
 if (!explorer.includes("Clear")) fail("theme: explorer clear-filters missing");
+for (const needle of ["LoopVisual", "loop-beat", "company-card"]) if (!index.includes(needle)) fail(`polish: index missing ${needle}`);
+if (!companyPage.includes("signal-sheet")) fail("polish: company signal sheet missing");
+if (!questionPage.includes("answer-scaffold")) fail("polish: answer scaffold missing");
+const practice = readFileSync("src/components/companies/Practice.tsx", "utf8");
+for (const needle of ["timer-ring", "hint-ladder"]) if (!practice.includes(needle)) fail(`polish: practice missing ${needle}`);
 const nav = readFileSync("src/content/site.ts", "utf8");
 if (!nav.includes('"/companies/"')) fail("nav missing Companies");
 console.log(`check:companies ok — ${companies.length} companies, ${ids.length} questions`);
