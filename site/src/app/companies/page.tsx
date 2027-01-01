@@ -9,6 +9,7 @@ import { CountUp } from "@/components/Motion";
 import { Explorer } from "@/components/companies/Explorer";
 import { CompanyMark, TrademarkDisclaimer } from "@/components/companies/CompanyMark";
 import { Analytics } from "@/components/companies/Analytics";
+import { loopHero } from "@/components/companies/loop-hero-data";
 import { companies, companyQuestions } from "@/content/companies";
 import { site } from "@/content/site";
 
@@ -44,7 +45,7 @@ export default function CompaniesPage() {
           </div>
           <figure className="loop-hero-band">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/companies/loop-hero.webp" alt="Five nested glass and titanium rings threaded by an amber filament — the interview loop, drawn as an object" width={2048} height={1152} fetchPriority="high" className="loop-hero-img" />
+            <img src={loopHero} alt="Five nested glass and titanium rings threaded by an amber filament — the interview loop, drawn as an object" width={1200} height={675} fetchPriority="high" className="loop-hero-img" />
             <figcaption className="loop-visual-caption"><span>Screen</span><span>ML coding</span><span>System design</span><span>Case</span><span>Bar raiser</span></figcaption>
           </figure>
           <nav aria-label="On this page" className="mini-toc mt-8">
