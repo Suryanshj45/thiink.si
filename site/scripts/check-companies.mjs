@@ -49,7 +49,8 @@ for (const [name, src, needles] of [
   ["question", questionPage, ["PageHero", 'tone="medium"', "paper mount-fade"]],
 ]) for (const needle of needles) if (!src.includes(needle)) fail(`theme: ${name} missing ${needle}`);
 if (!explorer.includes("Clear")) fail("theme: explorer clear-filters missing");
-for (const needle of ["loopHero", "loop-beat", "company-card", "Analytics"]) if (!index.includes(needle)) fail(`polish: index missing ${needle}`);
+for (const needle of ["LoopVisual", "loop-beat", "company-card", "Analytics"]) if (!index.includes(needle)) fail(`polish: index missing ${needle}`);
+if (index.includes("loop-hero.") || index.includes("loop-hero-data") || index.includes("loopHero")) fail("polish: photoreal loop hero must not return; SVG LoopVisual is the chosen hero");
 if (!companyPage.includes("signal-sheet")) fail("polish: company signal sheet missing");
 if (!questionPage.includes("answer-scaffold")) fail("polish: answer scaffold missing");
 const practice = readFileSync("src/components/companies/Practice.tsx", "utf8");

@@ -9,7 +9,7 @@ import { CountUp } from "@/components/Motion";
 import { Explorer } from "@/components/companies/Explorer";
 import { CompanyMark, TrademarkDisclaimer } from "@/components/companies/CompanyMark";
 import { Analytics } from "@/components/companies/Analytics";
-import { loopHero } from "@/components/companies/loop-hero-data";
+import { LoopVisual } from "@/components/companies/LoopVisual";
 import { companies, companyQuestions } from "@/content/companies";
 import { site } from "@/content/site";
 
@@ -43,11 +43,7 @@ export default function CompaniesPage() {
             <a href="#bank" className="btn btn-primary btn-shine">Open the question bank</a>
             <a href="#loops" className="btn btn-secondary">Choose your loop</a>
           </div>
-          <figure className="loop-hero-band">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={loopHero} alt="Five nested glass and titanium rings threaded by an amber filament — the interview loop, drawn as an object" width={1200} height={675} fetchPriority="high" className="loop-hero-img" />
-            <figcaption className="loop-visual-caption"><span>Screen</span><span>ML coding</span><span>System design</span><span>Case</span><span>Bar raiser</span></figcaption>
-          </figure>
+          <div className="loop-hero-band"><LoopVisual /></div>
           <nav aria-label="On this page" className="mini-toc mt-8">
             <a href="#loops">Loops</a>
             <a href="#bank">Question bank</a>
