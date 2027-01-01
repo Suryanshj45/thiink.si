@@ -8,7 +8,7 @@ export const site = {
   tagline: "Critical thinking for the superintelligence era.",
   description:
     "thiink.si is a research company working on the problems of the superintelligence era — human judgment, evaluation, machine learning and the core mathematics beneath it. The Arena is our community training ground: creative rated contests for college students, realistic company decisions, teaching editorials and a published AI baseline. No job guarantees.",
-  handle: "@thiinksi",
+  handle: "@thiink.si",
   contact: "hello@thiink.si",
   nav: [
     { label: "Arena", href: "/arena/" },
@@ -18,10 +18,7 @@ export const site = {
   ],
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/company/thiink-si/" },
-    { label: "X", href: "https://x.com/thiinksi" },
-    { label: "Instagram", href: "https://instagram.com/thiinksi" },
-    { label: "YouTube", href: "https://youtube.com/@thiinksi" },
-    { label: "TikTok", href: "https://tiktok.com/@thiinksi" },
+    { label: "Instagram", href: "https://www.instagram.com/thiink.si/" },
   ],
 };
 
