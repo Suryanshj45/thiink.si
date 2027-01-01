@@ -19,6 +19,15 @@ export type RoundOverview = {
   setting_closes_at: string;
   solve_starts_at: string | null;
   solve_ends_at: string | null;
+  /** Setter-console schedule (migration 0006); absent until it is applied. */
+  announce_at?: string | null;
+  registration_opens_at?: string | null;
+  registration_closes_at?: string | null;
+  defence_starts_at?: string | null;
+  defence_ends_at?: string | null;
+  editorial_publishes_at?: string | null;
+  results_publishes_at?: string | null;
+  auto_phase?: boolean;
   max_problems_per_setter: number;
   check_minutes: number;
   solvers: number;
@@ -40,6 +49,7 @@ export const roundPath = (id: number) => `/round/?id=${id}`;
 export const setterPath = (id: number) => `/round/set/?id=${id}`;
 export const solvePath = (id: number) => `/round/solve/?id=${id}`;
 export const standingsPath = (id: number) => `/round/standings/?id=${id}`;
+export const editorialPath = (id: number) => `/round/editorial/?id=${id}`;
 export const adminRoundPath = (id: number) => `/admin/round/?id=${id}`;
 
 /** Shape of one `list_rounds` row. */
@@ -155,6 +165,16 @@ const messages: Record<string, string> = {
   letter_taken: "Another problem already has that letter in this round.",
   not_a_survivor: "Only active problems that survived the model gauntlet can join the solve round.",
   points_invalid: "Give the problem a positive number of points.",
+  registration_not_open: "Registration hasn't opened yet for this round.",
+  schedule_order_invalid: "Schedule times must run in order: announce, registration, solve, defence, editorial/results.",
+  status_invalid: "Pick draft or published.",
+  editorial_body_required: "Write the editorial (at least 20 characters) before publishing.",
+  editorial_not_found: "That editorial was already removed.",
+  announcement_not_found: "That announcement was already removed.",
+  audience_invalid: "Pick who can see it: everyone or registered participants.",
+  component_invalid: "Pick a grading component.",
+  score_invalid: "Score must be between 0 and the maximum.",
+  participant_not_found: "That person isn't registered for this round.",
 };
 
 /** A failed database call: `code` is the function's error code (see supabase/README.md), when there is one. */

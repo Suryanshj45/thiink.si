@@ -14,6 +14,7 @@ import {
 import { ProblemTabs, ProblemView } from "@/components/arena/ProblemView";
 import { StandingsTable } from "@/components/arena/StandingsTable";
 import { RoundTimeline } from "@/components/arena/RoundTimeline";
+import { Announcements } from "@/components/arena/Announcements";
 import {
   AuthCard,
   Loading,
@@ -38,6 +39,7 @@ import {
   setterPath,
   solvePath,
   standingsPath,
+  editorialPath,
   unwrap,
   useLoad,
   useNow,
@@ -146,6 +148,16 @@ function RoundDetails({
             </h2>
             <RoundTimeline round={round} />
           </section>
+          <div className="pt-8">
+            <Announcements roundId={round.id} />
+          </div>
+          {ends !== null && now > ends && (
+            <p className="pt-6 text-sm">
+              <Link href={editorialPath(round.id)} className="text-snow underline-offset-4 hover:underline">
+                Read the editorial and upsolve →
+              </Link>
+            </p>
+          )}
           {round.phase === "draft" && (
             <p className="mt-5 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
               Draft: only organizers can see this round. Registration opens when

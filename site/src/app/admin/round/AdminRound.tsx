@@ -10,6 +10,7 @@ import { PhaseControl } from "@/components/arena/admin/PhaseControl";
 import { ProblemReview } from "@/components/arena/admin/ProblemReview";
 import { RoundForm } from "@/components/arena/admin/RoundForm";
 import { RoundZeroSummaryPanel } from "@/components/arena/admin/RoundZeroSummary";
+import { SetterConsole } from "@/components/arena/admin/SetterConsole";
 import type {
   AdminProblem,
   CheckerAssignment,
@@ -413,6 +414,13 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
           </>
         )}
       </section>
+
+      <SetterConsole
+        round={round}
+        problems={problems.map((p) => ({ id: p.id, letter: p.letter, title: p.title }))}
+        onChanged={reload}
+        showFlash={showFlash}
+      />
 
       <Panel title="Round details">
         <RoundForm

@@ -103,7 +103,10 @@ function Room({
   const starts = round.solve_starts_at ? Date.parse(round.solve_starts_at) : null;
   const ends = round.solve_ends_at ? Date.parse(round.solve_ends_at) : null;
   const started = starts !== null && now >= starts;
-  const live = round.phase === "solving" && started && ends !== null && now <= ends;
+  const upsolve =
+    started && ends !== null && now > ends && !!round.editorial_publishes_at &&
+    now >= Date.parse(round.editorial_publishes_at);
+  const live = (round.phase === "solving" && started && ends !== null && now <= ends) || upsolve;
   const myUserId = session.status === "signed_in" || session.status === "error" ? session.user.id : null;
   const isAdmin = session.status === "signed_in" && !!session.profile?.is_admin;
   // Draft / not-yet-started rounds are sealed in the database for everyone
@@ -501,7 +504,7 @@ function SubmitPanel({
       const result = await unwrap(
         supabase().rpc("submit_answer", { p_problem_id: problem.problem_id, p_answer: answer.trim() }),
       );
-      const v = result === "accepted" ? "accepted" : "wrong";
+      const v = result === "accepted" || result === "upsolve_accepted" ? "accepted" : "wrong";
       onVerdict(v);
       setJustSent(v);
       setLastSent({ answer: answer.trim(), at: new Date(), verdict: v });
