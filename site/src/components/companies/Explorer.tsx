@@ -6,11 +6,12 @@ import { companies, companyQuestions } from "@/content/companies";
 const uniq=(k:"role"|"topic"|"difficulty"|"type"|"recency")=>[...new Set(companyQuestions.map(q=>q[k]))].sort();
 export function Explorer({fixedCompany}:{fixedCompany?:string}){
  const [company,setCompany]=useState(fixedCompany||"all"),[role,setRole]=useState("all"),[topic,setTopic]=useState("all"),
- [diff,setDiff]=useState("all"),[type,setType]=useState("all"),[rec,setRec]=useState("all"),[query,setQuery]=useState("");
+ [diff,setDiff]=useState("all"),[type,setType]=useState("all"),[rec,setRec]=useState("all"),[query,setQuery]=useState(""),[page,setPage]=useState({key:"",shown:48});
  const list=useMemo(()=>companyQuestions.filter(q=>
   (company==="all"||q.company===company)&&(role==="all"||q.role===role)&&(topic==="all"||q.topic===topic)&&
   (diff==="all"||q.difficulty===diff)&&(type==="all"||q.type===type)&&(rec==="all"||q.recency===rec)&&
   (q.title+" "+q.prompt).toLowerCase().includes(query.toLowerCase())),[company,role,topic,diff,type,rec,query]);
+ const filterKey=[company,role,topic,diff,type,rec,query].join("|"); const shown=page.key===filterKey?page.shown:48;
  const sel="min-h-11 rounded-lg border border-white/10 bg-ink-2 px-3 text-sm text-snow";
  const name=(s:string)=>companies.find(c=>c.slug===s)?.name||s;
  return <section aria-label="Question bank">
@@ -24,10 +25,10 @@ export function Explorer({fixedCompany}:{fixedCompany?:string}){
     <select aria-label="Type" className={sel} value={type} onChange={e=>setType(e.target.value)}><option value="all">Any type</option>{uniq("type").map(v=><option key={v}>{v}</option>)}</select>
     <select aria-label="Recency" className={sel} value={rec} onChange={e=>setRec(e.target.value)}><option value="all">Any recency</option>{uniq("recency").map(v=><option key={v}>{v}</option>)}</select>
    </div>
-   <p className="mt-3 text-sm text-faint" role="status">{list.length} original adaptations · reported patterns, paraphrased · sources on each company page</p>
+   <p className="mt-3 text-sm text-faint" role="status">{list.length} original adaptations · showing {Math.min(shown,list.length)} · reported patterns, paraphrased · sources on each company page</p>
   </div>
   <ul className="mt-4 divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.08]">
-   {list.map(q=><li key={q.id}>
+   {list.slice(0,shown).map(q=><li key={q.id}>
     <Link href={`/companies/question/${q.id}/`} className="row-hover group grid gap-2 bg-surface/60 p-5 transition hover:bg-white/[0.04] sm:grid-cols-[1fr_auto] sm:items-center">
      <span>
       <span className="text-xs font-semibold uppercase tracking-[0.09em] text-machine">{name(q.company)} · {q.role}</span>
@@ -41,5 +42,6 @@ export function Explorer({fixedCompany}:{fixedCompany?:string}){
     </Link></li>)}
    {list.length===0&&<li className="bg-surface/60 p-8 text-fog">No questions match. Loosen one filter — real loops are narrower than this bank.</li>}
   </ul>
+  {shown<list.length&&<button type="button" onClick={()=>setPage({key:filterKey,shown:shown+48})} className="btn btn-secondary mt-5 inline-flex min-h-11 items-center px-5 text-sm">Show more · {list.length-shown} remaining</button>}
  </section>;
 }

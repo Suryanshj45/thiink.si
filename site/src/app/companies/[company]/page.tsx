@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { PageHero } from "@/components/PageHero";
 import { Explorer } from "@/components/companies/Explorer";
+import { TrademarkDisclaimer } from "@/components/companies/CompanyMark";
 import { companies, companyQuestions } from "@/content/companies";
 import { site } from "@/content/site";
 
@@ -40,5 +41,5 @@ export default async function CompanyPage({params}:{params:Promise<{company:stri
     <a href={s.url} target="_blank" rel="noreferrer" className="font-medium text-machine hover:underline">{s.title} ↗</a>
     <p className="mt-1 text-sm text-fog">{s.date} · {s.evidence} · confidence {s.confidence}</p></li>)}</ul>
   </section>
- </main><Footer/></>;
+ <TrademarkDisclaimer/></main><Footer/></>;
 }
