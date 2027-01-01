@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { Faq, Ladder } from "@/components/landing/LadderFaq";
 import { ProductDemo } from "@/components/landing/ProductDemo";
-import { BaselineBeat, Honesty } from "@/components/landing/Story";
+import { RoundBeat, Honesty } from "@/components/landing/Story";
 import { Meaning } from "@/components/Meaning";
 import { companyTracks, curriculum } from "@/components/MLCurriculum";
 import { Nav } from "@/components/Nav";
@@ -64,7 +64,7 @@ export default function Home() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <ProductDemo />
-        <BaselineBeat />
+        <RoundBeat />
         <Ladder curriculum={curriculum} companyTracks={companyTracks} />
         <Honesty />
         <Meaning />

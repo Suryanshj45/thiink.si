@@ -7,7 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import { site } from "@/content/site";
 
 const description =
-  "thiink.si Arena rules: Round 1 Break the AI (AI-allowed calibration round), scoring, decision log, live defence, fair play and appeals.";
+  "thiink.si Arena rules: Round 1 Foundations of Judgment (AI-allowed training opener), scoring, decision log, live defence, fair play and appeals.";
 
 export const metadata: Metadata = {
   title: "Arena rules",
@@ -50,19 +50,19 @@ export default function RulesPage() {
         <PageHero
           eyebrow="thiink.si Arena"
           title="Arena rules"
-          lead={<>The Arena trains the human intelligence AI can&apos;t fake. These rules cover the founding round, <strong className="text-snow">Round 1: Break the AI</strong>, and the two kinds of rounds we run. Each round states its kind before you register; where a round page and these rules differ, the round page wins for that round.</>}
+          lead={<>The Arena trains human judgment — checking, verifying, deciding. These rules cover the founding round, <strong className="text-snow">Round 1: Foundations of Judgment</strong>, and the two kinds of rounds we run. Each round states its kind before you register; where a round page and these rules differ, the round page wins for that round.</>}
         />
         <div className="prose-measure">
 
-          <nav aria-label="On this page" className="mini-toc mt-10"><a href="#round-1-break-the-ai-the-founding-calibration-ro">Round 1</a><a href="#scoring-decision-log-and-live-defence">Scoring, decision log and live defence</a><a href="#fair-play">Fair play</a><a href="#two-kinds-of-rounds">Two kinds of rounds</a><a href="#round-zero-is-retired">Round Zero is retired</a></nav>
+          <nav aria-label="On this page" className="mini-toc mt-10"><a href="#round-1-foundations-of-judgment-the-founding-trai">Round 1</a><a href="#scoring-decision-log-and-live-defence">Scoring, decision log and live defence</a><a href="#fair-play">Fair play</a><a href="#two-kinds-of-rounds">Two kinds of rounds</a><a href="#round-zero-is-retired">Round Zero is retired</a></nav>
         <div className="editorial-blocks mt-4">
-            <Block title="Round 1: Break the AI — the founding calibration round">
+            <Block title="Round 1: Foundations of Judgment — the founding training round">
               <ul className="space-y-2">
                 <li><strong>Registration</strong> opens Thursday 7 January 2027. You need a thiink.si account with a claimed handle, and you must be 18 or over.</li>
                 <li><strong>Solve window:</strong> Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST (48 hours, about four hours of focused work).</li>
                 <li><strong>AI tools are allowed and expected.</strong> The skill being trained is human judgment with AI. Declare the models and tools you used in your decision log.</li>
                 <li><strong>Five tasks, 7,500 points:</strong> counterexample, eval case design, verifier gaming, spec audit and failure classification.</li>
-                <li><strong>Published AI baseline: 6,257 / 7,500 (83%)</strong> — median of 3 blind tries per task, statements only, tools and code allowed, one model family. We do not claim the problems are AI-proof; most humans will not beat the baseline in Round 1. That is the point of calibration.</li>
+                <li><strong>Training opener:</strong> Round 1 builds judgment foundations — checking, verification and failure analysis — before the ML ladder. You are scored against the rubric and the field, like any rated contest.</li>
                 <li>No entry fee and no cash prize. Recognition, per-task profile and editorial credit are the reward. This is not a job promise.</li>
               </ul>
             </Block>
@@ -72,7 +72,6 @@ export default function RulesPage() {
                 <li><strong>Tasks — 7,500.</strong> Scored offline after the window closes by sealed checkers and rubrics. In-platform verdicts and standings are <strong>provisional</strong>: almost every submission shows &ldquo;wrong&rdquo; in the solve room. Your <strong>best</strong> submission per task counts for final scoring.</li>
                 <li><strong>Decision log — 1,000, required for top-10 eligibility.</strong> Submitted in the solve room during the window and for 24 hours after it closes. Graded on problem formulation, AI-use transparency, verification and failure analysis (250 each).</li>
                 <li><strong>Live defence — 1,000, top 10 only.</strong> A 20-minute call: explain your approach, adapt to a variant twist live, answer verification questions. No-show after two slot offers scores zero for the defence.</li>
-                <li><strong>Speed-to-baseline</strong> is a badge and tiebreak only, never points.</li>
                 <li>Graders for Round 1 are named: Suryansh (founder) and Muse (CTO). Rubric components are graded blind to handle where feasible and blind to each other&apos;s scores until both are in; we say this plainly because we also set the round.</li>
                 <li>Final standings and an editorial are published after defences (target Friday 15 January 2027), with task-only standings, final standings and per-task profiles.</li>
                 <li><strong>Appeals:</strong> email <a href={`mailto:${site.contact}`}>{site.contact}</a> within 48 hours of final standings. Checker appeals are re-run on the frozen export; rubric appeals get a written reason unless a process error occurred.</li>
@@ -93,7 +92,7 @@ export default function RulesPage() {
               <ul className="space-y-2">
                 <li>
                   <strong>AI-allowed research rounds</strong> (like Round 1): AI tools allowed, decision log required,
-                  offline scoring against a published AI-only baseline, live defence for top finishers.
+                  offline scoring on tasks and decision log, live defence for top finishers.
                 </li>
                 <li>
                   <strong>Classic rounds (no AI):</strong> solve with your own mind — no AI assistants, no outside
@@ -107,7 +106,7 @@ export default function RulesPage() {
             <Block title="Round Zero is retired">
               <p>
                 An earlier plan — an invite-only &ldquo;Round Zero&rdquo; where community setters submitted classic
-                problems for a model gauntlet and human checking — was superseded on 17 December 2026 by the
+                problems for organizer review and human checking — was superseded on 17 December 2026 by the
                 founder-set first-10-rounds model above. Round Zero will not run, no invitations are outstanding,
                 and setter/checker duties from that plan do not apply to Round 1. It is mentioned here only so old
                 links and messages make sense.

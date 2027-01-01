@@ -149,7 +149,7 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
   } else if (!settingOpen) {
     formArea = (
       <Notice tone="info">
-        Problem setting is closed. Each problem&apos;s gauntlet report appears beside it as the organizer logs model tries.
+        Problem setting is closed. Organizers review each problem before the round is finalised.
       </Notice>
     );
   } else if (used >= max) {
@@ -165,7 +165,7 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
         used={used}
         max={max}
         onSubmitted={(title) => {
-          setFlash({ tone: "success", text: `\u201c${title}\u201d is in. It goes to the model gauntlet after setting closes.` });
+          setFlash({ tone: "success", text: `\u201c${title}\u201d is in. Organizers review it after setting closes.` });
           reload();
         }}
         onRejected={(err) => {
@@ -242,8 +242,6 @@ function tries(n: number) {
 }
 
 function problemStatus(p: MyProblem, round: RoundOverview, settingOpen: boolean) {
-  const total = p.attempts.length;
-  const correct = p.attempts.filter((a) => a.is_correct).length;
   if (p.status === "invalid") {
     return {
       label: "Invalid",
@@ -251,18 +249,24 @@ function problemStatus(p: MyProblem, round: RoundOverview, settingOpen: boolean)
       detail: `The organizer marked this problem invalid${p.admin_note ? `: ${p.admin_note}` : "."}`,
     };
   }
+  if (round.kind !== "round_zero") {
+    return {
+      label: "Submitted",
+      tone: TONES.good,
+      detail: settingOpen
+        ? "Organizers review problems after setting closes. Until results are out, only you and the organizers can see it."
+        : "With the organizers for review and round assembly.",
+    };
+  }
+  // Retired Round Zero historical states.
+  const total = p.attempts.length;
+  const correct = p.attempts.filter((a) => a.is_correct).length;
   if (p.gauntlet === "survivor") {
     const validated = p.validation === "validated";
     return {
-      label: validated ? "Validated" : "Survived",
+      label: validated ? "Validated" : "Passed review",
       tone: TONES.good,
-      detail: `No model got it right in ${tries(total)}.${
-        validated
-          ? " A human checker solved it in time, so it counts."
-          : round.kind === "round_zero" && round.phase === "checking"
-            ? " Human checkers are trying it now."
-            : ""
-      }`,
+      detail: validated ? "A human checker solved it in time, so it counts." : "Passed organizer review.",
     };
   }
   if (p.gauntlet === "near_miss") {
@@ -275,8 +279,8 @@ function problemStatus(p: MyProblem, round: RoundOverview, settingOpen: boolean)
     label: "Waiting",
     tone: TONES.neutral,
     detail: settingOpen
-      ? "The model gauntlet runs after setting closes. Until results are out, only you and the organizers can see it."
-      : "Waiting for the organizer to run the model gauntlet.",
+      ? "Review runs after setting closes. Until results are out, only you and the organizers can see it."
+      : "Waiting for organizer review.",
   };
 }
 
@@ -324,7 +328,7 @@ function ProblemCard({
       </div>
       <p className="mt-3 break-words text-sm text-fog">{status.detail}</p>
 
-      {problem.attempts.length > 0 && <GauntletReport attempts={problem.attempts} />}
+      {round.kind === "round_zero" && problem.attempts.length > 0 && <GauntletReport attempts={problem.attempts} />}
 
       <details className="disclosure mt-4">
         <summary className="cursor-pointer text-sm text-snow">Show the full problem</summary>

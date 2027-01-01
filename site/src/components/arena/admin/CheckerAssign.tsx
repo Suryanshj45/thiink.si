@@ -57,49 +57,49 @@ export function CheckerAssign({
   return (
     <div className="space-y-4">
       <p className="text-sm text-fog">
-        Each survivor gets {PER_PROBLEM} checkers from this round&apos;s registrants, never its own setter, and nobody
+        Each reviewed problem gets {PER_PROBLEM} checkers from this round&apos;s registrants, never its own setter, and nobody
         checks more than {MAX_PER_CHECKER} problems. Running it again only fills gaps.
       </p>
       <p className="text-sm text-snow">
-        {plural(survivors, "survivor")} · {plural(registrants, "registrant")}
+        {plural(survivors, "reviewed problem")} · {plural(registrants, "registrant")}
       </p>
       {unfinished > 0 && (
         <p className="text-sm text-human">
           {unfinished === 1
-            ? "1 survivor still has model tries to log. Assigning now gives it checkers too."
-            : `${unfinished} survivors still have model tries to log. Assigning now gives them checkers too.`}
+            ? "1 problem is still in review. Assigning now gives it checkers too."
+            : `${unfinished} problems are still in review. Assigning now gives them checkers too.`}
         </p>
       )}
       <SecondaryButton type="button" onClick={assign} disabled={busy || survivors === 0}>
         {busy ? "Assigning…" : "Assign checkers"}
       </SecondaryButton>
       {survivors === 0 && !result && (
-        <p className="text-sm text-fog">Nothing to assign until a problem survives the gauntlet.</p>
+        <p className="text-sm text-fog">Nothing to assign until a problem passes review.</p>
       )}
 
       {result && (
         <div className="space-y-3">
           {result.length === 0 ? (
-            <Notice tone="info">There are no survivors to assign.</Notice>
+            <Notice tone="info">There are no reviewed problems to assign.</Notice>
           ) : short.length === 0 ? (
             <Notice tone="success">
-              Every survivor has {PER_PROBLEM} checkers.{" "}
+              Every reviewed problem has {PER_PROBLEM} checkers.{" "}
               {checking ? "They can start right away." : "Move the round to Human check when you're ready."}
             </Notice>
           ) : (
             <Notice tone="error">
-              {plural(short.length, "survivor")} {short.length === 1 ? "is" : "are"} short of checkers. Get more people to
+              {plural(short.length, "problem")} {short.length === 1 ? "is" : "are"} short of checkers. Get more people to
               register for the round, then assign again.
             </Notice>
           )}
           {result.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <caption className="sr-only">Checkers per survivor after assigning</caption>
+                <caption className="sr-only">Checkers per problem after assigning</caption>
                 <thead>
                   <tr className="text-fog">
                     <th scope="col" className="py-2 pr-4 font-normal">
-                      Survivor
+                      Problem
                     </th>
                     <th scope="col" className="px-2 py-2 font-normal">
                       Checkers

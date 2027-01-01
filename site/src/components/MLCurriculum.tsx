@@ -61,10 +61,10 @@ export function MLCurriculum() {
       <Reveal>
         <CurriculumList />
         <p className="mt-8 max-w-3xl leading-relaxed text-fog">
-          Round 1, <strong className="text-snow">Break the AI</strong>, is the calibration opener: it measures
-          you against a published AI baseline before the ladder starts. From ML-1 (Probability &amp; Bayes)
+          Round 1, <strong className="text-snow">Foundations of Judgment</strong>, is the training opener: it
+          builds checking and verification skills before the ladder starts. From ML-1 (Probability &amp; Bayes)
           we climb the curriculum, fortnightly, with company tracks for product companies, AI labs and startups.
-          No job guarantee and no &ldquo;AI-proof&rdquo; claims — measurable ML skill, topic mastery and
+          No job guarantee — measurable ML skill, topic mastery and
           interview readiness, earned in public.
         </p>
         <div className="mt-12">

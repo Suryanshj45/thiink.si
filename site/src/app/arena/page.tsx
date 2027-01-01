@@ -9,7 +9,7 @@ import { site } from "@/content/site";
 import { ArenaHome } from "./ArenaHome";
 
 const description =
-  "thiink.si Arena — the community training ground of a research company working on the superintelligence era: creative rated contests in ML and core mathematics for college students, realistic company decisions, teaching editorials and a published AI baseline. Round 1 Break the AI, registration 7 January 2027.";
+  "thiink.si Arena — the community training ground of a research company working on the superintelligence era: creative rated contests in ML and core mathematics for college students, realistic company decisions, teaching editorials and live defence. Round 1 Foundations of Judgment, registration 7 January 2027.";
 
 export const metadata: Metadata = {
   title: "Arena",
@@ -41,11 +41,11 @@ const TASKS = [
 ] as const;
 
 const FAQ = [
-  ["Is AI allowed?", "Yes — AI tools are allowed and declared in your decision log, because ML work in companies is AI-assisted. We measure the human directing the machine, against a published AI baseline."],
-  ["What is the AI baseline?", "6,257 / 7,500 (83%): median of 3 blind tries per task, statements only, tools and code allowed, one model family. Published before solving opens. We do not claim the problems are AI-proof."],
+  ["Is AI allowed?", "Yes — AI tools are allowed and declared in your decision log, because ML work in companies is AI-assisted. What we train and score is your judgment: what you check, what you reject, and why."],
+  ["What does Round 1 train?", "Judgment foundations: counterexamples, eval design, verifier gaming, spec audit and failure classification — the checking skills every later ML round builds on."],
   ["How much time does it take?", "About four hours of focused work inside the 48-hour window, plus a decision log."],
   ["How is it scored?", "Tasks 7,500 offline + decision log 1,000 (required for top-10 eligibility) + live defence 1,000 for the top 10. In-platform verdicts are provisional."],
-  ["Is there a prize or a job at the end?", "No cash prize, no job guarantee and no AI-proof claims. You get rating, topic mastery, editorial credit and an honest measure of ML skill and interview readiness."],
+  ["Is there a prize or a job at the end?", "No cash prize and no job guarantee. You get rating, topic mastery, editorial credit and an honest measure of ML skill and interview readiness."],
 ] as const;
 
 /**
@@ -58,16 +58,16 @@ function StaticRoundOne() {
     <section aria-labelledby="static-round1-heading" className="space-y-10 pb-16">
       <PageHero
         id="static-round1-heading"
-        eyebrow="thiink.si Arena · Community training ground · Round 1 calibration opener"
-        title="Break the AI"
+        eyebrow="thiink.si Arena · Community training ground · Round 1 training opener"
+        title="Foundations of Judgment"
         lead={<>
           The Arena is where thiink.si — a research company working on the problems of the
           superintelligence era — builds its community. Master ML concepts and the mathematics
           beneath them through creative rated problems built like realistic company decisions,
-          each taught in detail by its editorial. First, calibrate against the
-          machine. Registration opens <strong className="text-snow">Thursday 7 January 2027</strong>. Solving runs{" "}
+          each taught in detail by its editorial. Round 1 is the training
+          opener: five tasks that build the judgment every later round needs. Registration opens <strong className="text-snow">Thursday 7 January 2027</strong>. Solving runs{" "}
           <strong className="text-snow">Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST</strong>.
-          AI tools allowed. Published AI-only baseline: <strong className="text-snow">6,257 / 7,500 (83%)</strong>.
+          AI tools allowed and declared. Scored on tasks, decision log and live defence — <strong className="text-snow">9,500 points</strong>.
         </>}
       >
         <div className="flex flex-wrap gap-3 pt-7">

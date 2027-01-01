@@ -16,7 +16,8 @@ const mustNot = (name, text, needles) => {
 // 1. Timeline: no round inherits Round 1's registration date; phases map.
 const timeline = read("src/components/arena/RoundTimeline.tsx");
 mustNot("timeline", timeline, ["7 January 2027"]);
-must("timeline", timeline, ["checking", "finished", "AI baseline and checks", "Problems and checks"]);
+must("timeline", timeline, ["checking", "finished", "Problems and checks"]);
+mustNot("timeline", timeline, ["AI baseline"]);
 mustNot("round view draft note", read("src/app/round/RoundView.tsx"), ["Registration opens 7 January"]);
 
 // 2. Onboarding: no retired Round Zero / setter copy.
@@ -27,9 +28,10 @@ const privacy = read("src/app/privacy/page.tsx");
 must("privacy", privacy, ["thiink:source", "local storage", "decision log"]);
 mustNot("privacy", privacy, ["gauntlet"]);
 
-// 4. Manifesto baseline arithmetic: exact medians sum to 6256.8 ≈ 6257.
+// 4. Manifesto: training-ground framing, no AI benchmarking (2027-01-02).
 const manifesto = read("src/app/manifesto/page.tsx");
-must("manifesto", manifesto, ["6256.8", "475.2", "951.2", "1430.4"]);
+must("manifesto", manifesto, ["Foundations of Judgment", "training ground"]);
+mustNot("manifesto", manifesto, ["6257", "AI baseline", "Break the AI"]);
 
 // 5. Reveal never leaves content invisible-but-tabbable.
 must("reveal", read("src/components/Reveal.tsx"), ["focusin", "beforeprint"]);

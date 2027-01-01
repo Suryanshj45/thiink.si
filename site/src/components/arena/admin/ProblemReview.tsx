@@ -23,6 +23,9 @@ function Pill({ tone, children }: { tone: keyof typeof TONES; children: string }
 
 function outcomePill(p: AdminProblem, kind: RoundKind, complete: boolean) {
   if (p.status === "invalid") return <Pill tone="bad">Invalid</Pill>;
+  if (kind !== "round_zero") {
+    return p.letter ? <Pill tone="good">{`In round · ${p.letter}`}</Pill> : <Pill tone="neutral">Active</Pill>;
+  }
   const label = OUTCOME_LABELS[p.gauntlet] ?? p.gauntlet;
   // More tries can still turn a survivor into a near miss, or a near miss into a drop.
   const soFar = complete ? "" : " so far";
@@ -36,7 +39,7 @@ function outcomePill(p: AdminProblem, kind: RoundKind, complete: boolean) {
   return <Pill tone="neutral">{label}</Pill>;
 }
 
-/** One submitted problem as the organizer sees it: answer, gauntlet grid, validity and checkers. */
+/** One submitted problem as the organizer sees it: answer, validity and checkers. */
 export function ProblemReview({
   problem,
   kind,
@@ -106,9 +109,10 @@ export function ProblemReview({
         </dl>
       </details>
 
+      {kind === "round_zero" && (
       <section className="mt-5">
         <h4 className="text-sm text-snow">
-          Model gauntlet
+          Problem review (retired Round Zero)
           <span className="text-fog">
             {" "}
             · {problem.attempts.length} {problem.attempts.length === 1 ? "try" : "tries"} logged, {correct} correct
@@ -116,12 +120,13 @@ export function ProblemReview({
         </h4>
         <div className="mt-3">
           {invalid ? (
-            <p className="text-sm text-fog">Invalid problems are left out of the gauntlet and the round.</p>
+            <p className="text-sm text-fog">Invalid problems are left out of review and the round.</p>
           ) : (
             <GauntletLogger problemId={problem.id} attempts={problem.attempts} models={models} onChanged={onChanged} />
           )}
         </div>
       </section>
+      )}
 
       {showChecks && (
         <section className="mt-5">
@@ -221,7 +226,7 @@ function CheckerList({
   }
 
   if (checks.length === 0) {
-    return <p className="text-sm text-fog">No checkers yet. Use Assign checkers to give this survivor its checkers.</p>;
+    return <p className="text-sm text-fog">No checkers yet. Use Assign checkers to give this problem its checkers.</p>;
   }
 
   return (
@@ -352,9 +357,10 @@ function InvalidControl({ problem, onChanged }: { problem: AdminProblem; onChang
 }
 
 /**
- * Puts a gauntlet survivor into the solve round (letter + points), or takes it
+ * Puts an active problem into the solve round (letter + points), or takes it
  * out. Only lettered problems appear in the solve room, so a rated round needs
- * this done for every problem before the solve phase opens.
+ * this done for every problem before the solve phase opens. (Migration 0007
+ * removes the old gauntlet-survivor gate from the RPC.)
  */
 function RoundSlotControl({ problem, onChanged }: { problem: AdminProblem; onChanged: () => void }) {
   const id = useId();
@@ -362,7 +368,7 @@ function RoundSlotControl({ problem, onChanged }: { problem: AdminProblem; onCha
   const [points, setPoints] = useState(problem.points !== null ? String(problem.points) : "500");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const survivor = problem.gauntlet === "survivor";
+  const survivor = problem.status === "active";
 
   async function save(nextLetter: string | null) {
     setBusy(true);
@@ -386,7 +392,7 @@ function RoundSlotControl({ problem, onChanged }: { problem: AdminProblem; onCha
   if (!survivor && !problem.letter) {
     return (
       <p className="text-sm text-fog">
-        Solve-round slot: only gauntlet survivors can be lettered into the round.
+        Solve-round slot: only active problems can be lettered into the round.
       </p>
     );
   }

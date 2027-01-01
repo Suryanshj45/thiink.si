@@ -179,9 +179,9 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
   const needsTries = (p: AdminProblem) => p.status === "active" && p.attempts.length < models.length * TRIES_PER_MODEL;
   const filters: { id: FilterId; label: string; test: (p: AdminProblem) => boolean }[] = [
     { id: "all", label: "All", test: () => true },
-    { id: "needs_tries", label: "Needs tries", test: needsTries },
-    { id: "survivor", label: "Survivors", test: (p) => p.status === "active" && p.gauntlet === "survivor" },
-    { id: "near_miss", label: "Near misses", test: (p) => p.status === "active" && p.gauntlet === "near_miss" },
+    { id: "needs_tries", label: "Needs review", test: needsTries },
+    { id: "survivor", label: "Passed review", test: (p) => p.status === "active" && p.gauntlet === "survivor" },
+    { id: "near_miss", label: "Near miss", test: (p) => p.status === "active" && p.gauntlet === "near_miss" },
     { id: "dropped", label: "Dropped", test: (p) => p.status === "active" && p.gauntlet === "dropped" },
     { id: "invalid", label: "Invalid", test: (p) => p.status === "invalid" },
   ];
@@ -197,7 +197,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
   if (round.kind === "round_zero") {
     const notes = [
       assignedChecks === 0 && "No checkers are assigned yet, so nobody has anything to check.",
-      summary.untested > 0 && `${plural(summary.untested, "problem")} haven't been through the gauntlet.`,
+      summary.untested > 0 && `${plural(summary.untested, "problem")} haven't been through review.`,
     ].filter(Boolean);
     if (notes.length > 0) warnings.checking = notes.join(" ");
     if (summary.open_checks > 0) {
@@ -308,19 +308,19 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
           <h2 id="problems-heading" className="text-2xl font-semibold tracking-tight text-snow">
             Problems
           </h2>
-          {models.length > 0 && active.length > 0 && (
+          {round.kind === "round_zero" && models.length > 0 && active.length > 0 && (
             <p className="text-sm text-fog">
-              {loggedTries} of {expectedTries} model tries logged
+              {loggedTries} of {expectedTries} review tries logged
             </p>
           )}
         </div>
 
-        {problems.length > 0 && (
+        {round.kind === "round_zero" && problems.length > 0 && (
         <div className="space-y-4 card p-5">
           <div>
-            <h3 className="text-sm text-snow">Models in the gauntlet</h3>
+            <h3 className="text-sm text-snow">Problem review (retired Round Zero)</h3>
             <p className="mt-1 text-sm text-fog">
-              At least 3 models from 3 different companies, {TRIES_PER_MODEL} tries each, a fresh chat for every try.
+              Historical Round Zero review records. Rated rounds do not benchmark problems against models.
             </p>
           </div>
           {models.length > 0 && (
@@ -350,7 +350,7 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
             </ul>
           )}
           {unsaved.length > 0 && (
-            <p className="text-xs text-fog">A new model is saved with its first logged try.</p>
+            <p className="text-xs text-fog">A new entry is saved with its first logged try.</p>
           )}
           <AddModelForm existing={models.map((m) => m.model)} onAdd={(m) => setAddedModels((xs) => [...xs, m])} />
         </div>

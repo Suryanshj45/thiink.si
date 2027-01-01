@@ -36,7 +36,7 @@ export function Ladder({
               <SplitWords parts={[{ text: "All of ML. The maths under it." }]} />
             </h2>
             <p className="lead-lg paper-muted mt-5 max-w-2xl">
-              One interesting problem at a time. Round 1 calibrates you;
+              One interesting problem at a time. Round 1 trains judgment first;
               from ML-1 we climb.
             </p>
 
@@ -133,7 +133,7 @@ const faqs: [string, string][] = [
   ],
   [
     "Is AI allowed?",
-    "Yes, openly and declared. The AI-only baseline is published (6,257 / 7,500). You are scored on tasks, decision log and live defence — judgment, not prompt secrecy.",
+    "Yes, openly and declared. You are scored on tasks, decision log and live defence — judgment, not prompt secrecy.",
   ],
   [
     "When is Round 1?",

@@ -76,7 +76,7 @@ export function OnboardingForm() {
             You&apos;re in, <span className="text-duo">{profile.handle}</span>
           </>
         }
-        lead="Your handle is set. Head to the Arena to register for a round — problems are set by the organizers, and AI-allowed rounds publish an honest AI baseline to calibrate against."
+        lead="Your handle is set. Head to the Arena to register for a round — problems are set by the organizers, and every round teaches its concept in the editorial."
       >
         <Link
           href={ARENA_HOME}

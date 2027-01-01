@@ -1,16 +1,16 @@
 // Guard: landing tells one story at cinematic scale — research company
-// ultimate, Arena training ground, honest baseline, no notebook clutter.
+// ultimate, Arena training ground, honest scoring, no notebook clutter.
 import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 let fail = 0;
 const must = [
   ["src/components/Hero.tsx", "beat-2"],
   ["src/app/page.tsx", "ProductDemo"],
-  ["src/app/page.tsx", "BaselineBeat"],
+  ["src/app/page.tsx", "RoundBeat"],
   ["src/app/page.tsx", "Honesty"],
   ["src/app/page.tsx", "Faq"],
   ["src/components/landing/Story.tsx", "CountUp"],
-  ["src/components/landing/Story.tsx", "No AI-proof claims"],
+  ["src/components/landing/Story.tsx", "Honest scoring."],
   ["src/components/landing/ProductDemo.tsx", "sealed problems stay sealed"],
   ["src/components/landing/Motion.tsx", "iπ"],
   ["src/app/globals.css", ".display-hero"],
