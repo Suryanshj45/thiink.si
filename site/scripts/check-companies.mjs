@@ -39,6 +39,34 @@ const editorials=[...data.matchAll(/"editorial": "((?:[^"\\]|\\.)*)"/g)].map(m=>
 if (prompts.length!==ids.length || editorials.length!==ids.length) fail("prompt/editorial count mismatch");
 if (prompts.some(p=>p.length<80)) fail("prompt under 80 chars");
 if (editorials.some(e=>e.length<120)) fail("editorial under 120 chars");
+// Theme alignment: Companies must speak the sitewide grammar.
+const index = readFileSync("src/app/companies/page.tsx", "utf8");
+const companyPage = readFileSync("src/app/companies/[company]/page.tsx", "utf8");
+const questionPage = readFileSync("src/app/companies/question/[id]/page.tsx", "utf8");
+for (const [name, src, needles] of [
+  ["index", index, ["PageHero", "Reveal", "CountUp", "display-2", "paper paper-sheet", "mini-toc"]],
+  ["company", companyPage, ["PageHero", "Reveal", "display-2", "editorial-blocks"]],
+  ["question", questionPage, ["PageHero", 'tone="medium"', "paper mount-fade"]],
+]) for (const needle of needles) if (!src.includes(needle)) fail(`theme: ${name} missing ${needle}`);
+if (!explorer.includes("Clear")) fail("theme: explorer clear-filters missing");
+for (const needle of ["LoopVisual", "loop-beat", "company-card", "Analytics"]) if (!index.includes(needle)) fail(`polish: index missing ${needle}`);
+if (index.includes("loop-hero.") || index.includes("loop-hero-data") || index.includes("loopHero")) fail("polish: photoreal loop hero must not return; SVG LoopVisual is the chosen hero");
+if (!companyPage.includes("signal-sheet")) fail("polish: company signal sheet missing");
+if (!questionPage.includes("answer-scaffold")) fail("polish: answer scaffold missing");
+const practice = readFileSync("src/components/companies/Practice.tsx", "utf8");
+for (const needle of ["timer-ring", "hint-ladder"]) if (!practice.includes(needle)) fail(`polish: practice missing ${needle}`);
 const nav = readFileSync("src/content/site.ts", "utf8");
 if (!nav.includes('"/companies/"')) fail("nav missing Companies");
 console.log(`check:companies ok — ${companies.length} companies, ${ids.length} questions`);
+
+// Fix-all gaps: facets, sync, mock loop, analytics, migration present (not applied by guard)
+for (const needle of ["facet(", "matches(q,k)"]) if (!explorer.includes(needle)) fail(`facets missing ${needle}`);
+const progress = readFileSync("src/lib/company-progress.ts", "utf8");
+for (const needle of ["company_progress", "syncProgress", "pushGrade"]) if (!progress.includes(needle)) fail(`sync missing ${needle}`);
+readFileSync("src/app/companies/mock/page.tsx", "utf8");
+const mock = readFileSync("src/components/companies/MockLoop.tsx", "utf8");
+for (const needle of ["Bar raiser", "Finish turn"]) if (!mock.includes(needle)) fail(`mock loop missing ${needle}`);
+const analytics = readFileSync("src/components/companies/Analytics.tsx", "utf8");
+for (const needle of ["Where you stand", "weakest"]) if (!analytics.includes(needle)) fail(`analytics missing ${needle}`);
+const migration = readFileSync("../supabase/migrations/0008_company_progress.sql", "utf8");
+if (!migration.includes("enable row level security") || !migration.includes("auth.uid()")) fail("0008 RLS missing");
