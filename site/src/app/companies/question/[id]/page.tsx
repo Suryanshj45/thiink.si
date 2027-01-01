@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { CompanyMark } from "@/components/companies/CompanyMark";
 import { Practice } from "@/components/companies/Practice";
 import { companies, companyQuestions } from "@/content/companies";
 import { site } from "@/content/site";
@@ -22,6 +23,7 @@ export default async function QuestionPage({params}:{params:Promise<{id:string}>
   <p className="pt-8 text-sm"><Link className="text-machine hover:underline" href={`/companies/${c.slug}/`}>← {c.name}</Link>
    <span className="text-faint"> · {q.role} · {q.type}</span></p>
   <header className="py-10">
+   <CompanyMark name={c.name} slug={c.slug}/>
    <p className="eyebrow">{q.topic} · {q.difficulty} · {q.recency}</p>
    <h1 className="mt-3 text-4xl font-semibold tracking-tight text-snow sm:text-5xl">{q.title}</h1>
    <div className="mt-5 flex flex-wrap gap-2 text-xs">

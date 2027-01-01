@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { PageHero } from "@/components/PageHero";
 import { Explorer } from "@/components/companies/Explorer";
-import { TrademarkDisclaimer } from "@/components/companies/CompanyMark";
+import { CompanyMark, TrademarkDisclaimer } from "@/components/companies/CompanyMark";
 import { companies, companyQuestions } from "@/content/companies";
 import { site } from "@/content/site";
 
@@ -21,6 +21,7 @@ export default async function CompanyPage({params}:{params:Promise<{company:stri
  const qs=companyQuestions.filter(q=>q.company===c.slug);
  return <><Nav/><main className="shell pb-24">
   <p className="pt-8 text-sm"><Link className="text-machine hover:underline" href="/companies/">← All companies</Link></p>
+  <div className="pt-10"><CompanyMark name={c.name} slug={c.slug} size="lg"/></div>
   <PageHero eyebrow={`Companies · ${c.region}`} title={`${c.name}, as reported.`} lead={<>{c.focus}. <span className="text-snow">{c.signal}</span></>}/>
   <div className="mb-12 grid gap-4 lg:grid-cols-3">
    <section className="card p-6" aria-labelledby="loop"><h2 id="loop" className="font-semibold text-snow">Reported loop shape</h2>

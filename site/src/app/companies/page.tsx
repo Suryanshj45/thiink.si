@@ -25,7 +25,7 @@ export default function CompaniesPage(){
    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {companies.map(c=>{const n=companyQuestions.filter(q=>q.company===c.slug).length;return <li key={c.slug}>
      <Link href={`/companies/${c.slug}/`} className="card card-hover block h-full p-5">
-      <CompanyMark name={c.name}/>
+      <CompanyMark name={c.name} slug={c.slug}/>
       <span className="mt-1 block text-xs uppercase tracking-wide text-faint">{c.region}</span>
       <span className="mt-3 block text-sm leading-6 text-fog">{c.focus}</span>
       <span className="mt-4 block text-sm text-machine">{n} questions · prep path →</span>
