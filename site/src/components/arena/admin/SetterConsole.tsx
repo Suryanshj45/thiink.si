@@ -84,7 +84,7 @@ export function SetterConsole({
   onChanged: () => void;
   showFlash: (text: string, tone?: "success" | "error") => void;
 }) {
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editingEditorial, setEditingEditorial] = useState<string>("intro");
@@ -114,8 +114,9 @@ export function SetterConsole({
       audit: audit.rows, auditError: audit.error,
     };
   }, [round.id]);
-  const { state } = useLoad(`${round.id}:${refreshKey}`, load);
+  const { state, reload, reloading } = useLoad(`setter:${round.id}`, load);
   const available = state.status === "ready" ? true : state.status === "error" ? false : null;
+  const loadError = state.status === "error" ? state.error : null;
   const editorials = state.status === "ready" ? state.data.editorials : [];
   const announcements = state.status === "ready" ? state.data.announcements : [];
   const participants = state.status === "ready" ? state.data.participants : [];
@@ -130,7 +131,7 @@ export function SetterConsole({
     setError(null);
     try {
       showFlash(await fn());
-      setRefreshKey((k) => k + 1);
+      reload();
       onChanged();
     } catch (e) {
       setError(errorMessage(e));
@@ -145,11 +146,8 @@ export function SetterConsole({
   if (!available) {
     return (
       <Panel title="Setter console" lead="Schedule, editorial, announcements, grading, preflight and clone.">
-        <Notice tone="info">
-          These tools need migration <span className="font-mono">0006_setter_console_phase1</span>, which
-          hasn&apos;t been applied yet. The existing console above keeps working exactly as before —
-          nothing about this round changes until the migration is approved and applied.
-        </Notice>
+        <Notice tone="error">Couldn&apos;t load setter tools: {loadError?.message}</Notice>
+        <SecondaryButton type="button" onClick={reload} disabled={reloading}>{reloading ? "Retrying…" : "Try again"}</SecondaryButton>
       </Panel>
     );
   }
@@ -163,11 +161,12 @@ export function SetterConsole({
 
   function exportCsv() {
     const head = "handle,as_solver,as_setter,source,registered_at,submissions,accepted,upsolve_accepted,decision_log,decision_log_score,defence_score,manual_score";
+    const cell = (v: unknown) => { const s = String(v ?? ""); const safe = /^[=+\-@]/.test(s) ? `'${s}` : s; return `"${safe.replaceAll('"', '""')}"`; };
     const rows = participants.map((p) => [
       p.handle, p.as_solver, p.as_setter, p.source ?? "", p.registered_at, p.submissions,
       p.accepted, p.upsolve_accepted, p.has_decision_log,
       p.decision_log_score ?? "", p.defence_score ?? "", p.manual_score ?? "",
-    ].join(","));
+    ].map(cell).join(","));
     const url = URL.createObjectURL(new Blob([[head, ...rows].join("\n")], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
@@ -184,7 +183,7 @@ export function SetterConsole({
         title="Schedule"
         lead="Registration, defence, editorial and results times. Auto-phase is opt-in: when on, the phase follows this schedule (never opens solving without lettered problems, never finishes before results time)."
       >
-        <form
+        <form key={JSON.stringify([round.announce_at,round.registration_opens_at,round.registration_closes_at,round.defence_starts_at,round.defence_ends_at,round.editorial_publishes_at,round.results_publishes_at,round.auto_phase])}
           className="space-y-5"
           onSubmit={(e: FormEvent<HTMLFormElement>) => {
             e.preventDefault();
@@ -234,13 +233,13 @@ export function SetterConsole({
               {busy === "schedule" ? "Saving…" : "Save schedule"}
             </PrimaryButton>
             <SecondaryButton type="button" disabled={busy !== null}
-              onClick={() => void run("auto", async () => {
+              onClick={() => { if (!window.confirm("Apply the schedule phase now? This can open or close the round for participants.")) return; void run("auto", async () => {
                 const res = await rpc<{ phase: string; changed: boolean; reason?: string }>(
                   "admin_apply_auto_phase", { p_round_id: round.id });
                 return res.changed
                   ? `Auto-phase moved the round to ${res.phase}.`
                   : `No phase change due (${res.reason ?? "already in step"}). Phase stays ${res.phase}.`;
-              })}>
+              }); }}>
               Apply due phase now
             </SecondaryButton>
           </div>
@@ -288,7 +287,7 @@ export function SetterConsole({
           ))}
         </div>
         <form
-          key={editingEditorial + (currentEditorial?.id ?? "new")}
+          key={editingEditorial + (currentEditorial?.id ?? "new") + (currentEditorial?.body ?? "") + (currentEditorial?.status ?? "")}
           className="space-y-5"
           onSubmit={(e: FormEvent<HTMLFormElement>) => {
             e.preventDefault();
@@ -333,7 +332,7 @@ export function SetterConsole({
             </Field>
             <Field id="ed-publish" label="Publish at (optional)">
               <input id="ed-publish" type="datetime-local" name="publish_at"
-                defaultValue={toLocalInput(currentEditorial?.publish_at ?? round.editorial_publishes_at)}
+                defaultValue={toLocalInput(currentEditorial?.publish_at ?? null)}
                 className={`${inputClass} [color-scheme:dark]`} />
             </Field>
           </div>
@@ -356,19 +355,20 @@ export function SetterConsole({
                   · {a.kind}{a.letter ? ` · problem ${a.letter}` : ""} · {a.audience} · {a.status}
                   {a.publish_at ? ` · ${formatWhen(a.publish_at)}` : ""}
                 </span>
+                <span className="flex gap-3"><button type="button" disabled={busy !== null} className="text-fog underline-offset-4 hover:text-snow hover:underline" onClick={() => setEditingAnnouncement(a)}>Edit</button>
                 <button type="button" disabled={busy !== null}
                   className="text-fog underline-offset-4 hover:text-snow hover:underline"
-                  onClick={() => void run("ann-del", async () => {
+                  onClick={() => { if (!window.confirm(`Delete announcement “${a.title}”?`)) return; void run("ann-del", async () => {
                     await rpc("admin_delete_announcement", { p_announcement_id: a.id });
                     return "Announcement removed.";
-                  })}>
+                  }); }}>
                   Delete
-                </button>
+                </button></span>
               </li>
             ))}
           </ul>
         )}
-        <form
+        <form key={editingAnnouncement?.id ?? "new-ann"}
           className="space-y-5"
           onSubmit={(e: FormEvent<HTMLFormElement>) => {
             e.preventDefault();
@@ -376,6 +376,7 @@ export function SetterConsole({
             const data = new FormData(form);
             void run("announcement", async () => {
               await rpc("admin_upsert_announcement", {
+                p_id: editingAnnouncement?.id ?? null,
                 p_round_id: round.id,
                 p_kind: String(data.get("kind") ?? "announcement"),
                 p_audience: String(data.get("audience") ?? "all"),
@@ -386,53 +387,53 @@ export function SetterConsole({
                 p_publish_at: fromLocalInput(String(data.get("publish_at") ?? "")),
                 p_problem_id: String(data.get("problem_id") ?? "") || null,
               });
-              form.reset();
+              form.reset(); setEditingAnnouncement(null);
               return "Announcement saved.";
             });
           }}
         >
           <Field id="ann-title" label="Title">
-            <input id="ann-title" name="title" maxLength={160} required className={inputClass} />
+            <input id="ann-title" name="title" maxLength={160} required defaultValue={editingAnnouncement?.title ?? ""} className={inputClass} />
           </Field>
           <Field id="ann-body" label="Body">
-            <textarea id="ann-body" name="body" rows={4} className={inputClass} />
+            <textarea id="ann-body" name="body" rows={4} defaultValue={editingAnnouncement?.body ?? ""} className={inputClass} />
           </Field>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field id="ann-kind" label="Kind">
-              <select id="ann-kind" name="kind" className={`${inputClass} appearance-none`}>
+              <select id="ann-kind" name="kind" defaultValue={editingAnnouncement?.kind ?? "announcement"} className={`${inputClass} appearance-none`}>
                 <option value="announcement">Announcement</option>
                 <option value="clarification">Clarification</option>
               </select>
             </Field>
             <Field id="ann-problem" label="Problem (clarifications)">
-              <select id="ann-problem" name="problem_id" className={`${inputClass} appearance-none`}>
+              <select id="ann-problem" name="problem_id" defaultValue={editingAnnouncement?.problem_id ?? ""} className={`${inputClass} appearance-none`}>
                 <option value="">Whole round</option>
                 {lettered.map((p) => <option key={p.id} value={p.id}>{p.letter}. {p.title}</option>)}
               </select>
             </Field>
             <Field id="ann-audience" label="Audience">
-              <select id="ann-audience" name="audience" className={`${inputClass} appearance-none`}>
+              <select id="ann-audience" name="audience" defaultValue={editingAnnouncement?.audience ?? "all"} className={`${inputClass} appearance-none`}>
                 <option value="all">Everyone</option>
                 <option value="registered">Registered participants</option>
               </select>
             </Field>
             <Field id="ann-status" label="Status">
-              <select id="ann-status" name="status" className={`${inputClass} appearance-none`}>
+              <select id="ann-status" name="status" defaultValue={editingAnnouncement?.status ?? "draft"} className={`${inputClass} appearance-none`}>
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
               </select>
             </Field>
             <Field id="ann-publish" label="Publish at (optional)">
-              <input id="ann-publish" type="datetime-local" name="publish_at"
+              <input id="ann-publish" type="datetime-local" name="publish_at" defaultValue={toLocalInput(editingAnnouncement?.publish_at)}
                 className={`${inputClass} [color-scheme:dark]`} />
             </Field>
             <label className="flex cursor-pointer items-center gap-3 self-end pb-3 text-sm text-fog">
-              <input type="checkbox" name="pinned" className="size-4 accent-[var(--color-machine)]" />
+              <input type="checkbox" name="pinned" defaultChecked={editingAnnouncement?.pinned ?? false} className="size-4 accent-[var(--color-machine)]" />
               Pin to top
             </label>
           </div>
           <PrimaryButton type="submit" busy={busy === "announcement"} className="sm:w-auto">
-            {busy === "announcement" ? "Saving…" : "Add announcement"}
+            {busy === "announcement" ? "Saving…" : editingAnnouncement ? "Save announcement" : "Add announcement"}
           </PrimaryButton>
         </form>
       </Panel>
@@ -476,7 +477,8 @@ export function SetterConsole({
                     <td className="py-2 pr-3 text-fog">{p.has_decision_log ? "yes" : "no"}</td>
                     {(["decision_log", "defence", "manual"] as const).map((component) => (
                       <td key={component} className="py-2 pr-3">
-                        <GradeInput
+                        <GradeInput key={`${p.user_id}:${component}:${component === "decision_log" ? p.decision_log_score : component === "defence" ? p.defence_score : p.manual_score}`}
+                          label={`${component.replace("_"," ")} score for @${p.handle}`}
                           initial={component === "decision_log" ? p.decision_log_score
                             : component === "defence" ? p.defence_score : p.manual_score}
                           disabled={busy !== null}
@@ -573,6 +575,7 @@ export function SetterConsole({
           onSubmit={(e: FormEvent<HTMLFormElement>) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget);
+            if (!window.confirm("Clone this round as a new hidden draft?")) return;
             void run("clone", async () => {
               const created = await rpc<{ id: number }>("admin_clone_round", {
                 p_source_round_id: round.id,
@@ -604,18 +607,18 @@ export function SetterConsole({
   );
 }
 
-function GradeInput({ initial, disabled, onSave }: {
-  initial: number | null; disabled: boolean; onSave: (score: number) => void;
+function GradeInput({ initial, disabled, onSave, label }: {
+  initial: number | null; disabled: boolean; onSave: (score: number) => void; label: string;
 }) {
   const [value, setValue] = useState(initial === null ? "" : String(initial));
   return (
     <span className="flex items-center gap-2">
-      <input aria-label="Score" inputMode="decimal" value={value} disabled={disabled}
+      <input aria-label={label} min={0} max={1000} type="number" inputMode="decimal" value={value} disabled={disabled}
         onChange={(e) => setValue(e.target.value)}
         className="w-20 rounded-lg border border-white/15 bg-ink/60 px-2 py-1.5 text-snow" />
       <button type="button" disabled={disabled || value.trim() === ""}
         className="text-fog underline-offset-4 hover:text-snow hover:underline disabled:opacity-50"
-        onClick={() => { const n = Number(value); if (!Number.isNaN(n)) onSave(n); }}>
+        onClick={() => { const n = Number(value); if (Number.isFinite(n) && n >= 0 && n <= 1000) onSave(n); else window.alert("Score must be between 0 and 1000."); }}>
         Save
       </button>
     </span>

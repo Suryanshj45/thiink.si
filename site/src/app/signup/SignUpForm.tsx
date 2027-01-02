@@ -25,7 +25,8 @@ export function SignUpForm() {
   const id = useId();
   const next = safeNext(useSearchParams().get("next"));
   const session = useLeaveWhenSignedIn(next);
-  const [busy, setBusy] = useState(false);
+  const [busyRaw, setBusy] = useState(false);
+  const busy = busyRaw && session.status !== "error";
   const [error, setError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export function SignUpForm() {
     }
   }
 
-  if (sentTo) {
+  if (sentTo && session.status !== "signed_in") {
     return <CheckInbox email={sentTo} afterConfirm={afterConfirm} onRestart={() => setSentTo(null)} />;
   }
 
@@ -160,6 +161,7 @@ export function SignUpForm() {
             </Link>
           </Notice>
         )}
+        {session.status === "error" && <Notice tone="error">{session.message}</Notice>}
         {error && <div id={`${id}-form-error`}><Notice tone="error">{error}</Notice></div>}
         <Turnstile ref={turnstileRef} onToken={handleCaptchaToken} />
         <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured || (turnstileConfigured && !captchaToken)}>

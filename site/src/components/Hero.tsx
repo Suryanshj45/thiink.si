@@ -18,19 +18,23 @@ const faculties = [
  * turn/scale drift). Beat 1 identity + CTA, beat 2
  * the second problem, beat 3 the faculty the Arena trains. Reference
  * scroll-film grammar in thiink's own identity; nothing copied.
- * Inactive beats are aria-hidden + inert. Reduced motion / no-JS
- * collapses to stacked static sections via CSS + noscript.
+ * Inactive beats are aria-hidden + inert ONLY while the scroll film
+ * is actually running. Reduced motion / no-JS collapses to stacked
+ * static sections via CSS + noscript, and every beat (including the
+ * beat-3 link) stays reachable there — the old code left beats 2–3
+ * inert + aria-hidden forever for reduced-motion and no-JS visitors
+ * even though CSS showed them.
  */
 export function Hero() {
   const sceneRef = useRef<HTMLElement>(null);
   const progressRef = useRef(0);
   const [beat, setBeat] = useState(0);
+  const [motion, setMotion] = useState(false);
 
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    scene.dataset.motion = "true";
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0;
     let current = 0;
     let lastBeat = 0;
@@ -49,14 +53,33 @@ export function Hero() {
       }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const start = () => {
+      scene.dataset.motion = "true";
+      setMotion(true);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      delete scene.dataset.motion;
+      scene.style.removeProperty("--p");
+      progressRef.current = 0;
+      setMotion(false);
+    };
+    const onChange = () => (query.matches ? stop() : start());
+    if (!query.matches) start();
+    query.addEventListener("change", onChange);
+    return () => {
+      query.removeEventListener("change", onChange);
+      cancelAnimationFrame(raf);
+      delete scene.dataset.motion;
+    };
   }, []);
 
-  const beatProps = (index: number) => ({
-    "aria-hidden": beat !== index,
-    inert: beat !== index,
-  });
+  const beatProps = (index: number) =>
+    motion
+      ? { "aria-hidden": beat !== index, inert: beat !== index }
+      : { "aria-hidden": undefined, inert: undefined };
 
   return (
     <section id="top" ref={sceneRef} className="hero-scene relative isolate">
@@ -85,8 +108,12 @@ export function Hero() {
               thiink.si is a research company working on the problems of the superintelligence era. The Arena is how we build the community for that work.
             </p>
             <div className="hero-rise mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 [animation-delay:240ms] sm:mt-9">
-              <AuthCta signedOutLabel="Create account for Round 1" signedInLabel="Open Round 1" signedInHref="/round/?id=2" />
+              <AuthCta signedOutLabel="Create account" signedInLabel="Open Round 1" signedInHref="/round/?id=2" />
             </div>
+            <p className="hero-rise mt-4 max-w-[34rem] text-sm leading-relaxed text-fog [animation-delay:320ms]">
+              Round 1 registration opens 7 January 2027 (IST); solve 9 January 10:00 IST – 11 January 10:00 IST.
+              Creating an account now isn&apos;t registration — you register for the round separately once it opens.
+            </p>
           </div>
         </div>
 
@@ -127,13 +154,13 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="absolute bottom-8 right-[clamp(1.25rem,4vw,4.5rem)] hidden items-center gap-4 sm:flex" aria-hidden="true">
+        <div className={`absolute bottom-8 right-[clamp(1.25rem,4vw,4.5rem)] hidden items-center gap-4 ${motion ? "sm:flex" : ""}`} aria-hidden="true">
           <span className="font-mono text-xs text-faint">0{beat + 1} / 03</span>
           <span className="scene-rail block h-px w-24 overflow-hidden bg-white/15">
             <span className="scene-rail-fill block h-full bg-duo" />
           </span>
         </div>
-        <div className={`absolute bottom-8 left-[clamp(1.25rem,4vw,4.5rem)] hidden items-center gap-3 text-sm text-faint transition-opacity duration-500 sm:flex ${beat === 0 ? "opacity-100" : "opacity-0"}`} aria-hidden="true">
+        <div className={`absolute bottom-8 left-[clamp(1.25rem,4vw,4.5rem)] hidden items-center gap-3 text-sm text-faint transition-opacity duration-500 ${motion ? "sm:flex" : ""} ${beat === 0 ? "opacity-100" : "opacity-0"}`} aria-hidden="true">
           <span className="sr-only">Scroll</span><span className="scroll-cue-arrow text-lg">⌄</span>
         </div>
       </div>

@@ -185,6 +185,9 @@ const messages: Record<string, string> = {
   component_invalid: "Pick a grading component.",
   score_invalid: "Score must be between 0 and the maximum.",
   participant_not_found: "That person isn't registered for this round.",
+  decision_log_incomplete: "Tools, approach and verification are required (approach and verification at least 40 characters each).",
+  decision_log_closed: "The decision log closed 24 hours after the solve window.",
+  not_registered: "Register as a solver in this round before saving a decision log.",
   problems_not_ready: "Solving can't open yet: letter at least one active problem and seal an answer for every lettered problem first.",
 };
 
@@ -326,7 +329,9 @@ const whenFormat = new Intl.DateTimeFormat(undefined, {
 
 /** "Thu 3 Dec, 23:59 GMT+5:30" in the reader's time zone. */
 export function formatWhen(iso: string): string {
-  return whenFormat.format(new Date(iso));
+  const d = new Date(iso);
+  const base = whenFormat.format(d);
+  return d.getFullYear() === new Date().getFullYear() ? base : `${base} ${d.getFullYear()}`;
 }
 
 const relativeFormat = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
@@ -342,6 +347,8 @@ export function formatRelative(ms: number): string {
 /** "1:59:03" for a countdown; never negative. */
 export function formatClock(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
+  const days = Math.floor(total / 86400);
+  if (days > 0) return `${days}d ${Math.floor((total % 86400) / 3600)}h ${Math.floor((total % 3600) / 60)}m`;
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;

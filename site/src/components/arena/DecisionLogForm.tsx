@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
-import { Field, Notice, PrimaryButton, inputClass } from "@/components/arena/form";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Field, Notice, PrimaryButton, SecondaryButton, inputClass } from "@/components/arena/form";
 import { errorMessage, unwrap, useLoad } from "@/lib/rounds";
 import { supabase } from "@/lib/supabase";
 
@@ -30,22 +30,26 @@ const FIELDS: Array<{ key: keyof Omit<Log, "updated_at">; label: string; hint: s
  * Decision log: 1,000 points, required for top-10 eligibility in AI-allowed
  * rounds. Editable during solving and for 24h after the window closes.
  */
-export function DecisionLogForm({ roundId, editable }: { roundId: number; editable: boolean }) {
+export function DecisionLogForm({ roundId, editable, viewerKey = "anon", blockedReason = null, closed = false }: { roundId: number; editable: boolean; viewerKey?: string; blockedReason?: string | null; closed?: boolean }) {
   const load = useCallback(
     () => unwrap(supabase().rpc("get_my_decision_log", { p_round_id: roundId })) as unknown as Promise<Log | null>,
     [roundId],
   );
-  const { state } = useLoad(`decision-log:${roundId}`, load);
+  const { state, reload } = useLoad(blockedReason ? null : `decision-log:${roundId}:${viewerKey}`, load);
   const [draft, setDraft] = useState<Log | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
 
+  const storageKey = `thiink-decision-log:${roundId}:${viewerKey}`;
+  useEffect(() => { try { const raw = localStorage.getItem(storageKey); if (raw) setDraft(JSON.parse(raw) as Log); } catch {} }, [storageKey]); // eslint-disable-line react-hooks/set-state-in-effect -- restoring local draft
+  useEffect(() => { if (draft) try { localStorage.setItem(storageKey, JSON.stringify(draft)); } catch {} }, [draft, storageKey]);
   const log = draft ?? (state.status === "ready" && state.data ? state.data : EMPTY);
   const hasSaved = state.status === "ready" && !!state.data;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!log.tools.trim() || log.approach.trim().length < 40 || log.verification.trim().length < 40) { setError("Tools, approach and verification are required (approach and verification at least 40 characters each)."); return; }
     setBusy(true);
     setError(null);
     try {
@@ -60,20 +64,9 @@ export function DecisionLogForm({ roundId, editable }: { roundId: number; editab
           p_feedback: log.feedback,
         }),
       )) as unknown as Log;
-      setDraft(saved);
+      setDraft(saved); try { localStorage.removeItem(storageKey); } catch {}
       setSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-    } catch (err) {
-      const msg = errorMessage(err);
-      setError(
-        msg.includes("decision_log_incomplete")
-          ? "Tools, approach and verification are required (approach and verification at least 40 characters each)."
-          : msg.includes("decision_log_closed")
-            ? "The decision log closed 24 hours after the solve window."
-            : msg.includes("not_registered")
-              ? "Register as a solver in this round before saving a decision log."
-              : msg,
-      );
-    } finally {
+    } catch (err) { setError(errorMessage(err)); } finally {
       setBusy(false);
     }
   }
@@ -89,17 +82,17 @@ export function DecisionLogForm({ roundId, editable }: { roundId: number; editab
           failure analysis — 250 points each. An honest, specific log can outscore a boilerplate one attached to a
           higher task score. Editable during solving and for 24 hours after the window closes.
         </p>
-        {state.status === "loading" ? (
+        {blockedReason ? (
+          <div className="mt-6 space-y-4"><Notice tone="info">{blockedReason}</Notice></div>
+        ) : state.status === "loading" ? (
           <p className="mt-6 text-sm text-fog">Loading your decision log…</p>
         ) : state.status === "error" ? (
-          <div className="mt-6">
-            <Notice tone="info">
-              The decision-log form opens once the platform update is applied. Keep your notes — you will be able to
-              paste them here during the solve window.
-            </Notice>
+          <div className="mt-6 space-y-4">
+            <Notice tone="error">{state.error.message}</Notice>
+            <SecondaryButton type="button" onClick={reload}>Try again</SecondaryButton>
           </div>
         ) : !editable && !hasSaved ? (
-          <p className="mt-6 text-sm text-fog">The form opens when solving starts. Start your notes now; specificity is the signal.</p>
+          <p className="mt-6 text-sm text-fog">{closed ? "Editing has closed for this round." : "The form opens when solving starts. Start your notes now; specificity is the signal."}</p>
         ) : (
           <form onSubmit={onSubmit} className="mt-8 space-y-6" aria-busy={busy || undefined}>
             {FIELDS.map((f) => {
@@ -112,7 +105,7 @@ export function DecisionLogForm({ roundId, editable }: { roundId: number; editab
                   <Field id={`log-${f.key}`} label={f.label} hint={f.hint}>
                     <textarea
                       id={`log-${f.key}`}
-                      rows={f.rows}
+                      rows={f.rows} maxLength={f.key === "tools" ? 1000 : f.key === "approach" || f.key === "verification" ? 6000 : 2000}
                       required={f.required}
                       aria-required={f.required || undefined}
                       aria-describedby={minLength ? `log-${f.key}-count` : undefined}

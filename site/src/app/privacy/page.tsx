@@ -51,7 +51,7 @@ export default function PrivacyPage() {
         <PageHero eyebrow={`Updated ${UPDATED}`} title="Privacy" lead="The short version: thiink.si collects as little as it can. No ads, no tracking cookies, and we never sell your data. If you only read the site, we learn almost nothing about you. If you join the arena, we store what the contest needs to run — your account, your handle, and your entries — and you can ask us to delete it." />
         <div className="prose-measure">
 
-        <nav aria-label="On this page" className="mini-toc mt-10"><a href="#reading-the-site">Reading the site</a><a href="#stays-on-your-device">Stays on your device</a><a href="#companies-practice">Companies practice</a>{newsletter.action ? <a href="#the-newsletter">The newsletter</a> : null}<a href="#arena-accounts">Arena accounts</a><a href="#email">Email</a><a href="#how-long-we-keep-it">How long we keep it</a><a href="#your-choices-export-and-deletion">Your choices</a><a href="#children">Children</a><a href="#changes-and-contact">Changes and contact</a></nav>
+        <nav aria-label="On this page" className="mini-toc mt-10"><a href="#reading-the-site">Reading the site</a><a href="#stays-on-your-device">Stays on your device</a><a href="#companies-practice">Companies practice</a>{newsletter.action ? <a href="#the-newsletter">The newsletter</a> : null}<a href="#arena-accounts">Arena accounts</a><a href="#email">Email</a>{analyticsEnabled ? <a href="#analytics">Analytics</a> : null}<a href="#how-long-we-keep-it">How long we keep it</a><a href="#your-choices-export-and-deletion">Your choices</a><a href="#children">Children</a><a href="#changes-and-contact">Changes and contact</a></nav>
         <div className="editorial-blocks mt-4">
           <Block id="reading-the-site" title="Reading the site">
             <p>
@@ -67,8 +67,9 @@ export default function PrivacyPage() {
               Sign-in and sign-up pages may load Cloudflare Turnstile, a bot check, from{" "}
               <code>challenges.cloudflare.com</code>. When it is enabled, Cloudflare receives the request details
               needed to tell a person from a bot (such as your IP address and browser signals) under its privacy
-              policy above, and returns a one-time token that our authentication provider verifies. We do not use
-              it for advertising or cross-site tracking.
+              policy above, and returns a one-time token that our authentication provider verifies. Turnstile may
+              also store a token or cookie in your browser to remember the check. We do not use it for advertising
+              or cross-site tracking.
             </p>
           </Block>
 
@@ -93,6 +94,11 @@ export default function PrivacyPage() {
               storage so you stay signed in between visits. Signing out, or clearing this site&apos;s data, removes
               it from your browser.
             </p>
+            <p>
+              After a site update, an open tab can briefly hold stale code. To recover without looping, the site
+              keeps a temporary reload marker (the page path and a timestamp) in session storage; it is never sent
+              anywhere and disappears when you close the tab.
+            </p>
           </Block>
 
           <Block id="companies-practice" title="Companies practice">
@@ -110,9 +116,14 @@ export default function PrivacyPage() {
           {newsletter.action ? (
           <Block id="the-newsletter" title="The newsletter">
             <p>
-              When you subscribe, your email address goes to our newsletter provider, which stores it and sends the
-              Sunday brief. It is used for nothing else. Every email has a one-click unsubscribe link, and
-              unsubscribing deletes you from the list.
+              The email-announcements form sends your email address directly from your browser to our newsletter
+              provider, which therefore also receives the usual request details (such as your IP address and
+              browser). The provider stores the address and sends round announcements; it is used for nothing
+              else, and subscribing is not an Arena account or round registration. Signup is only complete once
+              you confirm from the confirmation email — if no confirmation email arrives, you are not subscribed.
+              An invisible anti-spam field in the form discards automated submissions. Every announcement email
+              carries an unsubscribe link; unsubscribing stops the emails, and you can also email us (below) to
+              have the address removed.
             </p>
           </Block>
           ) : null}
@@ -120,7 +131,8 @@ export default function PrivacyPage() {
           <Block id="arena-accounts" title="Arena accounts">
             <p>
               If you join the Arena (our community training ground), we create an account for you with our database and
-              authentication provider, Supabase. We store:
+              authentication provider, Supabase. Creating an account is not registering for a round — registration
+              is a separate step for each round. We store:
             </p>
             <ul className="space-y-2">
               <li>your email address and a securely hashed password (we never see the password itself);</li>
@@ -155,7 +167,9 @@ export default function PrivacyPage() {
           <Block id="email" title="Email">
             <p>
               We send account email (confirmation, password reset) and contest email (round invitations, deadlines,
-              results) through Resend, our email provider. We do not send marketing email to Arena accounts
+              results) through Resend, our email provider, which receives your email address and the message
+              content in order to deliver it. Account and contest email is part of running your account; we do
+              not send marketing email to Arena accounts
               {newsletter.action ? " beyond the newsletter you separately subscribed to" : ""}.
             </p>
           </Block>
@@ -171,9 +185,10 @@ export default function PrivacyPage() {
 
           <Block id="how-long-we-keep-it" title="How long we keep it">
             <p>
-              Account and contest data is kept while your account exists and for as long as results are published, so
-              standings and published results remain accurate. Synced Companies grades are kept while your account
-              exists.{newsletter.action ? " Newsletter data is kept until you unsubscribe." : ""}
+              Account and contest data — including submissions, decision logs, defence notes and fair-play signals —
+              is kept while your account exists and for as long as results are published, so standings and
+              published results remain accurate. Synced Companies grades are kept while your account
+              exists.{newsletter.action ? " Newsletter data is kept until you unsubscribe or ask us to remove it." : ""}
             </p>
           </Block>
 
@@ -181,12 +196,14 @@ export default function PrivacyPage() {
             <p>
               Email <a href={`mailto:${site.contact}`}>{site.contact}</a> and we will send you a copy of the data we
               hold about you, correct it, or delete your account and contest entries. Deleting your account removes
-              your email, handle, entries and synced Companies grades; anonymised results already published may remain without your name. We aim to respond within 30 days.
+              your email, handle, entries, decision logs and synced Companies grades from our live systems;
+              anonymised results already published may remain without your name. The same address is the contact
+              for any privacy question or complaint. We aim to respond within 30 days.
             </p>
           </Block>
 
           <Block id="children" title="Children">
-            <p>The arena is for people aged 18 or over.</p>
+            <p>The arena is for people aged 18 or over. If we learn an account belongs to someone under 18, we will delete it; a parent or guardian can also email us at the address below to have it removed.</p>
           </Block>
 
           <Block id="changes-and-contact" title="Changes and contact">

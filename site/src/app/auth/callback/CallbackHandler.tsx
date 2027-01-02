@@ -116,7 +116,7 @@ export function CallbackHandler() {
       footer={
         <>
           Need a fresh link? Sign in and we&apos;ll offer to send another, or{" "}
-          <Link href="/signup/" className="text-snow underline underline-offset-4">
+          <Link href={withNext("/signup/", next === "/onboarding/" ? null : next)} className="text-snow underline underline-offset-4">
             sign up again
           </Link>
           .

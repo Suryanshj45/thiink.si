@@ -23,7 +23,7 @@ const checks = [
   ["console ui", consoleUi, [
     "admin_update_schedule", "admin_upsert_editorial", "admin_upsert_announcement",
     "admin_list_participants", "admin_set_grade", "admin_clone_round",
-    "admin_round_preflight", "Export CSV", "0006_setter_console_phase1",
+    "admin_round_preflight", "Export CSV", "Couldn&apos;t load setter tools", "window.confirm", "editingAnnouncement",
     "admin_list_decision_logs", "admin_list_audit",
   ]],
   ["admin wiring", read("src/app/admin/round/AdminRound.tsx"), ["SetterConsole"]],

@@ -8,7 +8,8 @@ import { useSession } from "@/lib/session";
  * rendered, so a hard-coded "Create account" link is wrong for every
  * signed-in visitor (the bug Suryansh hit as admin on /arena/).
  * Every signup CTA goes through here:
- *   loading / unconfigured -> neutral Arena link (never a false signup)
+ *   loading / unconfigured -> neutral Arena link (never a false signup,
+ *                             and label always matches its href)
  *   signed_out             -> the signup label the caller asked for
  *   signed_in, no handle   -> Choose your handle
  *   signed_in, admin       -> Organizer console (or caller signed-in label)
@@ -50,11 +51,21 @@ export function AuthCta({
       </Link>
     );
   }
-  // loading, unconfigured, signed_in, error: never tell a possibly
-  // signed-in person to create an account.
+  if (session.status === "loading" || session.status === "unconfigured") {
+    // Session unknown (or accounts off): never tell a possibly
+    // signed-in person to create an account, and never pair the
+    // neutral label with a caller href it doesn't describe (the old
+    // code said "Enter the Arena" while linking to /companies/ or a
+    // gated round). The Arena page itself resolves auth state.
+    return (
+      <Link href="/arena/" className={className} onClick={onClick} aria-busy={session.status === "loading" || undefined}>
+        Enter the Arena
+      </Link>
+    );
+  }
   return (
     <Link href={signedInHref} className={className} onClick={onClick}>
-      {session.status === "loading" || session.status === "unconfigured" ? "Enter the Arena" : signedInLabel}
+      {signedInLabel}
     </Link>
   );
 }
@@ -73,6 +84,13 @@ export function AuthCtaText({ className = "font-medium text-snow underline under
     return (
       <Link href="/onboarding/?next=%2Farena%2F" className={className}>
         Choose your handle
+      </Link>
+    );
+  }
+  if (session.status === "signed_in" && session.profile?.is_admin) {
+    return (
+      <Link href="/admin/" className={className}>
+        Open the organizer console
       </Link>
     );
   }

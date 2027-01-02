@@ -5,6 +5,7 @@ import { Hero } from "@/components/Hero";
 import { Faq, Ladder } from "@/components/landing/LadderFaq";
 import { ProductDemo } from "@/components/landing/ProductDemo";
 import { RoundBeat, Honesty } from "@/components/landing/Story";
+import { AnchorRescroll } from "@/components/landing/AnchorRescroll";
 import { Meaning } from "@/components/Meaning";
 import { companyTracks, curriculum } from "@/components/MLCurriculum";
 import { Nav } from "@/components/Nav";
@@ -70,6 +71,9 @@ export default function Home() {
         <Meaning />
         <Faq />
         <FinalCta />
+        {/* Last, so its effect runs after the pinned scenes have set
+            data-motion heights; see AnchorRescroll. */}
+        <AnchorRescroll />
       </main>
       <Footer />
     </>

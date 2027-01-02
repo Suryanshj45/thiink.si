@@ -124,7 +124,14 @@ function Room({
   const isAdmin = session.status === "signed_in" && !!session.profile?.is_admin;
   // Draft / not-yet-started rounds are sealed in the database for everyone
   // except organizers, so a preview here can only ever be an admin's.
-  const adminPreview = isAdmin && !live;
+  const adminPreview = isAdmin && (round.phase === "draft" || !released);
+  useEffect(() => {
+    if (live || round.phase === "finished") return;
+    const iv = setInterval(reload, 15000);
+    const onVis = () => { if (document.visibilityState === "visible") reload(); };
+    document.addEventListener("visibilitychange", onVis); window.addEventListener("focus", reload);
+    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("focus", reload); };
+  }, [live, round.phase, reload]);
 
   return (
     <div>
@@ -145,7 +152,7 @@ function Room({
       )}
 
       <div className="pt-6 empty:pt-0">
-        <Announcements roundId={round.id} compact />
+        <Announcements key={myUserId ?? session.status} roundId={round.id} compact />
       </div>
 
       {!started && !adminPreview ? (
@@ -157,7 +164,7 @@ function Room({
         <div className="max-w-2xl pt-8">
           <Notice tone="info">
             The solve window time has arrived, but the organizer hasn&apos;t opened solving yet, so the
-            problems stay sealed. This page updates when the round is opened — reload in a moment.
+            problems stay sealed. This page checks every 15 seconds and opens automatically.
           </Notice>
         </div>
       ) : (
@@ -171,6 +178,8 @@ function Room({
               The solve window {ends !== null && now > ends ? "has closed" : "isn't running right now"}. Problems
               are readable; answers open only while the round is live.
             </p>
+          ) : upsolve ? (
+            <p className="mt-4 border-l border-white/20 pl-4 text-sm leading-6 text-fog">Upsolve is open. Answers here do not change contest standings.</p>
           ) : live ? (
             <div className="mt-4 text-sm leading-6 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0">
               <FairPlayNotice aiAllowed={round.ai_allowed} />
@@ -184,11 +193,15 @@ function Room({
             </div>
           )}
           <Problems round={round} live={live} session={session} myUserId={myUserId} />
-          {round.ai_allowed && session.status === "signed_in" && (
+          {round.ai_allowed && session.status !== "signed_out" && (
             <div className="pt-12">
               <DecisionLogForm
+                key={myUserId ?? session.status}
                 roundId={round.id}
-                editable={live || (ends !== null && now <= ends + 24 * 60 * 60 * 1000 && round.phase !== "draft")}
+                viewerKey={myUserId ?? session.status}
+                closed={ends !== null && now > ends + 24 * 60 * 60 * 1000}
+                blockedReason={session.status === "signed_in" && !session.profile ? "Choose your handle before saving a decision log." : session.status === "signed_in" && !round.my_registration?.as_solver && !isAdmin ? "Register as a solver in this round before saving a decision log." : session.status === "error" ? session.message : null}
+                editable={(live && !upsolve) || (ends !== null && now <= ends + 24 * 60 * 60 * 1000 && round.phase !== "draft")}
               />
             </div>
           )}
@@ -377,8 +390,10 @@ function Problems({
     async () => asArray<SolveProblem>(await unwrap(supabase().rpc("get_round_problems", { p_round_id: round.id }))),
     [round.id],
   );
-  const { state, reload } = useLoad(`problems:${round.id}`, load);
-  const [verdicts, setVerdicts] = useState<Record<string, "accepted" | "wrong">>({});
+  const viewerKey = session.status === "signed_in" || session.status === "error" ? session.user.id : session.status;
+  const { state, reload } = useLoad(`problems:${round.id}:${viewerKey}`, load);
+  const [verdictState, setVerdictState] = useState<{viewer:string; map:Record<string,"accepted"|"wrong">}>({viewer:viewerKey,map:{}});
+  const verdicts = verdictState.viewer===viewerKey ? verdictState.map : {};
   const [selected, setSelected] = useState<string | null>(() =>
     typeof window === "undefined" ? null : (location.hash.match(/^#problem-([A-Z])$/)?.[1] ?? null),
   );
@@ -386,7 +401,7 @@ function Problems({
     setSelected(letter);
     history.replaceState(null, "", `#problem-${letter}`);
   }, []);
-  useFairPlayLogging(round.id, live, session.status === "signed_in");
+  useFairPlayLogging(round.id, live, session.status === "signed_in" && !!session.profile && !!round.my_registration?.as_solver && !session.profile.is_admin);
 
   useEffect(() => {
     const onHash = () => {
@@ -478,7 +493,7 @@ function Problems({
               session={session}
               round={round}
               dockInView={dockInView}
-              onVerdict={(v) => setVerdicts((prev) => ({ ...prev, [current.problem_id]: v }))}
+              onVerdict={(v) => setVerdictState((prev) => ({viewer:viewerKey,map:{...(prev.viewer===viewerKey?prev.map:{}),[current.problem_id]:v}}))}
             />
             <details className="group">
               <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-snow/85 marker:hidden hover:text-snow focus-visible:outline-2 focus-visible:outline-machine">
@@ -519,7 +534,10 @@ function SubmitPanel({
   dockInView: boolean;
   onVerdict: (v: "accepted" | "wrong") => void;
 }) {
-  const [answer, setAnswer] = useState("");
+  const nowMs = useNow();
+  const draftKey = `thiink-answer:${round.id}:${session.status === "signed_in" ? session.user.id : "anon"}:${problem.problem_id}`;
+  const [answer, setAnswer] = useState(() => { try { return localStorage.getItem(draftKey) ?? ""; } catch { return ""; } });
+  useEffect(() => { try { if (answer) localStorage.setItem(draftKey, answer); else localStorage.removeItem(draftKey); } catch {} }, [answer, draftKey]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [justSent, setJustSent] = useState<"accepted" | "wrong" | null>(null);
@@ -671,12 +689,12 @@ function SubmitPanel({
           <Link href={withNext("/onboarding/", solvePath(round.id))} className={`${primaryLinkClass} w-full`}>
             Choose your handle first
           </Link>
+        ) : session.status === "error" ? (
+          <Notice tone="error">{session.message}</Notice>
         ) : !registered ? (
           <div className="space-y-3">
-            <p className="text-[13px] text-fog">You&apos;re not registered as a solver in this round.</p>
-            <Link href={roundPath(round.id)} className={`${primaryLinkClass} w-full`}>
-              Register
-            </Link>
+            <p className="text-[13px] text-fog">{round.solve_starts_at && nowMs >= Date.parse(round.solve_starts_at) ? "Registration is closed — problems are read-only for you." : "You're not registered as a solver in this round."}</p>
+            {!(round.solve_starts_at && nowMs >= Date.parse(round.solve_starts_at)) && <Link href={roundPath(round.id)} className={`${primaryLinkClass} w-full`}>Register</Link>}
           </div>
         ) : (
           <form onSubmit={onSubmit} className="space-y-4" aria-busy={busy || undefined}>
@@ -767,9 +785,10 @@ function FinishedStats({ roundId }: { roundId: number }) {
     async () => asArray<ProblemStat>(await unwrap(supabase().rpc("get_problem_stats", { p_round_id: roundId }))),
     [roundId],
   );
-  const { state } = useLoad(`stats:${roundId}`, load);
-
-  if (state.status !== "ready" || state.data.length === 0) return null;
+  const { state, reload } = useLoad(`stats:${roundId}`, load);
+  if (state.status === "loading") return <p className="pt-8 text-sm text-fog">Loading setter credit…</p>;
+  if (state.status === "error") return <div className="space-y-3 pt-8"><Notice tone="error">{state.error.message}</Notice><SecondaryButton type="button" onClick={reload}>Try again</SecondaryButton></div>;
+  if (state.data.length === 0) return <p className="pt-8 text-sm text-fog">No setter-credit stats for this round yet.</p>;
   return (
     <section aria-labelledby="credit-heading" className="space-y-3 pt-8">
       <h2 id="credit-heading" className="text-xl font-semibold text-snow">

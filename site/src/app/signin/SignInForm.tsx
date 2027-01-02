@@ -26,7 +26,8 @@ export function SignInForm() {
   const session = useLeaveWhenSignedIn(next);
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busyRaw, setBusy] = useState(false);
+  const busy = busyRaw && session.status !== "error";
   const [error, setError] = useState<string | null>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [resetSent, setResetSent] = useState(false);
@@ -207,6 +208,7 @@ export function SignInForm() {
             </button>
           </div>
         </div>
+        {!supabaseConfigured && <Notice tone="info">Accounts are switched off in this build, so sign-in isn&apos;t available here.</Notice>}
         {session.status === "error" && <Notice tone="error">{session.message}</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
         {unconfirmed && (

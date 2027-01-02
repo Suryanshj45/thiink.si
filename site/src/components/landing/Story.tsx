@@ -59,7 +59,8 @@ export function RoundBeat() {
               See how rounds work
             </Link>
             <p className="text-sm text-mist sm:ml-4">
-              Registration opens 7 January 2027 · Solve 9–11 January · Free
+              Registration opens 7 January 2027 (IST) · Solve 9 January 10:00 IST – 11 January 10:00 IST · Free.
+              An account isn&apos;t registration — register for the round once it opens.
             </p>
           </div>
         </Reveal>

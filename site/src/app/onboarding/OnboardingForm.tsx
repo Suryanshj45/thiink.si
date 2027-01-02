@@ -6,7 +6,7 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { AuthCard, Field, Loading, Notice, PrimaryButton, SecondaryButton, describedBy, inputClass } from "@/components/arena/form";
 import { ARENA_HOME, FIELD_TAGS, safeNext } from "@/lib/arena";
 import { refreshProfile, useRequireSession } from "@/lib/session";
-import { rpcErrorCode, supabase } from "@/lib/supabase";
+import { rpcErrorCode, supabase, supabaseConfigured } from "@/lib/supabase";
 
 const HANDLE_RE = /^[A-Za-z0-9_]{3,24}$/;
 const HANDLE_HINT = "3–24 letters, digits or underscores. Shown on standings. You can't change it later.";
@@ -60,6 +60,9 @@ export function OnboardingForm() {
     );
   }
 
+  if (!supabaseConfigured || session.status === "unconfigured") {
+    return (<AuthCard title="Accounts are switched off" lead="This build isn't connected to the contest platform."><Link href="/arena/" className="text-snow underline underline-offset-4">See the Arena</Link></AuthCard>);
+  }
   if (session.status !== "signed_in" || (profile && next)) {
     return (
       <AuthCard title="Pick your handle">
@@ -117,6 +120,7 @@ function HandleForm({ email }: { email: string }) {
     setHandleError(null);
     setError(null);
     setBusy(true);
+    try {
     const { error } = await supabase().rpc("claim_handle", {
       p_handle: handle,
       p_country: country || undefined,
@@ -131,7 +135,8 @@ function HandleForm({ email }: { email: string }) {
       return;
     }
     await refreshProfile();
-    setBusy(false);
+    } catch { setError("Couldn't reach the server. Check your connection and try again."); }
+    finally { setBusy(false); }
   }
 
   return (

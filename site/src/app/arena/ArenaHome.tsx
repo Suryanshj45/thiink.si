@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Loading, Notice, SecondaryButton, primaryLinkClass, secondaryLinkClass } from "@/components/arena/form";
 import {
+  asArray,
   PHASE_LABELS,
   displayRoundTitle,
   formatRelative,
@@ -22,7 +23,7 @@ import { Reveal } from "@/components/Reveal";
 import { supabase } from "@/lib/supabase";
 
 const loadRounds = async () =>
-  ((await unwrap(supabase().rpc("list_rounds"))) as RoundListItem[]).map((r) => ({
+  asArray<RoundListItem>(await unwrap(supabase().rpc("list_rounds"))).map((r) => ({
     ...r,
     title: displayRoundTitle(r.id, r.title),
   }));
@@ -57,7 +58,7 @@ export function ArenaHome() {
           </SecondaryButton>
         </div>
       ) : (
-        <RoundSections rounds={state.data.filter((r) => r.kind !== "round_zero")} now={now} />
+        <RoundSections rounds={state.data.filter((r) => r.kind !== "round_zero")} now={now} signedIn={session.status === "signed_in"} />
       )}
 
       <Reveal><section aria-labelledby="how-heading" className="space-y-4">
@@ -98,22 +99,20 @@ export function ArenaHome() {
   );
 }
 
-function RoundSections({ rounds, now }: { rounds: RoundListItem[]; now: number }) {
+function RoundSections({ rounds, now, signedIn }: { rounds: RoundListItem[]; now: number; signedIn: boolean }) {
   if (rounds.length === 0) {
     return (
       <section className="card card-hover mount-fade max-w-2xl space-y-3 p-6 sm:p-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-snow">Registration opens 7 January</h2>
-        <p className="text-fog">
-          Round 1 tasks are ready. Create an account now so registration is one tap
-          when it opens; solving starts 9 January at 10:00 IST.
-        </p>
+        <h2 className="text-2xl font-semibold tracking-tight text-snow">No rounds are open right now</h2>
+        <p className="text-fog">Check back for the next round, or train in Companies meanwhile.</p>
+        <div className="flex flex-wrap gap-3"><Link href="/companies/" className={primaryLinkClass}>Train in Companies</Link>{!signedIn && <Link href="/signup/?next=%2Farena%2F" className={secondaryLinkClass}>Create an account</Link>}</div>
       </section>
     );
   }
 
-  const current = rounds.filter((r) => r.phase === "solving");
+  const current = rounds.filter((r) => r.phase === "solving" && r.solve_starts_at && r.solve_ends_at && now >= Date.parse(r.solve_starts_at) && now <= Date.parse(r.solve_ends_at));
   const upcoming = rounds
-    .filter((r) => r.phase !== "solving" && r.phase !== "finished")
+    .filter((r) => !current.includes(r) && r.phase !== "finished")
     .sort((a, b) => Date.parse(a.solve_starts_at ?? a.setting_closes_at) - Date.parse(b.solve_starts_at ?? b.setting_closes_at));
   const past = rounds.filter((r) => r.phase === "finished");
 
@@ -167,7 +166,7 @@ function RoundCard({ round, now, live }: { round: RoundListItem; now: number; li
         </div>
         <Chip tone={live ? "live" : round.phase === "draft" ? "human" : "neutral"}>
           {live && <span aria-hidden="true" className="chip-dot animate-pulse-dot" />}
-          {live ? "Live" : PHASE_LABELS[round.phase]}
+          {live ? "Live" : round.kind === "rated" && round.phase === "setting" ? "Registration" : PHASE_LABELS[round.phase]}
         </Chip>
       </div>
 
@@ -178,7 +177,7 @@ function RoundCard({ round, now, live }: { round: RoundListItem; now: number; li
             ? `Problem setting closes ${formatWhen(round.setting_closes_at)}`
             : "Solve date announced after problem review"}
         {" · "}
-        {plural(round.solvers, isZero ? "checker" : "solver")} · {plural(round.survivors, "reviewed problem")}
+        {plural(round.solvers, isZero ? "checker" : "solver")} · {round.kind === "rated" ? plural(round.survivors, "task") : plural(round.survivors, "reviewed problem")}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-3">
@@ -192,16 +191,13 @@ function RoundCard({ round, now, live }: { round: RoundListItem; now: number; li
           </Link>
         ) : (
           <Link href={roundPath(round.id)} className={primaryLinkClass}>
-            {isZero ? "Round details" : "Register"}
+            {isZero ? "Round details" : round.phase === "draft" ? "Organizer preview" : "Round details & registration"}
           </Link>
         )}
-        <Link href={roundPath(round.id)} className={secondaryLinkClass}>
-          Overview
-        </Link>
-        {!isZero && round.phase !== "draft" && (
-          <Link href={standingsPath(round.id)} className={secondaryLinkClass}>
-            Standings
-          </Link>
+        {live && <Link href={roundPath(round.id)} className={secondaryLinkClass}>Overview</Link>}
+        {!isZero && round.phase === "finished" && <Link href={`/round/editorial/?id=${round.id}`} className={secondaryLinkClass}>Editorial & upsolve</Link>}
+        {!isZero && round.phase !== "draft" && round.phase !== "finished" && (
+          <Link href={standingsPath(round.id)} className={secondaryLinkClass}>Standings</Link>
         )}
       </div>
     </li>

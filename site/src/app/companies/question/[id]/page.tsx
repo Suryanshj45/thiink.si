@@ -31,9 +31,12 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
   const q = companyQuestions.find((x) => x.id === id);
   if (!q) notFound();
   const c = companies.find((x) => x.slug === q.company)!;
-  const idx = companyQuestions.findIndex((x) => x.id === q.id);
-  const next = companyQuestions[(idx + 1) % companyQuestions.length];
-  const prev = companyQuestions[(idx - 1 + companyQuestions.length) % companyQuestions.length];
+  // Next/previous stay inside this company's questions (wrapping), instead
+  // of silently crossing into another company's bank.
+  const siblings = companyQuestions.filter((x) => x.company === q.company);
+  const idx = siblings.findIndex((x) => x.id === q.id);
+  const next = siblings[(idx + 1) % siblings.length];
+  const prev = siblings[(idx - 1 + siblings.length) % siblings.length];
   return (
     <>
       <Nav />
@@ -87,11 +90,20 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
           </ul>
         </section>
 
-        <nav aria-label="More questions" className="mt-12 flex flex-wrap gap-3">
-          <Link href={`/companies/question/${next.id}/`} className="btn btn-primary btn-shine">Next question →</Link>
-          <Link href={`/companies/question/${prev.id}/`} className="btn btn-secondary">← Previous</Link>
+        <nav aria-label={`More ${c.name} questions`} className="mt-12 flex flex-wrap gap-3">
+          <Link href={`/companies/question/${next.id}/`} className="btn btn-primary btn-shine"
+            aria-label={`Next ${c.name} question: ${next.title}`}>
+            Next {c.name} question →
+          </Link>
+          <Link href={`/companies/question/${prev.id}/`} className="btn btn-secondary"
+            aria-label={`Previous ${c.name} question: ${prev.title}`}>
+            ← Previous {c.name} question
+          </Link>
           <Link href={`/companies/${c.slug}/#questions`} className="btn btn-ghost">All {c.name} questions</Link>
         </nav>
+        <p className="mt-3 text-sm text-faint">
+          Question {idx + 1} of {siblings.length} for {c.name} · next: {next.title}
+        </p>
         <TrademarkDisclaimer />
       </main>
       <Footer />
