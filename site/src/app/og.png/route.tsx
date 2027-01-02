@@ -20,7 +20,7 @@ export function GET() {
         }}
       >
         <div style={{ display: "flex", fontSize: 26, letterSpacing: 6, color: "#b9bdc9" }}>
-          CODEFORCES FOR ML
+          RESEARCH COMPANY · SUPERINTELLIGENCE ERA
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 176, fontWeight: 700, letterSpacing: -8, lineHeight: 1 }}>
@@ -30,14 +30,14 @@ export function GET() {
             <span>nk</span>
             <span style={{ color: "#b9bdc9", fontWeight: 400 }}>.si</span>
           </div>
-          <div style={{ display: "flex", fontSize: 60, marginTop: 28 }}>Learn ML the contest way.</div>
+          <div style={{ display: "flex", fontSize: 56, marginTop: 28 }}>Critical thinking for the superintelligence era.</div>
         </div>
         <div style={{ display: "flex", gap: 20, fontSize: 28, color: "#b9bdc9" }}>
-          <span>Rated ML rounds</span>
+          <span>Arena training ground</span>
           <span style={{ color: "#f0a35e" }}>●</span>
           <span>Teaching editorials</span>
           <span style={{ color: "#67cfe3" }}>●</span>
-          <span>Topic mastery</span>
+          <span>Core mathematics</span>
         </div>
       </div>
     ),

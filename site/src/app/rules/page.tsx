@@ -30,8 +30,7 @@ export const metadata: Metadata = {
   },
 };
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
+function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="border-t border-white/8 py-8">
       <h2 className="text-2xl font-semibold tracking-tight text-snow">{title}</h2>
@@ -54,9 +53,9 @@ export default function RulesPage() {
         />
         <div className="prose-measure">
 
-          <nav aria-label="On this page" className="mini-toc mt-10"><a href="#round-1-foundations-of-judgment-the-founding-trai">Round 1</a><a href="#scoring-decision-log-and-live-defence">Scoring, decision log and live defence</a><a href="#fair-play">Fair play</a><a href="#two-kinds-of-rounds">Two kinds of rounds</a><a href="#round-zero-is-retired">Round Zero is retired</a></nav>
+          <nav aria-label="On this page" className="mini-toc mt-10"><a href="#round-1">Round 1</a><a href="#scoring-decision-log-and-live-defence">Scoring, decision log and live defence</a><a href="#fair-play">Fair play</a><a href="#two-kinds-of-rounds">Two kinds of rounds</a><a href="#round-zero-is-retired">Round Zero is retired</a></nav>
         <div className="editorial-blocks mt-4">
-            <Block title="Round 1: Foundations of Judgment — the founding training round">
+            <Block id="round-1" title="Round 1: Foundations of Judgment — the founding training round">
               <ul className="space-y-2">
                 <li><strong>Registration</strong> opens Thursday 7 January 2027. You need a thiink.si account with a claimed handle, and you must be 18 or over.</li>
                 <li><strong>Solve window:</strong> Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST (48 hours, about four hours of focused work).</li>
@@ -67,7 +66,7 @@ export default function RulesPage() {
               </ul>
             </Block>
 
-            <Block title="Scoring, decision log and live defence">
+            <Block id="scoring-decision-log-and-live-defence" title="Scoring, decision log and live defence">
               <ul className="space-y-2">
                 <li><strong>Tasks — 7,500.</strong> Scored offline after the window closes by sealed checkers and rubrics. In-platform verdicts and standings are <strong>provisional</strong>: almost every submission shows &ldquo;wrong&rdquo; in the solve room. Your <strong>best</strong> submission per task counts for final scoring.</li>
                 <li><strong>Decision log — 1,000, required for top-10 eligibility.</strong> Submitted in the solve room during the window and for 24 hours after it closes. Graded on problem formulation, AI-use transparency, verification and failure analysis (250 each).</li>
@@ -78,7 +77,7 @@ export default function RulesPage() {
               </ul>
             </Block>
 
-            <Block title="Fair play">
+            <Block id="fair-play" title="Fair play">
               <ul className="space-y-2">
                 <li>One account per person. No colluding, no copying another participant&apos;s work, no sharing submissions or solutions before results are published.</li>
                 <li>AI use is allowed in AI-allowed rounds and must be declared in the decision log. Undisclosed human help is not allowed in any round.</li>
@@ -88,7 +87,7 @@ export default function RulesPage() {
               </ul>
             </Block>
 
-            <Block title="Two kinds of rounds">
+            <Block id="two-kinds-of-rounds" title="Two kinds of rounds">
               <ul className="space-y-2">
                 <li>
                   <strong>AI-allowed research rounds</strong> (like Round 1): AI tools allowed, decision log required,
@@ -103,7 +102,7 @@ export default function RulesPage() {
               <p>The first 10 rounds are set by Suryansh and Muse. Community setting opens only once the community and the format have earned it.</p>
             </Block>
 
-            <Block title="Round Zero is retired">
+            <Block id="round-zero-is-retired" title="Round Zero is retired">
               <p>
                 An earlier plan — an invite-only &ldquo;Round Zero&rdquo; where community setters submitted classic
                 problems for organizer review and human checking — was superseded on 17 December 2026 by the

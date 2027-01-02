@@ -373,7 +373,7 @@ footer[id] {
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal[data-visible="true"] { filter: blur(0); }
-@media print { .reveal { filter: none !important; } }
+@media print { .reveal, .split-word, .equation-symbol { opacity: 1 !important; transform: none !important; filter: none !important; } .equation-rule path { stroke-dashoffset: 0 !important; } }
 @media (prefers-reduced-motion: reduce) { .reveal { filter: none; } }
 
 .btn { transition: background-color .18s, border-color .18s, color .18s, transform .18s cubic-bezier(0.16,1,0.3,1), box-shadow .25s; }

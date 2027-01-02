@@ -6,7 +6,7 @@ import { useCallback } from "react";
 import { ProblemStatement } from "@/components/arena/ProblemStatement";
 import { AuthCard, Loading, Notice, SecondaryButton, primaryLinkClass } from "@/components/arena/form";
 import {
-  fetchRoundOverview, parseRoundId, roundPath, serverTime, solvePath, unwrap, useLoad, useNow,
+  errorMessage, fetchRoundOverview, formatWhen, parseRoundId, roundPath, serverTime, solvePath, unwrap, useLoad, useNow,
 } from "@/lib/rounds";
 import { supabase } from "@/lib/supabase";
 
@@ -16,19 +16,23 @@ type Editorial = {
 };
 
 async function loadEditorial(roundId: number) {
-  const { round } = await fetchRoundOverview(roundId);
+  const { round, offsetMs } = await fetchRoundOverview(roundId);
   const db = supabase() as unknown as {
     rpc: (n: string, a: Record<string, unknown>) => PromiseLike<{
       data: Editorial[] | null; error: { code?: string; message?: string } | null;
     }>;
   };
+  // Surface a failed editorial fetch as an error, not as "not published
+  // yet": silently swallowing it told solvers the editorial didn't exist
+  // when the request had actually failed.
   let editorials: Editorial[] = [];
+  let editorialError: string | null = null;
   try {
     editorials = (await unwrap(db.rpc("get_editorials", { p_round_id: roundId }))) ?? [];
-  } catch {
-    editorials = [];
+  } catch (e) {
+    editorialError = errorMessage(e);
   }
-  return { round, editorials, offsetMs: 0 };
+  return { round, editorials, editorialError, offsetMs };
 }
 
 export function EditorialView() {
@@ -49,9 +53,9 @@ export function EditorialView() {
     );
   }
 
-  const { round, editorials } = state.data;
+  const { round, editorials, editorialError, offsetMs } = state.data;
   const published = editorials.filter((e) => e.status === "published");
-  const now = serverTime(tick, 0, round.server_now);
+  const now = serverTime(tick, offsetMs, round.server_now);
   const solveEnded = round.solve_ends_at !== null && now > Date.parse(round.solve_ends_at);
 
   return (
@@ -66,10 +70,17 @@ export function EditorialView() {
         </p>
       </header>
 
-      {published.length === 0 ? (
+      {editorialError ? (
+        <div className="max-w-md space-y-4">
+          <Notice tone="error">Couldn&apos;t load the editorial: {editorialError}</Notice>
+          <SecondaryButton type="button" onClick={reload}>Try again</SecondaryButton>
+        </div>
+      ) : published.length === 0 ? (
         <Notice tone="info">
           {solveEnded
-            ? "The editorial hasn't been published yet. It appears here once the organizers release it — upsolve opens with it."
+            ? round.editorial_publishes_at && now < Date.parse(round.editorial_publishes_at)
+              ? `The editorial is scheduled for ${formatWhen(round.editorial_publishes_at)} — upsolve opens with it.`
+              : "The editorial hasn't been published yet. It appears here once the organizers release it — upsolve opens with it."
             : "Spoiler gate: the editorial unlocks after the solve window ends, so nobody gets the answers early."}
         </Notice>
       ) : (

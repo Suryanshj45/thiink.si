@@ -196,7 +196,7 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
         <Panel
           title="New problem"
-          lead="It scores only if every model fails it and a strong human can solve it in 2 hours. Give it one exact answer and keep it self-contained."
+          lead="Write a problem that teaches a real concept through one exact answer. Keep it self-contained; organizers review submissions and letter the selected problems into the round."
         >
           <div ref={flashRef} className={flash ? "mb-6 scroll-mt-24" : ""}>
             {flash && <Notice tone={flash.tone}>{flash.text}</Notice>}
@@ -387,7 +387,7 @@ function GauntletReport({ attempts }: { attempts: Attempt[] }) {
   return (
     <div className="mt-4 overflow-x-auto">
       <table className="w-full min-w-max text-left text-sm">
-        <caption className="sr-only">Gauntlet report: each model&apos;s result on each try</caption>
+        <caption className="sr-only">Historical Round Zero review report: each model&apos;s result on each try</caption>
         <thead>
           <tr className="text-fog">
             <th scope="col" className="py-2 pr-4 font-normal">

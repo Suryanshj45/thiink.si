@@ -33,16 +33,19 @@ need("../src/components/arena/Turnstile.tsx", [
 // signUp + resend (signup form and its check-inbox resend)
 need("../src/app/signup/SignUpForm.tsx", [
   "captchaToken: captchaToken ?? undefined",
-  "<Turnstile ref={turnstileRef} onToken={setCaptchaToken} />",
+  "<Turnstile ref={turnstileRef} onToken={handleCaptchaToken} />",
   "turnstileConfigured && !captchaToken",
 ]);
 // signInWithPassword + resetPasswordForEmail + resend confirmation
 need("../src/app/signin/SignInForm.tsx", [
   "options: { captchaToken: captchaToken ?? undefined }",
   "captchaToken: captchaToken ?? undefined,",
-  "<Turnstile ref={turnstileRef} onToken={setCaptchaToken} />",
+  "<Turnstile ref={turnstileRef} onToken={handleCaptchaToken} />",
   "turnstileConfigured && !captchaToken",
 ]);
+// captcha_failed maps to a retryable message; a fresh token clears the banner.
+need("../src/lib/supabase.ts", ["captcha_failed"]);
+need("../src/components/arena/Turnstile.tsx", ["setFailed(false)"]);
 
 // Every captcha-protected Supabase call in the two forms must carry a
 // token: count call sites vs captchaToken passes.

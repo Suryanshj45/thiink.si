@@ -185,6 +185,7 @@ const messages: Record<string, string> = {
   component_invalid: "Pick a grading component.",
   score_invalid: "Score must be between 0 and the maximum.",
   participant_not_found: "That person isn't registered for this round.",
+  problems_not_ready: "Solving can't open yet: letter at least one active problem and seal an answer for every lettered problem first.",
 };
 
 /** A failed database call: `code` is the function's error code (see supabase/README.md), when there is one. */

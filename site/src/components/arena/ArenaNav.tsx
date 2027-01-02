@@ -30,6 +30,13 @@ export function ArenaNav({ variant = "pill" }: { variant?: "pill" | "bar" }) {
             Arena
           </Link>
           <Link
+            href="/companies/"
+            aria-current={pathname.startsWith("/companies/") ? "page" : undefined}
+            className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-fog transition hover:bg-white/[0.05] hover:text-snow aria-[current=page]:text-snow"
+          >
+            Companies
+          </Link>
+          <Link
             href="/manifesto/"
             aria-current={pathname === "/manifesto/" ? "page" : undefined}
             className="hidden min-h-11 items-center text-sm text-fog transition hover:text-snow aria-[current=page]:text-snow md:inline-flex"
@@ -76,7 +83,7 @@ function Account() {
       <div className="flex shrink-0 items-center gap-1">
         <Link
           href={withNext("/signin/", next)}
-          className="btn btn-ghost px-3 text-sm"
+          className="btn btn-ghost hidden px-3 text-sm min-[480px]:inline-flex"
         >
           Sign in
         </Link>
@@ -190,6 +197,12 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
               Your checks
             </Link>
           )}
+          <Link href="/companies/" onClick={() => setOpen(false)} className={item}>
+            Companies
+          </Link>
+          <Link href="/rules/" onClick={() => setOpen(false)} className={item}>
+            Rules
+          </Link>
           {profile?.is_admin && (
             <Link href="/admin/" onClick={() => setOpen(false)} className={item}>
               Organizer console

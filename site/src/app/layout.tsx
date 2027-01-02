@@ -47,7 +47,10 @@ export const metadata: Metadata = {
     "machine learning curriculum",
   ],
   icons: {
-    icon: [{ url: `${site.basePath}/favicon-32.png`, sizes: "32x32", type: "image/png" }],
+    icon: [
+      { url: `${site.basePath}/favicon.ico`, sizes: "32x32", type: "image/x-icon" },
+      { url: `${site.basePath}/favicon-32.png`, sizes: "32x32", type: "image/png" },
+    ],
     apple: [{ url: `${site.basePath}/apple-touch-icon.png`, sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
@@ -76,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-svh overflow-x-clip">
         <noscript>
-          <style>{`.reveal,.bar-fill{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.reveal,.bar-fill,.split-word,.equation-symbol,.baseline-bar{opacity:1!important;transform:none!important;filter:none!important}.equation-rule path{stroke-dashoffset:0!important}`}</style>
         </noscript>
         <a
           href="#main"

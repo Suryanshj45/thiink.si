@@ -57,10 +57,13 @@ const authMessages: Record<string, string> = {
   flow_state_not_found: "This link was opened in a different browser from the one you started in, or it expired.",
   bad_code_verifier: "This link was opened in a different browser from the one you started in.",
   pkce_code_verifier_not_found: "This link was opened in a different browser from the one you started in.",
+  captcha_failed: "The bot check didn't pass. Complete it again, then retry.",
 };
 
-export function authErrorMessage(error: { code?: string; name?: string; status?: number }): string {
+export function authErrorMessage(error: { code?: string; name?: string; status?: number; message?: string }): string {
   if (error.code && authMessages[error.code]) return authMessages[error.code];
+  // Supabase sometimes reports the CAPTCHA rejection only in the message.
+  if (/captcha/i.test(error.message ?? "")) return authMessages.captcha_failed;
   if (error.name === "AuthRetryableFetchError" || error.status === 0) {
     return "Couldn't reach the server. Check your connection and try again.";
   }

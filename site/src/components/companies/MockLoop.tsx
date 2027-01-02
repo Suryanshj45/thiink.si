@@ -12,13 +12,24 @@ const TURNS: Array<[string, string[]]> = [
   ["Bar raiser", ["System design", "Case", "Fundamentals"]],
 ];
 const subscribe = () => () => {};
-const slugFromUrl = () => new URLSearchParams(window.location.search).get("company") || "google";
+const slugFromUrl = () => new URLSearchParams(window.location.search).get("company") || "";
 
 export function MockLoop() {
-  const slug = useSyncExternalStore(subscribe, slugFromUrl, () => "google");
-  const company = companies.find((c) => c.slug === slug) || companies[0];
+  const urlSlug = useSyncExternalStore(subscribe, slugFromUrl, () => "");
+  const [pickedSlug, setPickedSlug] = useState<string | null>(null);
+  const requested = pickedSlug ?? (urlSlug || "google");
+  const company = companies.find((c) => c.slug === requested) || companies[0];
+  const invalidSlug = !pickedSlug && urlSlug && !companies.some((c) => c.slug === urlSlug) ? urlSlug : null;
   const [turn, setTurn] = useState(0);
   const [done, setDone] = useState<boolean[]>([]);
+  const pickCompany = (slug: string) => {
+    setPickedSlug(slug);
+    setTurn(0);
+    setDone([]);
+    const url = new URL(window.location.href);
+    url.searchParams.set("company", slug);
+    window.history.replaceState(null, "", url);
+  };
   const sequence = useMemo(() => {
     const pool = companyQuestions.filter((q) => q.company === company.slug);
     const used = new Set<string>();
@@ -33,6 +44,18 @@ export function MockLoop() {
   return (
     <div>
       <p className="lead max-w-2xl">A full {company.name} loop, sequenced like the real thing: {sequence.map((s) => s.label).join(" → ")}. About {totalMin} minutes of mock clock. Grade each turn honestly; analytics update as you go.</p>
+      {invalidSlug && (
+        <p role="status" className="mt-4 max-w-2xl rounded-xl border border-human/40 bg-human/10 px-4 py-3 text-sm leading-6 text-fog">
+          “{invalidSlug}” isn&apos;t a company loop here, so this is the {company.name} loop instead. Pick another loop below.
+        </p>
+      )}
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <label htmlFor="mock-company" className="text-sm text-faint">Company loop</label>
+        <select id="mock-company" value={company.slug} onChange={(e) => pickCompany(e.target.value)}
+          className="field-input min-h-11 rounded-xl border border-white/15 bg-white/[0.03] px-3 text-sm text-snow">
+          {companies.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+        </select>
+      </div>
       <ol className="mock-turns" aria-label="Mock loop turns">
         {sequence.map((s, i) => (
           <li key={s.label} aria-current={i === turn ? "step" : undefined} className={i === turn ? "mock-turn mock-turn-on" : "mock-turn"}>
@@ -48,7 +71,7 @@ export function MockLoop() {
         <p className="mt-4 max-w-3xl text-lg leading-8">{cur.q.prompt}</p>
         <p className="mt-3 text-sm paper-muted">{cur.q.role} · {cur.q.topic} · {cur.q.difficulty}</p>
       </section>
-      <div className="mt-8"><Practice key={cur.q.id} q={cur.q} /></div>
+      <div className="mt-8"><Practice key={`${company.slug}-${cur.q.id}`} q={cur.q} /></div>
       <div className="mt-8 flex flex-wrap gap-3">
         <button type="button" disabled={turn === 0} onClick={() => setTurn(turn - 1)} className="btn btn-secondary min-h-11 px-4 text-sm disabled:opacity-40">← Previous turn</button>
         {turn < sequence.length - 1

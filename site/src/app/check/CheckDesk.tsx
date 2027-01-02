@@ -154,16 +154,17 @@ function CheckList({ data }: { data: Checks }) {
       <header className="work-hero mount-fade max-w-2xl space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight text-snow sm:text-4xl">Your checks</h1>
         <p className="text-fog">
-          Problems that beat every model, sent to you to confirm a human can solve them in time. You see the statement
-          and answer format, never the answer, and you won&apos;t learn whether you were right until results are out.
+          Problems assigned to you for a timed human check, to confirm each one is solvable as written. You see the
+          statement and answer format, never the answer, and you won&apos;t learn whether you were right until
+          results are out.
         </p>
       </header>
 
       {data.checks.length === 0 ? (
         <div className="max-w-2xl">
           <Notice tone="info">
-            Nothing is assigned to you yet. When a round&apos;s human check opens, the organizer gives each surviving
-            problem to 3 checkers who didn&apos;t write it.
+            Nothing is assigned to you yet. When a round&apos;s human check opens, the organizer assigns each
+            selected problem to checkers who didn&apos;t write it.
           </Notice>
         </div>
       ) : (

@@ -2,17 +2,22 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { companies, companyQuestions } from "@/content/companies";
-import { readLocalProgress, syncProgress, type ProgressMap } from "@/lib/company-progress";
+import { readLocalProgress, subscribeProgress, syncProgress, type ProgressMap, type ProgressSyncStatus } from "@/lib/company-progress";
 
 const score = (g: string) => (g === "Nailed it" ? 1 : g === "Partial" ? 0.5 : 0);
 
 export function Analytics() {
   const localJson = useSyncExternalStore(
-    (on) => { window.addEventListener("thiink-progress", on); return () => window.removeEventListener("thiink-progress", on); },
+    subscribeProgress,
     () => JSON.stringify(readLocalProgress()), () => "{}");
   const map: ProgressMap = useMemo(() => JSON.parse(localJson), [localJson]);
-  const [synced, setSynced] = useState(false);
-  useEffect(() => { syncProgress().then((r) => setSynced(r.synced)); }, []);
+  const [syncStatus, setSyncStatus] = useState<ProgressSyncStatus | null>(null);
+  useEffect(() => { syncProgress().then((r) => setSyncStatus(r.status)); }, []);
+  const syncNote = syncStatus === "account"
+    ? "synced to your account"
+    : syncStatus === "failed"
+      ? "saved on this device — account sync didn't finish, it will retry"
+      : "saved on this device — sign in to sync";
   const graded = useMemo(() => companyQuestions.filter((q) => map[q.id]), [map]);
   const by = (k: "topic" | "type" | "company") => {
     const m = new Map<string, { n: number; s: number }>();
@@ -31,10 +36,10 @@ export function Analytics() {
       <p className="eyebrow">Your training</p>
       <h2 id="progress-heading" className="display-2 mt-3 text-snow">Where you stand.</h2>
       {graded.length === 0 ? (
-        <p className="lead mt-4 max-w-2xl">No self-grades yet. Solve a question, open the editorial, grade yourself honestly — weakness analytics and a next-question pick appear here. {synced ? "Synced to your account." : "Saved on this device; sign in to sync across devices."}</p>
+        <p className="lead mt-4 max-w-2xl">No self-grades yet. Solve a question, open the editorial, grade yourself honestly — weakness analytics and a next-question pick appear here. {syncStatus === "account" ? "Synced to your account." : syncStatus === "failed" ? "Saved on this device; account sync didn't finish and will retry." : "Saved on this device; sign in to sync across devices."}</p>
       ) : (
         <>
-          <p className="lead mt-4 max-w-2xl">{graded.length} of {companyQuestions.length} graded · {synced ? "synced to your account" : "saved on this device — sign in to sync"}. Weakest first, because that is where the loop is won.</p>
+          <p className="lead mt-4 max-w-2xl">{graded.length} of {companyQuestions.length} graded · {syncNote}. Weakest first, because that is where the loop is won.</p>
           <div className="mt-8 grid gap-8 lg:grid-cols-2">
             {[["By topic", topics], ["By round type", types]].map(([label, rows]) => (
               <div key={label as string} className="card p-6">

@@ -33,6 +33,12 @@ export function SignInForm() {
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
+  // A fresh bot-check token means the user fixed the thing the banner
+  // complained about (e.g. captcha_failed); don't keep showing it.
+  const handleCaptchaToken = (token: string | null) => {
+    setCaptchaToken(token);
+    if (token) setError(null);
+  };
 
   function switchMode(to: Mode) {
     setMode(to);
@@ -157,7 +163,7 @@ export function SignInForm() {
           <form onSubmit={onReset} className="space-y-5">
             {emailField}
             {error && <Notice tone="error">{error}</Notice>}
-            <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
+            <Turnstile ref={turnstileRef} onToken={handleCaptchaToken} />
             <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured || (turnstileConfigured && !captchaToken)}>
               {busy ? "Sending…" : "Send reset link"}
             </PrimaryButton>
@@ -209,7 +215,7 @@ export function SignInForm() {
           </SecondaryButton>
         )}
         {confirmationSent && <Notice tone="success">Confirmation email sent. Open the link in this browser.</Notice>}
-        <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
+        <Turnstile ref={turnstileRef} onToken={handleCaptchaToken} />
         <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured || (turnstileConfigured && !captchaToken)}>
           {busy ? "Signing in…" : "Sign in"}
         </PrimaryButton>

@@ -51,7 +51,7 @@ export function CompanyMark({ name, slug, size = "md" }: { name: string; slug?: 
   const px = size === "lg" ? 22 : size === "sm" ? 13 : 16;
   const gap = size === "lg" ? "gap-3" : "gap-2.5";
   return (
-    <span className={`inline-flex items-baseline ${gap}`} aria-label={`${name} (thiink typographic mark, not the company logo)`}>
+    <span role="img" className={`inline-flex items-baseline ${gap}`} aria-label={`${name} (thiink typographic mark, not the company logo)`}>
       <span className="translate-y-[1px]"><GlyphMark glyph={mark.glyph} px={px} /></span>
       <span aria-hidden="true" title={`${name} — thiink typographic mark, not an official logo`}
         className={`${label} ${mark.voice} leading-none text-snow`}>

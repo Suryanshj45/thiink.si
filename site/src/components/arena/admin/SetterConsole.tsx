@@ -30,6 +30,15 @@ type Participant = {
   accepted: number; upsolve_accepted: number; has_decision_log: boolean;
   decision_log_score: number | null; defence_score: number | null; manual_score: number | null;
 };
+type DecisionLog = {
+  user_id: string; handle: string; tools: string; approach: string;
+  verification: string; failures: string; hardest: string; feedback: string;
+  submitted_at: string; updated_at: string;
+};
+type AuditEntry = {
+  id: number; action: string; entity: string; detail: Record<string, unknown>;
+  actor_handle: string | null; created_at: string;
+};
 type Preflight = {
   phase: string; auto_phase: boolean; derived_phase: string | null;
   checks: { id: string; ok: boolean; detail: string }[];
@@ -88,9 +97,21 @@ export function SetterConsole({
       rpc<Participant[]>("admin_list_participants", { p_round_id: round.id }),
       rpc<Preflight>("admin_round_preflight", { p_round_id: round.id }),
     ]);
+    // Decision logs (0005) and audit (0006) are read-only viewers: a
+    // failure there must not take the whole console down with it.
+    const [logs, audit] = await Promise.all([
+      rpc<DecisionLog[]>("admin_list_decision_logs", { p_round_id: round.id })
+        .then((rows) => ({ rows: rows ?? [], error: null as string | null }))
+        .catch((e: unknown) => ({ rows: [] as DecisionLog[], error: errorMessage(e) })),
+      rpc<AuditEntry[]>("admin_list_audit", { p_round_id: round.id, p_limit: 50 })
+        .then((rows) => ({ rows: rows ?? [], error: null as string | null }))
+        .catch((e: unknown) => ({ rows: [] as AuditEntry[], error: errorMessage(e) })),
+    ]);
     return {
       editorials: eds ?? [], announcements: anns ?? [],
       participants: parts ?? [], preflight: pre as Preflight | null,
+      decisionLogs: logs.rows, decisionLogsError: logs.error,
+      audit: audit.rows, auditError: audit.error,
     };
   }, [round.id]);
   const { state } = useLoad(`${round.id}:${refreshKey}`, load);
@@ -99,6 +120,10 @@ export function SetterConsole({
   const announcements = state.status === "ready" ? state.data.announcements : [];
   const participants = state.status === "ready" ? state.data.participants : [];
   const preflight = state.status === "ready" ? state.data.preflight : null;
+  const decisionLogs = state.status === "ready" ? state.data.decisionLogs : [];
+  const decisionLogsError = state.status === "ready" ? state.data.decisionLogsError : null;
+  const audit = state.status === "ready" ? state.data.audit : [];
+  const auditError = state.status === "ready" ? state.data.auditError : null;
 
   async function run(key: string, fn: () => Promise<string>) {
     setBusy(key);
@@ -474,8 +499,74 @@ export function SetterConsole({
       </Panel>
 
       <Panel
+        title="Decision logs"
+        lead="What each solver declared: tools, approach, verification, failures. Read-only; score them in Participants & grading above."
+      >
+        {decisionLogsError ? (
+          <Notice tone="error">Couldn&apos;t load decision logs: {decisionLogsError}</Notice>
+        ) : decisionLogs.length === 0 ? (
+          <p className="text-fog">No decision logs submitted yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {decisionLogs.map((log) => (
+              <details key={log.user_id} className="disclosure rounded-2xl border border-white/10 p-4">
+                <summary className="cursor-pointer text-sm text-snow">
+                  @{log.handle}
+                  <span className="text-fog"> · updated {formatWhen(log.updated_at)}</span>
+                </summary>
+                <dl className="mt-4 space-y-4 text-sm">
+                  {([
+                    ["Tools", log.tools],
+                    ["Approach", log.approach],
+                    ["Verification", log.verification],
+                    ["Failures", log.failures],
+                    ["Hardest part", log.hardest],
+                    ["Feedback", log.feedback],
+                  ] as const)
+                    .filter(([, value]) => value.trim() !== "")
+                    .map(([label, value]) => (
+                      <div key={label}>
+                        <dt className="font-medium text-snow">{label}</dt>
+                        <dd className="mt-1 whitespace-pre-wrap break-words leading-6 text-fog">{value}</dd>
+                      </div>
+                    ))}
+                </dl>
+              </details>
+            ))}
+          </div>
+        )}
+      </Panel>
+
+      <Panel
+        title="Audit log"
+        lead="Append-only record of organizer actions on this round, newest first (latest 50)."
+      >
+        {auditError ? (
+          <Notice tone="error">Couldn&apos;t load the audit log: {auditError}</Notice>
+        ) : audit.length === 0 ? (
+          <p className="text-fog">No organizer actions recorded yet.</p>
+        ) : (
+          <ul className="divide-y divide-white/8 text-sm">
+            {audit.map((entry) => (
+              <li key={entry.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5">
+                <span className="text-fog">{formatWhen(entry.created_at)}</span>
+                <span className="font-medium text-snow">{entry.action.replaceAll("_", " ")}</span>
+                {entry.entity && <span className="font-mono text-xs text-fog">{entry.entity}</span>}
+                {entry.actor_handle && <span className="text-fog">by @{entry.actor_handle}</span>}
+                {Object.keys(entry.detail ?? {}).length > 0 && (
+                  <span className="w-full break-all font-mono text-xs text-fog">
+                    {JSON.stringify(entry.detail)}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <Panel
         title="Clone round"
-        lead="Copies settings, problems, editorial and announcement drafts into a new hidden draft. Participants, submissions and grades never clone. Secrets copy only if you tick the box."
+        lead="Copies settings, problems, editorial and announcement drafts into a new hidden draft. Participants, submissions and grades never clone. Secrets copy only if you tick the box — without them, problems arrive unlettered until you seal an answer and letter them, so a clone can never open solving unjudgeable."
       >
         <form
           className="grid gap-5 sm:grid-cols-3"

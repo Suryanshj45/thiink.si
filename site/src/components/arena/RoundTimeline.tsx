@@ -9,7 +9,16 @@ type Step = { key: string; phases: Phase[]; name: string; when: string; detail: 
 
 type TimelineRound = Pick<
   RoundOverview,
-  "kind" | "phase" | "ai_allowed" | "setting_closes_at" | "solve_starts_at" | "solve_ends_at" | "check_minutes" | "max_problems_per_setter"
+  | "kind"
+  | "phase"
+  | "ai_allowed"
+  | "setting_closes_at"
+  | "solve_starts_at"
+  | "solve_ends_at"
+  | "check_minutes"
+  | "max_problems_per_setter"
+  | "registration_opens_at"
+  | "registration_closes_at"
 >;
 
 function solveMinutes(round: TimelineRound): number | null {
@@ -18,20 +27,33 @@ function solveMinutes(round: TimelineRound): number | null {
 }
 
 /**
- * Registration has no opens-at timestamp in the round data, so never invent
- * one (the old timeline hardcoded Round 1's opening date for every
- * AI-allowed round). Registration is open from when a round leaves draft
- * until solving starts; say exactly that, using the solve start we do have.
- * Callers that know an announced opening date may pass `registrationOpensAt`.
+ * Registration window from the setter-console schedule
+ * (registration_opens_at / registration_closes_at, migration 0006).
+ * Legacy rounds have neither: registration is then open from when the
+ * round leaves draft until solving starts. Never invent a date the round
+ * data does not carry (the old timeline hardcoded Round 1's opening date
+ * for every AI-allowed round). `now` is server time when the caller has
+ * it; without it, only the phase is known.
  */
-function registrationWhen(round: TimelineRound, registrationOpensAt?: string | null): string {
-  if (round.phase === "solving" || round.phase === "finished") return "Closed when solving started";
-  if (registrationOpensAt && round.phase === "draft") return `Opens ${formatWhen(registrationOpensAt)}`;
+function registrationWhen(round: TimelineRound, now?: number): string {
+  const opens = round.registration_opens_at ? Date.parse(round.registration_opens_at) : null;
+  const closes = round.registration_closes_at ? Date.parse(round.registration_closes_at) : null;
+  if (round.phase === "solving" || round.phase === "finished") {
+    return closes ? `Closed ${formatWhen(round.registration_closes_at!)}` : "Closed when solving started";
+  }
+  if (opens !== null && (round.phase === "draft" || (now !== undefined && now < opens))) {
+    return `Opens ${formatWhen(round.registration_opens_at!)}`;
+  }
   if (round.phase === "draft") return "Opens when this round is announced";
+  if (closes !== null) {
+    return now !== undefined && now > closes
+      ? `Closed ${formatWhen(round.registration_closes_at!)}`
+      : `Open until ${formatWhen(round.registration_closes_at!)}`;
+  }
   return round.solve_starts_at ? `Open until solving starts, ${formatWhen(round.solve_starts_at)}` : "Open now";
 }
 
-function steps(round: TimelineRound, registrationOpensAt?: string | null): Step[] {
+function steps(round: TimelineRound, now?: number): Step[] {
   if (round.kind === "round_zero") {
     // Round Zero is retired; this branch only describes a historical
     // round_zero record accurately if one is ever surfaced again.
@@ -74,7 +96,7 @@ function steps(round: TimelineRound, registrationOpensAt?: string | null): Step[
       key: "registration",
       phases: ["setting"],
       name: "Registration",
-      when: registrationWhen(round, registrationOpensAt),
+      when: registrationWhen(round, now),
       detail: "Problems are set by the organizers; register as a solver",
     },
     {
@@ -109,13 +131,13 @@ function steps(round: TimelineRound, registrationOpensAt?: string | null): Step[
 
 export function RoundTimeline({
   round,
-  registrationOpensAt,
+  now,
 }: {
   round: TimelineRound;
-  /** Optional announced registration opening time, if the caller knows one. */
-  registrationOpensAt?: string | null;
+  /** Server time (ms) when known, so opens/closes read correctly pre-solve. */
+  now?: number;
 }) {
-  const list = steps(round, registrationOpensAt);
+  const list = steps(round, now);
   // Draft: nothing has started yet. Finished: everything is done — Results
   // must not stay "Now" forever. Otherwise the step covering the current
   // phase is "Now", earlier steps are done and later steps are upcoming.

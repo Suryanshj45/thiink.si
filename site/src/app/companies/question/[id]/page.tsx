@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { PageHero, Chip } from "@/components/PageHero";
-import { CompanyMark } from "@/components/companies/CompanyMark";
+import { CompanyMark, TrademarkDisclaimer } from "@/components/companies/CompanyMark";
 import { Practice } from "@/components/companies/Practice";
 import { companies, companyQuestions } from "@/content/companies";
 import { site } from "@/content/site";
@@ -15,7 +15,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const q = companyQuestions.find((x) => x.id === id);
   if (!q) return {};
   const c = companies.find((x) => x.slug === q.company);
-  return { title: `${q.title} · ${c?.name}`, description: q.prompt.slice(0, 160), alternates: { canonical: `${site.url}/companies/question/${q.id}/` } };
+  const title = `${q.title} · ${c?.name} · Companies · ${site.name}`;
+  const description = q.prompt.slice(0, 160);
+  const url = `${site.url}/companies/question/${q.id}/`;
+  const images = [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: site.name }];
+  return {
+    title: `${q.title} · ${c?.name}`, description, alternates: { canonical: url },
+    openGraph: { type: "website", url, siteName: site.name, title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
 }
 
 export default async function QuestionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -84,6 +92,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
           <Link href={`/companies/question/${prev.id}/`} className="btn btn-secondary">← Previous</Link>
           <Link href={`/companies/${c.slug}/#questions`} className="btn btn-ghost">All {c.name} questions</Link>
         </nav>
+        <TrademarkDisclaimer />
       </main>
       <Footer />
     </>

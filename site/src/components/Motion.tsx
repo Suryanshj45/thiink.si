@@ -60,7 +60,10 @@ export function SplitWords({
   const label = parts.map((p) => p.text).join(" ");
   let index = 0;
   return (
-    <span ref={ref} className={`split-words ${className}`} aria-label={label}>
+    <span ref={ref} className={`split-words ${className}`}>
+      {/* aria-label on a generic span is ignored by screen readers, and the
+          visual words below are aria-hidden — carry the text in sr-only. */}
+      <span className="sr-only">{label}</span>
       {parts.map((part, pi) => (
         <span key={pi} className={part.className} aria-hidden="true">
           {part.text.split(" ").map((word, wi) => {
@@ -129,7 +132,7 @@ export function CountUp({
     };
   }, [to, duration]);
   return (
-    <span ref={ref} className={className} aria-label={to.toLocaleString("en-IN")}>
+    <span ref={ref} className={className}>
       {to.toLocaleString("en-IN")}
     </span>
   );
@@ -148,6 +151,7 @@ export function EquationDraw({ className = "" }: { className?: string }) {
   ];
   return (
     <span ref={ref} className={`equation-draw ${className}`}>
+      <span className="sr-only">Euler&apos;s identity: e to the power i pi, plus 1, equals 0.</span>
       <span aria-hidden="true">
         {symbols.map((s, i) => (
           <span
