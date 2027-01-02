@@ -139,6 +139,12 @@ footer[id] {
   outline: 2px solid var(--color-machine);
   outline-offset: 3px;
 }
+/* Paper sections: the cyan focus ring is only ~1.5:1 on #ece8de.
+   Dark teal clears 5.9:1 there. (Ink cards inside paper keep the
+   dark ring too — it still reads against their snow text edge.) */
+.paper :focus-visible {
+  outline-color: #0b5f73;
+}
 
 .reveal {
   opacity: 0;
@@ -838,11 +844,14 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
   transform: scaleX(calc(0.1 + var(--sp, 0) * 0.9));
 }
 @media (max-width: 1023px) {
-  .ladder-scene[data-motion="true"] { height: 300svh; }
-  .ladder-scene[data-motion="true"] .ladder-sticky { padding-block: 4rem 1.5rem; }
-  .ladder-scene .display-section { font-size: clamp(2.1rem, 10vw, 3rem); }
-  .ladder-scene .lead-lg { font-size: 1rem; margin-top: 0.75rem; }
-  .ladder-scene[data-motion="true"] .ladder-drum { height: clamp(205px, 28svh, 260px); }
+  /* Shorter scene (260svh, was 300) and a compact sticky: heading +
+     drum + detail + index must fit inside 100svh on small phones or
+     the pinned detail/index sit below the fold for the whole scene. */
+  .ladder-scene[data-motion="true"] { height: 260svh; }
+  .ladder-scene[data-motion="true"] .ladder-sticky { padding-block: 3.75rem 1rem; }
+  .ladder-scene .display-section { font-size: clamp(2rem, 9.5vw, 3rem); }
+  .ladder-scene .lead-lg { font-size: 1rem; margin-top: 0.5rem; }
+  .ladder-scene[data-motion="true"] .ladder-drum { height: clamp(150px, 21svh, 220px); }
   .ladder-drum-inner { height: 84px; margin-top: -42px; }
   .ladder-face { transform: rotateX(calc(var(--i) * 36deg)) translateZ(136px); padding-inline: 1.25rem; }
 }
@@ -895,11 +904,75 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
   background: linear-gradient(180deg, rgb(10 11 14 / 0.84), rgb(10 11 14 / 0.42) 62%, transparent);
 }
 @media (max-width: 639px) {
-  .nav-overlay .btn-primary { display: none; }
+  /* Top-bar CTA only (.nav-cta): the previous .btn-primary selector
+     also hid Join free inside the open mobile menu, leaving small
+     phones with no signup path from the menu at all. */
+  .nav-overlay .nav-cta { display: none; }
 }
+/* Open mobile menu gets a solid background: the overlay gradient is
+   transparent at the bottom, so menu links washed out over the hero
+   object and paper sections. */
+.nav-overlay[data-open="true"] {
+  background: var(--color-ink);
+  border-bottom: 1px solid rgb(243 241 236 / 0.1);
+  box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.85);
+}
+.site-nav .nav-menu { background: var(--color-ink); }
+/* Revealed only by Nav's <noscript> style; never shown with JS on. */
+.nav-noscript-only { display: none; }
 .ladder-face[data-state="near"] { opacity: 0.68; }
 .ladder-face[data-state="far"] { opacity: 0.3; }
 .honesty-scene[data-motion="true"] .honesty-card[data-state="idle"] { opacity: 0.72; }
+
+
+/* ---- Print + forced colours (marketing/landing) ----
+   Print: browsers drop backgrounds, so snow-on-ink would print as
+   white-on-white. Force ink-on-white, unpin every scene, expand the
+   FAQ, and drop decoration/navigation. Specificity matters: several
+   [data-motion] rules outrank plain print rules, hence !important. */
+@media print {
+  html, body, .paper, .site-footer { background: #fff !important; color: #000 !important; }
+  .site-nav, .nav-overlay, .nav-menu, .hero-object-wrap, .hero-grain,
+  .grid-lines, .iota-watermark, .page-hero-iota, .footer-giant,
+  .site-footer::after, .hero-rule, .demo-progress, .honesty-meter,
+  .ladder-drum, .ladder-index, .faq-icon, .scroll-cue-arrow { display: none !important; }
+  .hero-scene, .ladder-scene, .honesty-scene { height: auto !important; }
+  .hero-sticky, .ladder-sticky, .honesty-sticky {
+    position: relative !important; height: auto !important; min-height: 0 !important;
+    overflow: visible !important; padding-block: 1.5rem !important;
+  }
+  .hero-beat {
+    position: relative !important; opacity: 1 !important; transform: none !important;
+    filter: none !important; padding-block: 1.5rem !important;
+  }
+  .ladder-fallback { display: block !important; }
+  .honesty-rail { display: block !important; transform: none !important; overflow: visible !important; mask-image: none !important; }
+  .honesty-card { min-height: 0 !important; opacity: 1 !important; transform: none !important; break-inside: avoid; }
+  .faq-body { grid-template-rows: 1fr !important; }
+  .reveal, .split-word, .equation-symbol { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .depth-card { transform: none !important; box-shadow: none !important; }
+  .text-duo { background: none !important; color: #000 !important; -webkit-text-fill-color: #000; }
+  .paper .paper-muted, .text-fog, .text-mist, .text-faint, .eyebrow { color: #222 !important; }
+  a { color: #000 !important; text-decoration: underline; }
+  section, article, li { break-inside: avoid; }
+}
+
+/* Forced colours (Windows High Contrast): gradient text and stroked
+   watermarks vanish, and colour-only indicators lose meaning. Map
+   them to system colours; keep real borders on primary buttons. */
+@media (forced-colors: active) {
+  .text-duo { background: none; color: CanvasText; -webkit-text-fill-color: CanvasText; }
+  .btn-primary, .btn-secondary, .chip, .demo-toggle { border: 1px solid ButtonText; }
+  :focus-visible, .paper :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .nav-link[aria-current="page"]::after, .demo-progress, .baseline-bar,
+  .scene-rail-fill, .ladder-progress, .honesty-progress, .hero-rule { background: Highlight; }
+  .hero-grain, .grid-lines { display: none; }
+  .footer-giant, .iota-watermark, .page-hero-iota {
+    color: CanvasText; -webkit-text-stroke-color: CanvasText; opacity: 0.35;
+  }
+  .faq-icon { color: CanvasText; }
+  .menu-sheet, .site-nav, .nav-overlay[data-open="true"] { background: Canvas; border-bottom: 1px solid CanvasText; }
+}
 
 /* ---- Companies theme alignment (2027-01-02) ----
    Companies speaks the sitewide v4 grammar: serif display headings,
@@ -945,8 +1018,12 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
 .signal-sheet { margin-top: 1rem; border-radius: 1.5rem; padding: clamp(1.75rem, 4vw, 3rem); }
 .signal-quote { margin-block: 1rem 1.25rem; font-family: var(--font-serif), Georgia, serif; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.2; letter-spacing: -0.01em; max-width: 22ch; }
 .answer-scaffold { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; color: var(--color-mist); font-size: 0.9375rem; }
-.filter-pill { min-height: 2.25rem; padding-inline: 0.75rem; border-radius: 999px; border: 1px solid rgb(243 241 236 / 0.28); color: var(--color-snow); font-size: 0.875rem; transition: border-color 0.2s, background-color 0.2s, transform 0.35s var(--ease-expo); }
+/* 44px target; a long search query truncates inside the pill instead of
+   pushing the row (or the page) wider than the viewport. */
+.filter-pill { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; max-width: min(100%, 18rem); padding-inline: 0.85rem; border-radius: 999px; border: 1px solid rgb(243 241 236 / 0.28); color: var(--color-snow); font-size: 0.875rem; transition: border-color 0.2s, background-color 0.2s, transform 0.35s var(--ease-expo); }
+.filter-pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filter-pill:hover { border-color: rgb(243 241 236 / 0.5); background: rgb(243 241 236 / 0.05); transform: translateY(-1px); }
+.filter-pill:focus-visible, .page-btn:focus-visible, .mock-turn-btn:focus-visible { outline: 2px solid var(--color-machine); outline-offset: 2px; }
 .question-index { font-family: var(--font-mono), monospace; font-size: 0.75rem; color: var(--color-faint); }
 .difficulty-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--color-faint); }
 .difficulty-easy { background: var(--color-success); }
@@ -974,7 +1051,9 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
 .weak-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--color-human), var(--color-machine)); transition: width 0.6s var(--ease-expo); }
 .mock-turns { margin-top: 2rem; display: grid; gap: 0.5rem; grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 900px) { .mock-turns { grid-template-columns: repeat(5, 1fr); } }
-.mock-turn { border: 1px solid var(--line); border-radius: 1rem; padding: 0.75rem 1rem; color: var(--color-fog); }
+.mock-turn { border: 1px solid var(--line); border-radius: 1rem; color: var(--color-fog); }
+/* The whole turn card is the tap target. */
+.mock-turn-btn { display: block; width: 100%; height: 100%; min-height: 2.75rem; padding: 0.75rem 1rem; border-radius: inherit; text-align: left; cursor: pointer; }
 .mock-turn-on { border-color: rgb(243 241 236 / 0.45); color: var(--color-snow); background: rgb(243 241 236 / 0.04); }
 @media (max-width: 640px) {
   .loop-hero-band { margin-top: 1.5rem; }
@@ -991,10 +1070,11 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
   transition: border-color 0.2s, box-shadow 0.3s var(--ease-expo); }
 .filter-search:focus-within { border-color: rgb(103 207 227 / 0.55); box-shadow: 0 0 0 4px rgb(103 207 227 / 0.14); }
 .filter-search-icon { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--color-faint); }
+/* 16px input text: anything smaller makes iOS Safari zoom on focus. */
 .filter-search-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none;
-  font-size: 0.9375rem; color: var(--color-snow); }
+  font-size: 1rem; color: var(--color-snow); }
 .filter-search-input::placeholder { color: var(--color-faint); }
-.filter-search-clear { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 999px; color: var(--color-fog); font-size: 1.1rem; line-height: 1; }
+.filter-search-clear { flex-shrink: 0; width: 2.75rem; height: 2.75rem; margin-inline-end: -0.5rem; border-radius: 999px; color: var(--color-fog); font-size: 1.1rem; line-height: 1; }
 .filter-search-clear:hover { color: var(--color-snow); background: rgb(243 241 236 / 0.07); }
 .filter-select { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 3rem;
   padding-inline: 0.85rem; border: 1px solid rgb(243 241 236 / 0.12); border-radius: 0.75rem;
@@ -1016,6 +1096,10 @@ html { scrollbar-width: thin; scrollbar-color: rgb(243 241 236 / 0.22) transpare
   background: linear-gradient(180deg, #1a1d26, #101218 60%); box-shadow: var(--shadow-lift);
   animation: filter-menu-in 0.28s var(--ease-expo) both; scrollbar-width: thin; }
 .filter-menu-right { left: auto; right: 0; }
+/* Flipped above the button when the viewport has no room below;
+   horizontal placement is clamped inline by the component. */
+.filter-menu-up { top: auto; bottom: calc(100% + 0.5rem); }
+.filter-menu:focus-visible { outline: 2px solid var(--color-machine); outline-offset: 2px; }
 @keyframes filter-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.99); } to { opacity: 1; transform: none; } }
 .filter-option { display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem;
   padding-inline: 0.65rem; border-radius: 0.65rem; font-size: 0.875rem; color: var(--color-fog); cursor: pointer; }

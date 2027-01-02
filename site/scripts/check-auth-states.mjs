@@ -20,6 +20,7 @@ const ALLOWED = new Set([
   "app/auth/callback/CallbackHandler.tsx",
   "app/round/RoundView.tsx", // signed_out branch only
   "app/round/solve/SolveRoom.tsx", // signed_out branch only
+  "app/arena/ArenaHome.tsx", // !signedIn gated empty state
 ]);
 
 function walk(dir, prefix = "") {

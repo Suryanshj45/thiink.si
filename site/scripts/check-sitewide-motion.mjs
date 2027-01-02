@@ -45,7 +45,7 @@ const must = [
   ["src/components/Footer.tsx", "footer-giant"],
   ["src/app/globals.css", ".honesty-rail"],
   // v7 final polish: mobile hero nav stays silent (Join hidden)
-  ["src/app/globals.css", ".nav-overlay .btn-primary { display: none; }"],
+  ["src/app/globals.css", ".nav-overlay .nav-cta { display: none; }"],
 ];
 for (const [p, s] of must)
   if (!read(p).includes(s)) { console.error(`MISSING ${p}: ${s}`); fail++; }

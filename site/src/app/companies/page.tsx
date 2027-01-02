@@ -24,6 +24,10 @@ export const metadata: Metadata = {
 
 export default function CompaniesPage() {
   const sourceCount = new Set(companies.flatMap((c) => c.sources.map((x) => x.url))).size;
+  const questionCounts = new Map<string, number>();
+  for (const q of companyQuestions) {
+    questionCounts.set(q.company, (questionCounts.get(q.company) ?? 0) + 1);
+  }
   const stats: Array<[number, string]> = [
     [companies.length, "companies, loop by loop"],
     [companyQuestions.length, "original questions"],
@@ -80,7 +84,7 @@ export default function CompaniesPage() {
             <p className="lead mt-4 max-w-2xl">Each company page shows the reported loop shape, the signal interviewers screen for, a prep path and the sources behind it.</p>
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {companies.map((c, ci) => {
-                const n = companyQuestions.filter((q) => q.company === c.slug).length;
+                const n = questionCounts.get(c.slug) ?? 0;
                 return (
                   <li key={c.slug} className="company-card-wrap" style={{ "--card-delay": `${(ci % 4) * 70}ms` } as React.CSSProperties}>
                     <Link href={`/companies/${c.slug}/`} className="card card-hover company-card group flex h-full flex-col p-6">

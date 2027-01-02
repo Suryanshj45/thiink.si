@@ -83,7 +83,7 @@ function Account() {
       <div className="flex shrink-0 items-center gap-1">
         <Link
           href={withNext("/signin/", next)}
-          className="btn btn-ghost hidden px-3 text-sm min-[480px]:inline-flex"
+          className="btn btn-ghost inline-flex px-2 text-sm sm:px-3"
         >
           Sign in
         </Link>
@@ -96,10 +96,10 @@ function Account() {
       </div>
     );
   }
-  return <AccountMenu session={session} />;
+  return <AccountMenu session={session} next={next} />;
 }
 
-function AccountMenu({ session }: { session: Extract<Session, { status: "signed_in" | "error" }> }) {
+function AccountMenu({ session, next }: { session: Extract<Session, { status: "signed_in" | "error" }>; next: string | null }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -133,13 +133,11 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
     setBusy(true);
     try {
       await signOut();
-    } catch {
-      // Local sign-out failing shouldn't strand the user in the menu.
-    } finally {
-      setBusy(false);
       setOpen(false);
-    }
-    router.replace("/signin/");
+      router.refresh();
+    } catch {
+      setOpen(true);
+    } finally { setBusy(false); }
   }
 
   async function onRetryProfile() {
@@ -188,7 +186,7 @@ function AccountMenu({ session }: { session: Extract<Session, { status: "signed_
             </>
           )}
           {session.status === "signed_in" && !profile && (
-            <Link href="/onboarding/" onClick={() => setOpen(false)} className={item}>
+            <Link href={withNext("/onboarding/", next)} onClick={() => setOpen(false)} className={item}>
               Choose your handle
             </Link>
           )}

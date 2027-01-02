@@ -109,7 +109,7 @@ function Missing() {
     <div className="mx-auto max-w-md">
       <AuthCard title="Round not found" lead="Open problem setting from the round's own page.">
         <Link href={ARENA_HOME} className={`${primaryLinkClass} w-full`}>
-          Back to thiink.si
+          See all rounds
         </Link>
       </AuthCard>
     </div>
@@ -137,9 +137,11 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
     formArea = (
       <div className="space-y-4">
         <Notice tone="info">
-          {settingOpen
-            ? "Register as a setter on the round page to submit problems."
-            : "Problem setting is closed for this round."}
+          {round.kind === "rated"
+            ? "Problems in rated rounds are set by the organizers. There is no setter registration for this round."
+            : settingOpen
+              ? "Register as a setter on the round page to submit problems."
+              : "Problem setting is closed for this round."}
         </Notice>
         <Link href={roundPath(round.id)} className={primaryLinkClass}>
           Go to the round page
@@ -169,8 +171,9 @@ function Desk({ data, reload }: { data: DeskData; reload: () => void }) {
           reload();
         }}
         onRejected={(err) => {
+          // Keep the form (and the draft in it) mounted; reloading here
+          // used to destroy the statement the setter just wrote.
           setFlash({ tone: "error", text: err.message });
-          reload();
         }}
       />
     );

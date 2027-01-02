@@ -8,10 +8,7 @@ export function Meaning() {
       <div className="landing-edge">
         <Reveal>
           <p className="eyebrow">Why two i&rsquo;s</p>
-          <p
-            className="display-loud depth-number mt-10 text-snow"
-            aria-label="Euler's identity: e to the i pi plus one equals zero"
-          >
+          <p className="display-loud depth-number mt-10 text-snow">
             <EquationDraw />
           </p>
           <h2 className="display-section mt-10 max-w-5xl">

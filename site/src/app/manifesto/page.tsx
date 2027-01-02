@@ -151,7 +151,9 @@ export default function ManifestoPage() {
               cases that expose failures, game a verifier, find the lying clauses in a spec, classify AI failures.
             </p>
             <p>
-              Registration opens <strong>Thursday 7 January 2027</strong>. Solve window:{" "}
+              Registration opens <strong>Thursday 7 January 2027 (IST)</strong>. Creating an account and claiming a
+              handle before then is not registration — you register for the round separately once registration
+              opens. Solve window:{" "}
               <strong>Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST</strong> — about four hours of work
               across the weekend. AI tools allowed and expected; top finishers defend their reasoning live. Read the{" "}
               <Link href="/rules/">Arena rules</Link> before you register.

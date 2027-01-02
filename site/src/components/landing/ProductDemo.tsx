@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { SplitWords } from "./Motion";
 import { Reveal } from "../Reveal";
 
@@ -54,7 +54,22 @@ const tasks = [
 
 export function ProductDemo() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // Auto-cycle pauses for three independent reasons; the old single
+  // boolean let pointer-leave resume while keyboard focus was still
+  // inside (and vice versa), and a touch tap resumed 4.6s later.
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const reducedMotion = useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
+  const paused = hoverPaused || focusPaused || !autoPlay;
   const [mode, setMode] = useState<"machine" | "human">("human");
   const [inView, setInView] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -71,11 +86,10 @@ export function ProductDemo() {
     return () => io.disconnect();
   }, []);
   useEffect(() => {
-    if (!inView || paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!inView || paused || reducedMotion) return;
     const id = window.setInterval(() => setActive((a) => (a + 1) % tasks.length), 4600);
     return () => window.clearInterval(id);
-  }, [inView, paused, active]);
+  }, [inView, paused, reducedMotion, active]);
   // Pointer tilt: the demo is a physical object on the paper, not a
   // flat table. Fine pointers only; touch and reduced-motion stay flat.
   const onTilt = (e: PointerEvent<HTMLDivElement>) => {
@@ -98,7 +112,7 @@ export function ProductDemo() {
     <section id="demo" ref={sectionRef} className="paper paper-sheet scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
-          <p className="eyebrow !text-[#6b6e66]">The Arena · Community training ground</p>
+          <p className="eyebrow !text-[#55584f]">The Arena · Community training ground</p>
           <h2 className="display-section mt-6 max-w-4xl">
             <SplitWords parts={[{ text: "Check the machine’s work." }]} />
           </h2>
@@ -128,6 +142,16 @@ export function ProductDemo() {
                 ? "Fluent, confident — and wrong where nobody checked."
                 : "Same machine. A human who can check it is the whole point."}
             </p>
+            {!reducedMotion && (
+              <button
+                type="button"
+                aria-pressed={!autoPlay}
+                onClick={() => setAutoPlay((a) => !a)}
+                className="min-h-11 rounded-full border border-black/25 px-4 text-sm font-medium text-[#4c4f57] transition hover:border-black/60 hover:text-ink"
+              >
+                {autoPlay ? "Pause auto-play" : "Resume auto-play"}
+              </button>
+            )}
           </div>
         </Reveal>
 
@@ -138,10 +162,11 @@ export function ProductDemo() {
             <div
               ref={cardRef}
               onPointerMove={onTilt}
-              onPointerLeave={() => { resetTilt(); setPaused(false); }}
-              onPointerEnter={() => setPaused(true)}
-              onFocus={() => setPaused(true)}
-              onBlur={() => setPaused(false)}
+              onPointerLeave={() => { resetTilt(); setHoverPaused(false); }}
+              onPointerEnter={(e) => { if (e.pointerType === "mouse") setHoverPaused(true); }}
+              onPointerDown={(e) => { if (e.pointerType !== "mouse") setAutoPlay(false); }}
+              onFocus={() => setFocusPaused(true)}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusPaused(false); }}
               className="depth-card relative overflow-hidden rounded-[1.75rem] bg-ink text-snow"
             >
             <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
@@ -160,7 +185,7 @@ export function ProductDemo() {
                       <button
                         type="button"
                         aria-pressed={i === active}
-                        onClick={() => setActive(i)}
+                        onClick={() => { setActive(i); setAutoPlay(false); }}
                         className={`demo-row relative grid w-full grid-cols-[3rem_1fr] items-baseline gap-4 border-b border-white/8 px-3 py-5 text-left md:grid-cols-[3rem_1fr_1fr] ${
                           i === active ? "bg-white/[0.06]" : "hover:bg-white/[0.03]"
                         }`}
@@ -185,8 +210,11 @@ export function ProductDemo() {
                 </ul>
               </div>
 
-              <aside className="depth-lift relative border-t border-white/10 bg-ink-2 p-6 sm:p-10 lg:border-l lg:border-t-0" aria-live="polite">
-                {!paused && inView && (
+              {/* No aria-live here: the panel auto-cycles, and a live
+                  region announced every task change to screen readers.
+                  The task buttons (aria-pressed + labels) carry state. */}
+              <aside className="depth-lift relative border-t border-white/10 bg-ink-2 p-6 sm:p-10 lg:border-l lg:border-t-0">
+                {!paused && inView && !reducedMotion && (
                   <span key={`progress-${active}`} aria-hidden="true" className="demo-progress absolute inset-x-0 top-0 h-0.5 bg-duo" />
                 )}
                 <div key={task.letter} className="demo-detail-enter">

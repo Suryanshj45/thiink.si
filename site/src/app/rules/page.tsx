@@ -57,7 +57,7 @@ export default function RulesPage() {
         <div className="editorial-blocks mt-4">
             <Block id="round-1" title="Round 1: Foundations of Judgment — the founding training round">
               <ul className="space-y-2">
-                <li><strong>Registration</strong> opens Thursday 7 January 2027. You need a thiink.si account with a claimed handle, and you must be 18 or over.</li>
+                <li><strong>Registration</strong> opens Thursday 7 January 2027 (IST). You need a thiink.si account with a claimed handle, and you must be 18 or over. Creating an account is not registration: registration is a separate step for this round, taken once it opens, and only registered participants can enter the solve room.</li>
                 <li><strong>Solve window:</strong> Saturday 9 January 10:00 IST → Monday 11 January 10:00 IST (48 hours, about four hours of focused work).</li>
                 <li><strong>AI tools are allowed and expected.</strong> The skill being trained is human judgment with AI. Declare the models and tools you used in your decision log.</li>
                 <li><strong>Five tasks, 7,500 points:</strong> counterexample, eval case design, verifier gaming, spec audit and failure classification.</li>
@@ -68,11 +68,11 @@ export default function RulesPage() {
 
             <Block id="scoring-decision-log-and-live-defence" title="Scoring, decision log and live defence">
               <ul className="space-y-2">
-                <li><strong>Tasks — 7,500.</strong> Scored offline after the window closes by sealed checkers and rubrics. In-platform verdicts and standings are <strong>provisional</strong>: almost every submission shows &ldquo;wrong&rdquo; in the solve room. Your <strong>best</strong> submission per task counts for final scoring.</li>
+                <li><strong>Tasks — 7,500.</strong> Scored offline after the window closes by sealed checkers and rubrics. In-platform verdicts and standings are <strong>provisional</strong>: almost every submission shows &ldquo;wrong&rdquo; in the solve room. Your <strong>last</strong> submission per task counts for final scoring.</li>
                 <li><strong>Decision log — 1,000, required for top-10 eligibility.</strong> Submitted in the solve room during the window and for 24 hours after it closes. Graded on problem formulation, AI-use transparency, verification and failure analysis (250 each).</li>
                 <li><strong>Live defence — 1,000, top 10 only.</strong> A 20-minute call: explain your approach, adapt to a variant twist live, answer verification questions. No-show after two slot offers scores zero for the defence.</li>
                 <li>Graders for Round 1 are named: Suryansh (founder) and Muse (CTO). Rubric components are graded blind to handle where feasible and blind to each other&apos;s scores until both are in; we say this plainly because we also set the round.</li>
-                <li>Final standings and an editorial are published after defences (target Friday 15 January 2027), with task-only standings, final standings and per-task profiles.</li>
+                <li>Final standings and an editorial are published after defences (target Friday 15 January 2027, IST), with task-only standings, final standings and per-task profiles.</li>
                 <li><strong>Appeals:</strong> email <a href={`mailto:${site.contact}`}>{site.contact}</a> within 48 hours of final standings. Checker appeals are re-run on the frozen export; rubric appeals get a written reason unless a process error occurred.</li>
               </ul>
             </Block>

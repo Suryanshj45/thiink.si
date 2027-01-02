@@ -27,6 +27,7 @@ import {
 import { ARENA_HOME, withNext } from "@/lib/arena";
 import {
   adminRoundPath,
+  asArray,
   errorMessage,
   fetchRoundOverview,
   formatMinutes,
@@ -131,9 +132,8 @@ function RoundDetails({
         context="overview"
       />
       <p className="pt-3 text-[13px] text-fog">
-        {plural(round.setters, "setter")} · {plural(round.solvers, isZero ? "checker" : "solver")} ·{" "}
-        {plural(round.problems_submitted, "problem")} submitted
-        {round.phase === "setting" && now <= closes && (
+        {!isZero ? <>{plural(round.solvers, "solver")} · {plural(round.problems_submitted, "task")}</> : <>{plural(round.setters, "setter")} · {plural(round.solvers, "checker")} · {plural(round.problems_submitted, "problem")} submitted</>}
+        {isZero && round.phase === "setting" && now <= closes && (
           <span className="text-machine"> · Problem setting closes {formatRelative(closes - now)}</span>
         )}
       </p>
@@ -149,12 +149,12 @@ function RoundDetails({
             <RoundTimeline round={round} now={now} />
           </section>
           <div className="pt-8">
-            <Announcements roundId={round.id} />
+            <Announcements key={myUserId ?? session.status} roundId={round.id} />
           </div>
           {ends !== null && now > ends && (
             <p className="pt-6 text-sm">
               <Link href={editorialPath(round.id)} className="text-snow underline-offset-4 hover:underline">
-                Read the editorial and upsolve →
+                Editorial & upsolve status →
               </Link>
             </p>
           )}
@@ -191,7 +191,7 @@ function RoundDetails({
  */
 function AdminPreview({ round, myUserId }: { round: RoundOverview; myUserId: string | null }) {
   const load = useCallback(
-    () => unwrap(supabase().rpc("get_round_problems", { p_round_id: round.id })) as Promise<SolveProblem[]>,
+    async () => asArray<SolveProblem>(await unwrap(supabase().rpc("get_round_problems", { p_round_id: round.id }))),
     [round.id],
   );
   const { state, reload } = useLoad(`admin-preview-problems:${round.id}`, load);
@@ -325,6 +325,9 @@ function RegistrationArea({
   const win = registrationWindow(round, now);
   const rated = round.kind === "rated";
 
+  if (round.phase === "finished") {
+    return <div className="space-y-3"><p className="text-fog">{reg ? `You took part as ${roleNames(reg, round.kind)}.` : "This round is over."}</p><div className="flex flex-wrap gap-3"><Link href={standingsPath(round.id)} className={primaryLinkClass}>Final standings</Link><Link href={editorialPath(round.id)} className={secondaryLinkClass}>Editorial & upsolve</Link></div></div>;
+  }
   if (session.status === "signed_out") {
     return (
       <div className="space-y-4">
@@ -340,14 +343,10 @@ function RegistrationArea({
                 ? ` Registration closes ${formatWhen(round.registration_closes_at)}.`
                 : ""}
         </p>
-        <div className="flex flex-wrap gap-3">
-          <Link href={withNext("/signin/", here)} className={primaryLinkClass}>
-            Sign in
-          </Link>
-          <Link href={withNext("/signup/", here)} className={secondaryLinkClass}>
-            Create an account
-          </Link>
-        </div>
+        {win.closed ? <Link href={standingsPath(round.id)} className={primaryLinkClass}>See standings</Link> : <div className="flex flex-wrap gap-3">
+          <Link href={withNext("/signin/", here)} className={primaryLinkClass}>Sign in</Link>
+          <Link href={withNext("/signup/", here)} className={secondaryLinkClass}>Create an account</Link>
+        </div>}
       </div>
     );
   }
@@ -376,9 +375,6 @@ function RegistrationArea({
     ) : (
       <p className="text-fog">Registration isn&apos;t open yet.</p>
     );
-  }
-  if (round.phase === "finished") {
-    return <p className="text-fog">{reg ? `You took part as ${roleNames(reg, round.kind)}.` : "This round is over."}</p>;
   }
   if (!reg && win.notYetOpen && round.registration_opens_at) {
     return (
@@ -449,6 +445,7 @@ function Registered({
   const [error, setError] = useState<string | null>(null);
   const isZero = round.kind === "round_zero";
   const settingOpen = round.phase === "setting" && now <= Date.parse(round.setting_closes_at);
+  const locked = round.solve_starts_at !== null && now >= Date.parse(round.solve_starts_at);
 
   async function leave() {
     setBusy(true);
@@ -506,10 +503,9 @@ function Registered({
             Your checks
           </Link>
         )}
-        <SecondaryButton type="button" onClick={onEdit}>
-          Change roles
-        </SecondaryButton>
-        {!confirming && (
+        {!locked && <SecondaryButton type="button" onClick={onEdit}>Change roles</SecondaryButton>}
+        {locked && <p className="text-sm text-fog">Registration is locked now that solving has started.</p>}
+        {!locked && !confirming && (
           <SecondaryButton type="button" onClick={() => setConfirming(true)}>
             Leave round
           </SecondaryButton>

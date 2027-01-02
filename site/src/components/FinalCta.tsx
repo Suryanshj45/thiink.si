@@ -14,8 +14,10 @@ export function FinalCta() {
             <SplitWords parts={[{ text: "Be there when" }, { text: "Round 1", className: "text-duo italic pr-[0.12em]" }, { text: "opens." }]} />
           </h2>
           <p className="lead-lg mt-8 max-w-2xl text-fog">
-            Registration 7 January 2027. Solve 9–11 January. Then climb
-            from ML-1.
+            Registration opens 7 January 2027 (IST). Solve 9 January
+            10:00 IST – 11 January 10:00 IST. Then climb from ML-1.
+            Creating an account now isn&apos;t registration — you register
+            for the round separately once registration opens.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <AuthCta signedOutLabel="Create Arena account" />
@@ -24,8 +26,8 @@ export function FinalCta() {
             </Link>
           </div>
           <div className="mt-14 max-w-xl border-t border-white/10 pt-9">
-            <p className="mb-4 text-fog">Prefer email first? Get round announcements.</p>
-            <WaitlistForm cta="Join free" />
+            <p className="mb-4 text-fog">Prefer email first? Get round announcements by email. This is a mailing list, not an Arena account or round registration.</p>
+            <WaitlistForm cta="Email me announcements" />
             <p className="mt-4 font-mono text-xs tracking-wide text-fog">
               No spam · Unsubscribe anytime ·{" "}
               <Link href="/privacy/" className="underline underline-offset-2 transition hover:text-snow">

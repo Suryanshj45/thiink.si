@@ -21,7 +21,7 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
   if (state.status === "loading") return compact ? <Skeleton rows={4} label="Loading standings…" /> : <Loading label="Loading standings…" />;
   if (state.status === "error") {
     if (state.error.code === "round_not_started") {
-      return <p className={compact ? "text-[13px] text-fog" : "text-fog"}>Standings open when the solve round starts.</p>;
+      return <div className="space-y-3"><p className={compact ? "text-[13px] text-fog" : "text-fog"}>Standings open once the organizer opens solving.</p><SecondaryButton type="button" onClick={reload} disabled={reloading}>{reloading ? "Refreshing…" : "Refresh"}</SecondaryButton></div>;
     }
     return (
       <div className={compact ? "space-y-3" : "space-y-4"}>
@@ -36,9 +36,8 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
     return (
       <div className={compact ? "py-2" : "card mount-fade px-6 py-8 text-center"}>
         {!compact && <p aria-hidden="true" className="iota-watermark text-6xl">ιι</p>}
-        <p className={compact ? "text-sm leading-6 text-fog" : "mt-3 text-fog"}>
-          {compact ? "No submissions yet — first answer takes the lead." : "No answers yet. The first accepted answer takes the lead — it could be yours."}
-        </p>
+        <p className={compact ? "text-sm leading-6 text-fog" : "mt-3 text-fog"}>No submissions yet.</p>
+        <SecondaryButton type="button" onClick={reload} disabled={reloading}>{reloading ? "Refreshing…" : "Refresh"}</SecondaryButton>
       </div>
     );
   }
@@ -72,9 +71,8 @@ export function StandingsTable({ roundId, myUserId, compact = false }: { roundId
             })}
           </tbody>
         </table>
-        {state.data.length > 8 && (
-          <p className="pt-2 text-xs text-fog">Top 8 of {state.data.length} — full table on the standings page.</p>
-        )}
+        {(() => { const mine = state.data.find((r) => r.user_id === myUserId); return mine && mine.rank > 8 ? <p className="pt-2 text-xs text-snow">You: #{mine.rank} · {mine.solved} solved · {mine.penalty_minutes}m</p> : null; })()}
+        <p className="pt-2 text-xs text-fog">Provisional in-platform standings. Top 8 of {state.data.length} — full table on the standings page.</p>
       </div>
     );
   }

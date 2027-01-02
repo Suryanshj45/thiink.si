@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Reveal } from "../Reveal";
 import { SplitWords } from "./Motion";
 import { useScrollScene } from "./useScrollScene";
@@ -31,7 +31,7 @@ export function Ladder({
       <div ref={ref} className="ladder-scene">
         <div className="ladder-sticky">
           <div className="landing-edge w-full">
-            <p className="eyebrow !text-[#6b6e66]">ML + core maths curriculum</p>
+            <p className="eyebrow !text-[#55584f]">ML + core maths curriculum</p>
             <h2 className="display-section mt-5 max-w-5xl">
               <SplitWords parts={[{ text: "All of ML. The maths under it." }]} />
             </h2>
@@ -40,7 +40,7 @@ export function Ladder({
               from ML-1 we climb.
             </p>
 
-            <div className="mt-10 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+            <div className="ladder-grid mt-6 grid items-center gap-5 sm:mt-10 sm:gap-8 lg:grid-cols-2 lg:gap-14">
               <div className="ladder-drum" aria-hidden="true">
                 <div className="ladder-drum-inner">
                   {curriculum.map(([lvl, name], i) => (
@@ -57,20 +57,23 @@ export function Ladder({
                 </div>
               </div>
 
-              <div>
-                <div aria-live="polite">
-                  <p className="font-mono text-sm font-semibold text-[#b35a1e]">
+              <div className="ladder-detail">
+                {/* No aria-live: the level changes as you scroll, and a
+                    live region would announce every level. The index
+                    buttons carry state (aria-pressed + label). */}
+                <div>
+                  <p className="font-mono text-sm font-semibold text-[#8f430f]">
                     {level} <span className="paper-muted font-normal">/ L9</span>
                   </p>
-                  <h3 key={level} className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">
+                  <h3 key={level} className="mt-2 font-serif text-3xl leading-tight sm:mt-3 sm:text-5xl">
                     {title}
                   </h3>
-                  <p key={`${level}-body`} className="lead-lg paper-muted mt-4 max-w-xl">
+                  <p key={`${level}-body`} className="lead-lg paper-muted mt-3 max-w-xl max-sm:text-base sm:mt-4">
                     {body}. Derive it, implement it, defend it — then the
                     editorial teaches it in detail.
                   </p>
                 </div>
-                <div className="ladder-index mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Curriculum levels">
+                <div className="ladder-index mt-5 flex flex-wrap items-center gap-2 sm:mt-8" role="group" aria-label="Curriculum levels">
                   {curriculum.map(([lvl], i) => (
                     <button
                       key={lvl}
@@ -88,7 +91,7 @@ export function Ladder({
                     </button>
                   ))}
                 </div>
-                <div className="ladder-index mt-6 h-1 max-w-md overflow-hidden rounded-full bg-black/10" aria-hidden="true">
+                <div className="ladder-index mt-4 h-1 max-w-md overflow-hidden rounded-full bg-black/10 sm:mt-6" aria-hidden="true">
                   <div className="ladder-progress h-full rounded-full bg-duo" />
                 </div>
               </div>
@@ -100,7 +103,7 @@ export function Ladder({
                   key={lvl}
                   className="ladder-row grid items-baseline gap-1 border-b border-black/15 py-5 sm:grid-cols-[5rem_1fr_1.2fr] sm:gap-6 sm:px-3"
                 >
-                  <span className="font-mono text-sm font-semibold text-[#b35a1e]">{lvl}</span>
+                  <span className="font-mono text-sm font-semibold text-[#8f430f]">{lvl}</span>
                   <span className="font-serif text-3xl leading-tight">{name}</span>
                   <span className="paper-muted leading-relaxed">{text}</span>
                 </li>
@@ -137,7 +140,7 @@ const faqs: [string, string][] = [
   ],
   [
     "When is Round 1?",
-    "Registration 7 January 2027. Solve 9–11 January. Defence, standings and editorial by 15 January. Free.",
+    "Registration opens 7 January 2027 (IST) — creating an account before then isn't registration, you register for the round separately once it opens. Solve 9 January 10:00 IST to 11 January 10:00 IST. Defence, standings and editorial by 15 January 2027 (IST). Free.",
   ],
   [
     "What happens after Round 1?",
@@ -155,39 +158,51 @@ const faqs: [string, string][] = [
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
+  // Before mount (and forever without JS) every answer is expanded
+  // and reachable; collapsing to one-open happens only once JS can
+  // actually operate the buttons. The old SSR state left answers
+  // 2+ aria-hidden + height-0 with dead buttons for no-JS visitors.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   return (
     <section id="faq" className="paper paper-sheet scroll-mt-20 py-20 sm:py-28">
       <div className="landing-edge">
         <Reveal>
-          <p className="eyebrow !text-[#6b6e66]">Good to know</p>
+          <p className="eyebrow !text-[#55584f]">Good to know</p>
           <h2 className="display-section mt-6">
             <SplitWords parts={[{ text: "Questions, answered plainly." }]} />
           </h2>
         </Reveal>
         <Reveal>
           <div className="mt-12 border-t border-black/15">
-            {faqs.map(([q, a], i) => (
-              <div key={q} className="faq-item border-b border-black/15" data-open={open === i}>
+            {faqs.map(([q, a], i) => {
+              const expanded = !mounted || open === i;
+              return (
+              <div key={q} className="faq-item border-b border-black/15" data-open={expanded}>
                 <h3>
                   <button
                     type="button"
-                    aria-expanded={open === i}
+                    aria-expanded={expanded}
                     onClick={() => setOpen(open === i ? null : i)}
                     className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-6 py-5 text-left font-serif text-2xl leading-snug sm:text-3xl"
                   >
                     {q}
-                    <span aria-hidden="true" className="faq-icon shrink-0 text-3xl font-light text-[#b35a1e]">
+                    <span aria-hidden="true" className="faq-icon shrink-0 text-3xl font-light text-[#8f430f]">
                       +
                     </span>
                   </button>
                 </h3>
-                <div className="faq-body" aria-hidden={open !== i}>
+                <div className="faq-body" aria-hidden={mounted && open !== i} inert={mounted && open !== i}>
                   <div>
                     <p className="paper-muted max-w-3xl pb-7 text-lg leading-relaxed">{a}</p>
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </Reveal>
       </div>
