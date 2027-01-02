@@ -102,8 +102,8 @@ export default function CompaniesPage() {
           <section id="bank" aria-labelledby="bank-heading" className="scroll-mt-28 pt-20">
             <p className="eyebrow">The bank</p>
             <h2 id="bank-heading" className="display-2 mt-3 text-snow">Real feel. Original questions.</h2>
-            <p className="lead mt-4 max-w-2xl">Filter by role, topic, difficulty, type and recency. Every question is an original adaptation of a reported pattern — the pressure of the room, without reproducing anyone&apos;s interview.</p>
-            <div className="mt-10"><Explorer /></div>
+            <p className="lead mt-4 max-w-2xl">Original adaptations of reported patterns — the pressure of the room, without reproducing anyone&apos;s interview.</p>
+            <div className="mt-8"><Explorer /></div>
           </section>
         </Reveal>
 
