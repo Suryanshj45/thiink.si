@@ -78,3 +78,11 @@ if (!migration.includes("enable row level security") || !migration.includes("aut
 // public interview patterns; source caveat must stay, verbatim copy banned.
 for (const needle of ["Dynamic-Batching Deadline","Continuous Batching","KV Cache","Backpressure","Task manager with deadlines","Token-bucket rate limiter","poster-tagged Anthropic, unverified verbatim"])
  if (!data.includes(needle)) fail(`serving/lld enrichment missing ${needle}`);
+
+// Explorer declutter (2027-01-02): progressive filters, bottom-only compact
+// pagination, quiet single-line row metadata — clutter must not return.
+for (const needle of ["More filters", "explorer-more-filters", "aria-expanded={showMore}"])
+  if (!explorer.includes(needle)) fail(`declutter: explorer missing ${needle}`);
+for (const banned of ["Question pages, top", "chip chip-", "difficulty-dot", "question-index", "original adaptations · page", "reported patterns, paraphrased"])
+  if (explorer.includes(banned)) fail(`declutter: clutter returned: ${banned}`);
+if ((explorer.match(/<Pagination/g) || []).length !== 1) fail("declutter: pagination must render once (bottom only)");

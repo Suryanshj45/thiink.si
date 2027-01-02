@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { companies, companyQuestions } from "@/content/companies";
-import { CompanyMark } from "@/components/companies/CompanyMark";
 
 const PAGE_SIZE = 12;
 const uniq = (k: "role" | "topic" | "difficulty" | "type" | "recency") => [...new Set(companyQuestions.map(q => q[k]))].sort();
@@ -89,13 +88,13 @@ function FilterSelect({ label, value, options, onChange }: {
 
   return (
     <div ref={rootRef} className="relative min-w-0">
-      <span id={`fs-${uid}-label`} className="eyebrow">{label}</span>
+      <span id={`fs-${uid}-label`} className="sr-only">{label}</span>
       <button ref={btnRef} type="button" aria-haspopup="listbox" aria-expanded={open}
         aria-controls={`fs-${uid}-list`} aria-labelledby={`fs-${uid}-label fs-${uid}-value`}
         onClick={() => (open ? close(false) : openList())} onKeyDown={onKey}
-        className={`filter-select mt-2 ${isSet ? "filter-select-set" : ""}`}>
+        className={`filter-select ${isSet ? "filter-select-set" : ""}`}>
         {isSet && <span aria-hidden="true" className="filter-select-dot" />}
-        <span id={`fs-${uid}-value`} className="min-w-0 flex-1 truncate text-left">{selected.label}</span>
+        <span id={`fs-${uid}-value`} className="min-w-0 flex-1 truncate text-left"><span className="text-faint">{label} · </span>{selected.label}</span>
         {selected.count !== undefined && isSet && <span className="filter-select-count">{selected.count}</span>}
         <svg aria-hidden="true" viewBox="0 0 16 16" className={`filter-select-chevron ${open ? "filter-select-chevron-open" : ""}`}>
           <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -124,22 +123,21 @@ function FilterSelect({ label, value, options, onChange }: {
   );
 }
 
-function Pagination({ label, current, totalPages, start, shown, total, onPage }: {
-  label: string; current: number; totalPages: number; start: number; shown: number; total: number; onPage: (p: number) => void;
+function Pagination({ label, current, totalPages, onPage }: {
+  label: string; current: number; totalPages: number; onPage: (p: number) => void;
 }) {
+  if (totalPages <= 1) return null;
   return (
-    <nav aria-label={label} className="mt-5 flex flex-wrap items-center gap-2">
+    <nav aria-label={label} className="mt-8 flex flex-wrap items-center justify-center gap-1.5">
+      <span className="sr-only" role="status">Page {current} of {totalPages}</span>
       <button type="button" disabled={current <= 1} onClick={() => onPage(current - 1)} aria-label="Previous page"
-        className="btn btn-secondary inline-flex min-h-11 items-center px-4 text-sm disabled:cursor-not-allowed disabled:opacity-40">← Prev</button>
+        className="inline-flex min-h-11 items-center rounded-full px-4 text-sm text-fog transition hover:text-snow disabled:cursor-not-allowed disabled:opacity-35">← Prev</button>
       {pageWindow(current, totalPages).map((p, i) => p === "…"
         ? <span key={`e${i}`} aria-hidden="true" className="px-1 text-faint">…</span>
         : <button key={p} type="button" onClick={() => onPage(p)} aria-label={`Page ${p}`} aria-current={p === current ? "page" : undefined}
-            className={`page-btn inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm ${p === current ? "page-btn-current font-semibold" : "border-white/10 text-fog hover:border-white/25 hover:text-snow"}`}>{p}</button>)}
+            className={`page-btn inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm ${p === current ? "page-btn-current font-semibold" : "text-fog hover:text-snow"}`}>{p}</button>)}
       <button type="button" disabled={current >= totalPages} onClick={() => onPage(current + 1)} aria-label="Next page"
-        className="btn btn-secondary inline-flex min-h-11 items-center px-4 text-sm disabled:cursor-not-allowed disabled:opacity-40">Next →</button>
-      <span className="ml-1 text-sm text-faint" role="status">
-        Page {current} of {totalPages} · showing {total ? start + 1 : 0}–{start + shown} of {total}
-      </span>
+        className="inline-flex min-h-11 items-center rounded-full px-4 text-sm text-fog transition hover:text-snow disabled:cursor-not-allowed disabled:opacity-35">Next →</button>
     </nav>
   );
 }
@@ -152,6 +150,7 @@ export function Explorer({ fixedCompany }: { fixedCompany?: string }) {
     [diff, setDiff] = useState("all"), [type, setType] = useState("all"), [rec, setRec] = useState("all"), [query, setQuery] = useState("");
   const initialPage = useSyncExternalStore(subscribeNoop, urlPage, () => 1);
   const [pageOverride, setPageState] = useState<number | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const page = pageOverride ?? initialPage;
   const topRef = useRef<HTMLElement>(null);
 
@@ -189,55 +188,60 @@ export function Explorer({ fixedCompany }: { fixedCompany?: string }) {
   const clear = () => { setCompany(fixedCompany || "all"); setRole("all"); setTopic("all"); setDiff("all"); setType("all"); setRec("all"); setQuery(""); resetPage(); };
   const name = (s: string) => companies.find(c => c.slug === s)?.name || s;
 
+  const secondaryActive = [diff !== "all", type !== "all", rec !== "all"].filter(Boolean).length;
+  const showMore = moreOpen || secondaryActive > 0;
   return <section aria-label="Question bank" ref={topRef} className="scroll-mt-24">
-    <div className="card p-5 sm:p-6">
-      <label className="block">
-        <span className="eyebrow">Search</span>
-        <span className="filter-search mt-2">
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="filter-search-icon"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
-          <input aria-label="Search questions" placeholder="Search the bank — batching, ranking, leakage…" value={query} onChange={e => { setQuery(e.target.value); resetPage(); }} className="filter-search-input" />
-          {query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); resetPage(); }} className="filter-search-clear">×</button>}
-        </span>
-      </label>
-      <div className={`mt-5 grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 lg:grid-cols-3 ${fixedCompany ? "xl:grid-cols-5" : "xl:grid-cols-6"}`}>
-        {!fixedCompany && <FilterSelect label="Company" value={company} onChange={pick(setCompany)} options={opts("All companies", companies.map(c => c.slug), "company", name)} />}
-        <FilterSelect label="Role" value={role} onChange={pick(setRole)} options={opts("All roles", uniq("role"), "role")} />
-        <FilterSelect label="Topic" value={topic} onChange={pick(setTopic)} options={opts("All topics", uniq("topic"), "topic")} />
-        <FilterSelect label="Difficulty" value={diff} onChange={pick(setDiff)} options={opts("Any difficulty", uniq("difficulty"), "difficulty")} />
-        <FilterSelect label="Type" value={type} onChange={pick(setType)} options={opts("Any type", uniq("type"), "type")} />
-        <FilterSelect label="Recency" value={rec} onChange={pick(setRec)} options={opts("Any recency", uniq("recency"), "recency")} />
+    <div className="border-t border-white/10 pt-6">
+      <div className={`grid gap-3 lg:items-center ${fixedCompany ? "lg:grid-cols-[1.4fr_1fr_1fr_auto]" : "lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"}`}>
+        <label className="block min-w-0">
+          <span className="sr-only">Search</span>
+          <span className="filter-search">
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="filter-search-icon"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+            <input aria-label="Search questions" placeholder="Search — batching, ranking, leakage…" value={query} onChange={e => { setQuery(e.target.value); resetPage(); }} className="filter-search-input" />
+            {query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); resetPage(); }} className="filter-search-clear">×</button>}
+          </span>
+        </label>
+        <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 lg:contents">
+          {!fixedCompany && <FilterSelect label="Company" value={company} onChange={pick(setCompany)} options={opts("All", companies.map(c => c.slug), "company", name)} />}
+          <FilterSelect label="Role" value={role} onChange={pick(setRole)} options={opts("All", uniq("role"), "role")} />
+          <FilterSelect label="Topic" value={topic} onChange={pick(setTopic)} options={opts("All", uniq("topic"), "topic")} />
+        </div>
+        <button type="button" aria-expanded={showMore} aria-controls="explorer-more-filters"
+          onClick={() => setMoreOpen(!showMore)}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm text-fog transition hover:text-snow">
+          More filters{secondaryActive > 0 ? ` (${secondaryActive})` : ""}
+          <svg aria-hidden="true" viewBox="0 0 16 16" className={`filter-select-chevron ${showMore ? "filter-select-chevron-open" : ""}`}><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/[0.07] pt-4">
+      {showMore && <div id="explorer-more-filters" className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 lg:max-w-3xl">
+        <FilterSelect label="Difficulty" value={diff} onChange={pick(setDiff)} options={opts("Any", uniq("difficulty"), "difficulty")} />
+        <FilterSelect label="Type" value={type} onChange={pick(setType)} options={opts("Any", uniq("type"), "type")} />
+        <FilterSelect label="Recency" value={rec} onChange={pick(setRec)} options={opts("Any", uniq("recency"), "recency")} />
+      </div>}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="text-sm text-faint" role="status">
-          {list.length} original adaptations · page {current} of {totalPages} · showing {list.length ? start + 1 : 0}–{start + pageItems.length} · reported patterns, paraphrased
+          {list.length} {list.length === 1 ? "question" : "questions"}{totalPages > 1 ? ` · page ${current} of ${totalPages}` : ""}
         </p>
-        {active > 0 && <span className="ml-auto flex flex-wrap items-center gap-2">
+        {active > 0 && <span className="flex flex-wrap items-center gap-2">
           {[["Company",company!=="all"&&!fixedCompany?name(company):null,()=>setCompany(fixedCompany||"all")],["Role",role!=="all"?role:null,()=>setRole("all")],["Topic",topic!=="all"?topic:null,()=>setTopic("all")],["Difficulty",diff!=="all"?diff:null,()=>setDiff("all")],["Type",type!=="all"?type:null,()=>setType("all")],["Recency",rec!=="all"?rec:null,()=>setRec("all")],["Search",query||null,()=>setQuery("")]].filter(([,v])=>v).map(([k,v,fn])=>(
             <button key={k as string} type="button" onClick={()=>{(fn as ()=>void)();resetPage();}} className="filter-pill" aria-label={`Remove ${k} filter ${v}`}>{v as string} ×</button>))}
-          <button type="button" onClick={clear} className="btn btn-ghost min-h-11 px-3 text-sm">Clear all</button></span>}
+          <button type="button" onClick={clear} className="min-h-11 px-2 text-sm text-fog underline-offset-4 transition hover:text-snow hover:underline">Clear all</button></span>}
       </div>
     </div>
-    <Pagination label="Question pages, top" current={current} totalPages={totalPages} start={start} shown={pageItems.length} total={list.length} onPage={p => setPage(p)} />
-    <ul className="mt-4 divide-y divide-white/[0.07] border-y border-white/10">
-      {pageItems.map((q, qi) => <li key={q.id}>
-        <Link href={`/companies/question/${q.id}/`} className="row-hover group grid gap-3 rounded-lg px-2 py-6 transition hover:bg-white/[0.03] sm:grid-cols-[1fr_auto] sm:items-center sm:px-4">
-          <span>
-            <span className="flex items-center gap-3">
-              <span aria-hidden="true" className="question-index">{String(start + qi + 1).padStart(3, "0")}</span>
-              <CompanyMark name={name(q.company)} slug={q.company} size="sm" />
-              <span className="text-xs font-semibold uppercase tracking-[0.09em] text-machine">{q.role}</span>
-              <span className={`difficulty-dot difficulty-${q.difficulty.toLowerCase()}`} aria-label={`Difficulty ${q.difficulty}`} />
+    <ul className="mt-2 divide-y divide-white/[0.07] border-b border-white/10">
+      {pageItems.map(q => <li key={q.id}>
+        <Link href={`/companies/question/${q.id}/`} className="row-hover group grid gap-2 rounded-lg px-2 py-6 transition hover:bg-white/[0.03] sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8 sm:px-4">
+          <span className="min-w-0">
+            <span className="block font-serif text-[1.45rem] leading-snug text-snow group-hover:underline group-hover:underline-offset-4">{q.title}</span>
+            <span className="mt-1.5 line-clamp-2 block max-w-3xl text-sm leading-6 text-fog">{q.prompt}</span>
+            <span className="mt-3 block text-[0.8125rem] text-faint">
+              {name(q.company)} · {q.role} · {q.topic} · {q.difficulty} · {q.minutes} min
             </span>
-            <span className="mt-2 block font-serif text-[1.45rem] leading-snug text-snow group-hover:underline group-hover:underline-offset-4">{q.title}</span>
-            <span className="mt-1 line-clamp-2 block max-w-3xl text-sm leading-6 text-fog">{q.prompt}</span>
           </span>
-          <span className="flex flex-wrap gap-2 text-xs text-mist sm:justify-end">
-            <span className="chip chip-neutral">{q.topic}</span><span className="chip chip-human">{q.difficulty}</span>
-            <span className="chip chip-neutral">{q.minutes} min</span>
-          </span>
+          <span aria-hidden="true" className="hidden text-faint transition group-hover:translate-x-0.5 group-hover:text-snow sm:block">→</span>
         </Link></li>)}
-      {list.length === 0 && <li className="p-8 text-fog">No questions match. Loosen one filter — real loops are narrower than this bank. <button type="button" onClick={clear} className="text-machine underline underline-offset-4">Clear filters</button></li>}
+      {list.length === 0 && <li className="py-10 text-fog">No questions match. Loosen one filter — real loops are narrower than this bank. <button type="button" onClick={clear} className="text-machine underline underline-offset-4">Clear filters</button></li>}
     </ul>
-    <Pagination label="Question pages, bottom" current={current} totalPages={totalPages} start={start} shown={pageItems.length} total={list.length} onPage={p => setPage(p)} />
+    <Pagination label="Question pages" current={current} totalPages={totalPages} onPage={p => setPage(p)} />
   </section>;
 }
