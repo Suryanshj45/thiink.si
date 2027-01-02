@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import {
   AuthCard,
   Field,
@@ -13,6 +13,7 @@ import {
   SecondaryButton,
   inputClass,
 } from "@/components/arena/form";
+import { Turnstile, turnstileConfigured, type TurnstileHandle } from "@/components/arena/Turnstile";
 import { safeNext, withNext } from "@/lib/arena";
 import { useLeaveWhenSignedIn } from "@/lib/session";
 import { authErrorMessage, authRedirectUrl, supabase, supabaseConfigured } from "@/lib/supabase";
@@ -30,6 +31,8 @@ export function SignInForm() {
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [confirmationSent, setConfirmationSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
 
   function switchMode(to: Mode) {
     setMode(to);
@@ -37,6 +40,7 @@ export function SignInForm() {
     setUnconfirmed(false);
     setResetSent(false);
     setConfirmationSent(false);
+    turnstileRef.current?.reset();
   }
 
   async function onSignIn(e: FormEvent<HTMLFormElement>) {
@@ -47,12 +51,14 @@ export function SignInForm() {
     setConfirmationSent(false);
     setBusy(true);
     try {
-      const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
+      const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken: captchaToken ?? undefined } });
+      turnstileRef.current?.reset();
       if (!error) return;
       setBusy(false);
       setUnconfirmed(error.code === "email_not_confirmed");
       setError(authErrorMessage(error));
     } catch {
+      turnstileRef.current?.reset();
       setBusy(false);
       setError("Couldn't reach the server. Check your connection and try again.");
     }
@@ -65,8 +71,9 @@ export function SignInForm() {
       const { error } = await supabase().auth.resend({
         type: "signup",
         email: email.trim(),
-        options: { emailRedirectTo: authRedirectUrl(withNext("/onboarding/", next)) },
+        options: { emailRedirectTo: authRedirectUrl(withNext("/onboarding/", next)), captchaToken: captchaToken ?? undefined },
       });
+      turnstileRef.current?.reset();
       setBusy(false);
       // On failure keep the resend button so the user can retry; only a
       // successful send clears the unconfirmed state.
@@ -78,6 +85,7 @@ export function SignInForm() {
         setConfirmationSent(true);
       }
     } catch {
+      turnstileRef.current?.reset();
       setBusy(false);
       setError("Couldn't reach the server. Check your connection and try resending again.");
     }
@@ -90,11 +98,14 @@ export function SignInForm() {
     try {
       const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), {
         redirectTo: authRedirectUrl("/auth/reset/"),
+        captchaToken: captchaToken ?? undefined,
       });
+      turnstileRef.current?.reset();
       setBusy(false);
       if (error) setError(authErrorMessage(error));
       else setResetSent(true);
     } catch {
+      turnstileRef.current?.reset();
       setBusy(false);
       setError("Couldn't reach the server. Check your connection and try again.");
     }
@@ -146,7 +157,8 @@ export function SignInForm() {
           <form onSubmit={onReset} className="space-y-5">
             {emailField}
             {error && <Notice tone="error">{error}</Notice>}
-            <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
+            <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
+            <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured || (turnstileConfigured && !captchaToken)}>
               {busy ? "Sending…" : "Send reset link"}
             </PrimaryButton>
           </form>
@@ -192,12 +204,13 @@ export function SignInForm() {
         {session.status === "error" && <Notice tone="error">{session.message}</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
         {unconfirmed && (
-          <SecondaryButton type="button" onClick={onResendConfirmation} disabled={busy}>
+          <SecondaryButton type="button" onClick={onResendConfirmation} disabled={busy || (turnstileConfigured && !captchaToken)}>
             {busy ? "Sending…" : "Resend the confirmation email"}
           </SecondaryButton>
         )}
         {confirmationSent && <Notice tone="success">Confirmation email sent. Open the link in this browser.</Notice>}
-        <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
+        <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
+        <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured || (turnstileConfigured && !captchaToken)}>
           {busy ? "Signing in…" : "Sign in"}
         </PrimaryButton>
       </form>
