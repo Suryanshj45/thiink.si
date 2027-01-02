@@ -31,6 +31,10 @@ const banned = [
   "gauntlet survivor",
   "survives the gauntlet",
   "survive the model gauntlet",
+  "beat every model",
+  "every model fails",
+  "beat the machines",
+  "out-thought the machine",
 ];
 // The display-title override must name the old DB title to replace it.
 const exempt = new Map([["lib/rounds.ts", ["Break the AI"]]]);

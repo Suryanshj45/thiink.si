@@ -146,7 +146,7 @@ function RoundDetails({
             <h2 id="timeline-heading" className="text-xs font-semibold uppercase tracking-[0.08em] text-fog">
               How this round runs
             </h2>
-            <RoundTimeline round={round} />
+            <RoundTimeline round={round} now={now} />
           </section>
           <div className="pt-8">
             <Announcements roundId={round.id} />
@@ -160,8 +160,10 @@ function RoundDetails({
           )}
           {round.phase === "draft" && (
             <p className="mt-5 border-l border-white/20 pl-4 text-sm leading-6 text-fog">
-              Draft: only organizers can see this round. Registration opens when
-              this round is announced.
+              Draft: only organizers can see this round.{" "}
+              {round.registration_opens_at
+                ? `Registration opens ${formatWhen(round.registration_opens_at)}.`
+                : "Registration opens when this round is announced."}
             </p>
           )}
           <div className="grid items-start gap-10 pt-8 xl:grid-cols-[minmax(0,880px)_288px] xl:justify-center">
@@ -285,6 +287,25 @@ function AdminPreview({ round, myUserId }: { round: RoundOverview; myUserId: str
   );
 }
 
+/**
+ * Registration window from the setter-console schedule. Mirrors the
+ * database (migration 0006): new registrations are refused before
+ * registration_opens_at, and adding the solver role is refused after
+ * registration_closes_at or once solving starts. Existing registrants
+ * may still edit roles. Legacy rounds carry neither timestamp.
+ */
+function registrationWindow(round: RoundOverview, now: number) {
+  const opensAt = round.registration_opens_at ? Date.parse(round.registration_opens_at) : null;
+  const closesAt = round.registration_closes_at ? Date.parse(round.registration_closes_at) : null;
+  const solveStarts = round.solve_starts_at ? Date.parse(round.solve_starts_at) : null;
+  return {
+    opensAt,
+    closesAt,
+    notYetOpen: opensAt !== null && now < opensAt,
+    closed: (closesAt !== null && now > closesAt) || (solveStarts !== null && now >= solveStarts),
+  };
+}
+
 function RegistrationArea({
   round,
   now,
@@ -301,12 +322,23 @@ function RegistrationArea({
   const [saved, setSaved] = useState<{ for: RoundOverview; reg: Registration | null } | null>(null);
   const reg = saved && saved.for === round ? saved.reg : round.my_registration;
   const here = roundPath(round.id);
+  const win = registrationWindow(round, now);
+  const rated = round.kind === "rated";
 
   if (session.status === "signed_out") {
     return (
       <div className="space-y-4">
         <p className="text-fog">
-          Sign in to register as a setter, a {round.kind === "round_zero" ? "checker" : "solver"}, or both.
+          {rated
+            ? "Sign in to register as a solver. Problems in this round are set by the organizers."
+            : `Sign in to register as a setter, a ${round.kind === "round_zero" ? "checker" : "solver"}, or both.`}
+          {win.notYetOpen && round.registration_opens_at
+            ? ` Registration opens ${formatWhen(round.registration_opens_at)}.`
+            : win.closed
+              ? " Registration for this round has closed."
+              : round.registration_closes_at
+                ? ` Registration closes ${formatWhen(round.registration_closes_at)}.`
+                : ""}
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href={withNext("/signin/", here)} className={primaryLinkClass}>
@@ -347,6 +379,26 @@ function RegistrationArea({
   }
   if (round.phase === "finished") {
     return <p className="text-fog">{reg ? `You took part as ${roleNames(reg, round.kind)}.` : "This round is over."}</p>;
+  }
+  if (!reg && win.notYetOpen && round.registration_opens_at) {
+    return (
+      <Notice tone="info">
+        Registration hasn&apos;t opened yet — it opens {formatWhen(round.registration_opens_at)} (
+        {formatRelative(win.opensAt! - now)}). Your handle is ready; come back then to register.
+      </Notice>
+    );
+  }
+  if (!reg && win.closed) {
+    return (
+      <p className="text-fog">
+        Registration for this round has closed
+        {round.registration_closes_at ? ` (${formatWhen(round.registration_closes_at)})` : ""}.{" "}
+        <Link href="/arena/" className="text-snow underline-offset-4 hover:underline">
+          See upcoming rounds
+        </Link>
+        .
+      </p>
+    );
   }
   if (reg && !editing) {
     return (
@@ -498,10 +550,15 @@ function RoleForm({
 }) {
   const isZero = round.kind === "round_zero";
   const settingOpen = round.phase === "setting" && now <= Date.parse(round.setting_closes_at);
-  const solverOpen = round.solve_starts_at === null || now < Date.parse(round.solve_starts_at);
+  const win = registrationWindow(round, now);
+  const solverOpen = !win.closed;
   const setterLocked = !!current?.as_setter && round.my_problem_count > 0;
+  // Rated rounds are set by the organizers (first 10 rounds): no setter
+  // role to pick. Existing setters still see it so they can drop it.
+  const showSetter = isZero || !!current?.as_setter;
   const [solver, setSolver] = useState(current ? current.as_solver : solverOpen);
-  const [setter, setSetter] = useState(current ? current.as_setter : settingOpen);
+  // Never pre-tick setter: setting is a commitment, opt in explicitly.
+  const [setter, setSetter] = useState(current ? current.as_setter : false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -512,7 +569,13 @@ function RoleForm({
         ? "Setting is closed: you can drop this role but not add it back."
         : "Problem setting is closed."
       : null;
-  const solverNote = solverOpen ? null : "The solve round has started.";
+  const solverNote = solverOpen
+    ? round.registration_closes_at
+      ? `Registration closes ${formatWhen(round.registration_closes_at)}.`
+      : null
+    : current?.as_solver
+      ? "Registration has closed; you can drop this role but not add it back."
+      : "Registration has closed.";
   const solveMinutes =
     round.solve_starts_at && round.solve_ends_at
       ? Math.round((Date.parse(round.solve_ends_at) - Date.parse(round.solve_starts_at)) / 60_000)
@@ -532,7 +595,7 @@ function RoleForm({
       key: "solver",
       checked: solver,
       set: setSolver,
-      disabled: !solverOpen,
+      disabled: !solverOpen && !current?.as_solver,
       name: isZero ? "Checker" : "Solver",
       text: isZero
         ? `Try up to 3 problems by other setters in the human check, ${formatMinutes(round.check_minutes)} each, with no AI tools.`
@@ -546,7 +609,7 @@ function RoleForm({
             .join(" ") + ".",
       note: solverNote,
     },
-  ];
+  ].filter((r) => r.key !== "setter" || showSetter);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -597,7 +660,7 @@ function RoleForm({
       <p className="text-sm text-fog">
         {isZero
           ? "Setters may also be asked to check problems by others, never their own."
-          : `You'll be in Div. ${rating !== null && rating >= 1900 ? 1 : 2} (${rating === null ? "unrated" : `rating ${rating}`}). Setters can't see or solve their own problems in the round.`}
+          : `You'll be in Div. ${rating !== null && rating >= 1900 ? 1 : 2} (${rating === null ? "unrated" : `rating ${rating}`}).${showSetter ? " Setters can't see or solve their own problems in the round." : " Problems are set by the organizers."}`}
       </p>
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex flex-wrap items-center gap-3">

@@ -90,6 +90,15 @@ export function Nav({ overlay = false }: { overlay?: boolean } = {}) {
                 </Link>
               </li>
             ))}
+            <li className="sm:hidden">
+              <Link
+                href="/signup/?next=%2Farena%2F"
+                onClick={() => setOpen(false)}
+                className="btn btn-primary btn-shine my-1 flex min-h-11 items-center justify-center px-3 text-base"
+              >
+                Join free
+              </Link>
+            </li>
             <li>
               <Link
                 href="/signin/?next=%2Farena%2F"

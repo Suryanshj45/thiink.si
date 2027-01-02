@@ -24,11 +24,16 @@ const checks = [
     "admin_update_schedule", "admin_upsert_editorial", "admin_upsert_announcement",
     "admin_list_participants", "admin_set_grade", "admin_clone_round",
     "admin_round_preflight", "Export CSV", "0006_setter_console_phase1",
+    "admin_list_decision_logs", "admin_list_audit",
   ]],
   ["admin wiring", read("src/app/admin/round/AdminRound.tsx"), ["SetterConsole"]],
   ["round page", read("src/app/round/RoundView.tsx"), ["Announcements", "editorialPath"]],
   ["editorial page", read("src/app/round/editorial/EditorialView.tsx"), ["get_editorials", "Spoiler gate", "Upsolve"]],
-  ["solve upsolve", read("src/app/round/solve/SolveRoom.tsx"), ["upsolve_accepted", "editorial_publishes_at"]],
+  ["solve upsolve", read("src/app/round/solve/SolveRoom.tsx"), ["upsolve_accepted", "get_editorials", "Announcements"]],
+  ["migration 0009 bug bash", read("../supabase/migrations/0009_bug_bash.sql"), [
+    "pg_advisory_xact_lock", "problems_not_ready", "round_problems_ready",
+    "r.phase not in ('solving', 'finished')",
+  ]],
 ];
 let failed = false;
 for (const [name, text, needles] of checks) {

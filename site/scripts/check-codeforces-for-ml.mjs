@@ -21,8 +21,8 @@ const checks=[
 let fail=0;
 for(const [p,needle] of checks){ if(!read(p).includes(needle)){console.error(`missing ${needle} in ${p}`);fail++;} }
 // "Codeforces for ML" is analogy only, never the identity/headline.
-for(const p of ["src/content/site.ts","src/components/Hero.tsx","src/components/Footer.tsx","src/app/arena/page.tsx","src/app/manifesto/page.tsx","src/app/layout.tsx"]){
- if(read(p).includes("Codeforces for ML")){console.error(`identity phrase Codeforces for ML still in ${p}`);fail++;}
+for(const p of ["src/content/site.ts","src/components/Hero.tsx","src/components/Footer.tsx","src/app/arena/page.tsx","src/app/manifesto/page.tsx","src/app/layout.tsx","src/app/og.png/route.tsx"]){
+ if(read(p).toLowerCase().includes("codeforces for ml")){console.error(`identity phrase Codeforces for ML still in ${p}`);fail++;}
 }
 if(fail) process.exit(1);
 console.log("vision guard pass");

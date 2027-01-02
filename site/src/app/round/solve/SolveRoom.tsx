@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Announcements } from "@/components/arena/Announcements";
 import {
   ContestHeader,
   ProblemNav,
@@ -103,10 +104,21 @@ function Room({
   const starts = round.solve_starts_at ? Date.parse(round.solve_starts_at) : null;
   const ends = round.solve_ends_at ? Date.parse(round.solve_ends_at) : null;
   const started = starts !== null && now >= starts;
+  // Canonical upsolve predicate, identical to submit_answer in migration
+  // 0009: window over + phase solving/finished + a published, due
+  // editorial. The editorial_publishes_at schedule date alone does not
+  // open upsolve.
+  const editorial = useEditorialState(round.id, ends !== null && now > ends);
   const upsolve =
-    started && ends !== null && now > ends && !!round.editorial_publishes_at &&
-    now >= Date.parse(round.editorial_publishes_at);
+    started && ends !== null && now > ends &&
+    (round.phase === "solving" || round.phase === "finished") &&
+    editorial.rows.some(
+      (e) => e.status === "published" && (e.publish_at === null || now >= Date.parse(e.publish_at)),
+    );
   const live = (round.phase === "solving" && started && ends !== null && now <= ends) || upsolve;
+  // Problems/standings release on phase + clock (migration 0009), so only
+  // ask the database for them once the round is solving/finished.
+  const released = round.phase === "solving" || round.phase === "finished";
   const myUserId = session.status === "signed_in" || session.status === "error" ? session.user.id : null;
   const isAdmin = session.status === "signed_in" && !!session.profile?.is_admin;
   // Draft / not-yet-started rounds are sealed in the database for everyone
@@ -131,10 +143,21 @@ function Room({
         </p>
       )}
 
+      <div className="pt-6 empty:pt-0">
+        <Announcements roundId={round.id} compact />
+      </div>
+
       {!started && !adminPreview ? (
         <div className="grid items-start gap-10 pt-8 xl:grid-cols-[minmax(0,880px)_288px] xl:justify-center">
           <NotStarted round={round} now={now} starts={starts} session={session} />
           <RoundFacts round={round} />
+        </div>
+      ) : !released && !adminPreview ? (
+        <div className="max-w-2xl pt-8">
+          <Notice tone="info">
+            The solve window time has arrived, but the organizer hasn&apos;t opened solving yet, so the
+            problems stay sealed. This page updates when the round is opened — reload in a moment.
+          </Notice>
         </div>
       ) : (
         <>
@@ -152,6 +175,13 @@ function Room({
               <FairPlayNotice aiAllowed={round.ai_allowed} />
             </div>
           ) : null}
+          {editorial.error && ends !== null && now > ends && (
+            <div className="max-w-2xl pt-4">
+              <Notice tone="error">
+                Couldn&apos;t check whether the editorial (and upsolve) is open. Reload the round to try again.
+              </Notice>
+            </div>
+          )}
           <Problems round={round} live={live} session={session} myUserId={myUserId} />
           {round.ai_allowed && session.status === "signed_in" && (
             <div className="pt-12">
@@ -176,6 +206,56 @@ function Room({
       )}
     </div>
   );
+}
+
+type EditorialRow = { status: string; publish_at: string | null };
+
+/**
+ * Editorials for the upsolve predicate. Only fetched once the solve window
+ * has ended; refetched on focus and every minute so a just-published
+ * editorial opens upsolve without a manual reload. Admins receive drafts
+ * too, so callers must filter to published + due (as submit_answer does).
+ */
+function useEditorialState(roundId: number, needed: boolean) {
+  const [rows, setRows] = useState<EditorialRow[]>([]);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (!needed) return;
+    let live = true;
+    const load = () => {
+      const db = supabase() as unknown as {
+        rpc: (n: string, a: Record<string, unknown>) => PromiseLike<{
+          data: EditorialRow[] | null; error: { code?: string; message?: string } | null;
+        }>;
+      };
+      db.rpc("get_editorials", { p_round_id: roundId }).then(
+        ({ data, error: rpcError }) => {
+          if (!live) return;
+          if (rpcError) {
+            setError(true);
+          } else {
+            setRows(data ?? []);
+            setError(false);
+          }
+        },
+        () => live && setError(true),
+      );
+    };
+    load();
+    const interval = setInterval(load, 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    window.addEventListener("focus", load);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      live = false;
+      clearInterval(interval);
+      window.removeEventListener("focus", load);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [roundId, needed]);
+  return { rows, error };
 }
 
 function NotStarted({
@@ -564,7 +644,7 @@ function SubmitPanel({
           <div className="mt-4">
         {accepted ? (
           <div className="space-y-3">
-            <Notice tone="success">✓ Accepted. You out-thought the machine on this one.</Notice>
+            <Notice tone="success">✓ Accepted.</Notice>
             {lastSent && (
               <p className="text-xs text-fog">
                 Submitted {lastSent.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.

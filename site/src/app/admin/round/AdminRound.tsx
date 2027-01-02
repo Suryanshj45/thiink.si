@@ -150,7 +150,7 @@ function Missing() {
   );
 }
 
-type FilterId = "all" | "needs_tries" | "survivor" | "near_miss" | "dropped" | "invalid";
+type FilterId = "all" | "lettered" | "unlettered" | "needs_tries" | "survivor" | "near_miss" | "dropped" | "invalid";
 
 function Console({ data, reload }: { data: RoundData; reload: () => void }) {
   const { round, offsetMs, problems, registrations, summary } = data;
@@ -177,14 +177,25 @@ function Console({ data, reload }: { data: RoundData; reload: () => void }) {
   const expectedTries = active.length * models.length * TRIES_PER_MODEL;
   const loggedTries = active.reduce((n, p) => n + p.attempts.length, 0);
   const needsTries = (p: AdminProblem) => p.status === "active" && p.attempts.length < models.length * TRIES_PER_MODEL;
-  const filters: { id: FilterId; label: string; test: (p: AdminProblem) => boolean }[] = [
-    { id: "all", label: "All", test: () => true },
-    { id: "needs_tries", label: "Needs review", test: needsTries },
-    { id: "survivor", label: "Passed review", test: (p) => p.status === "active" && p.gauntlet === "survivor" },
-    { id: "near_miss", label: "Near miss", test: (p) => p.status === "active" && p.gauntlet === "near_miss" },
-    { id: "dropped", label: "Dropped", test: (p) => p.status === "active" && p.gauntlet === "dropped" },
-    { id: "invalid", label: "Invalid", test: (p) => p.status === "invalid" },
-  ];
+  // Rated rounds are assembled by organizer review: filter by lettering.
+  // The gauntlet-state filters are retired Round Zero history only and
+  // must not present AI-benchmarking states as the rated-round workflow.
+  const filters: { id: FilterId; label: string; test: (p: AdminProblem) => boolean }[] =
+    round.kind === "round_zero"
+      ? [
+          { id: "all", label: "All", test: () => true },
+          { id: "needs_tries", label: "Needs review", test: needsTries },
+          { id: "survivor", label: "Passed review", test: (p) => p.status === "active" && p.gauntlet === "survivor" },
+          { id: "near_miss", label: "Near miss", test: (p) => p.status === "active" && p.gauntlet === "near_miss" },
+          { id: "dropped", label: "Dropped", test: (p) => p.status === "active" && p.gauntlet === "dropped" },
+          { id: "invalid", label: "Invalid", test: (p) => p.status === "invalid" },
+        ]
+      : [
+          { id: "all", label: "All", test: () => true },
+          { id: "lettered", label: "Lettered", test: (p) => p.status === "active" && p.letter !== null },
+          { id: "unlettered", label: "Unlettered", test: (p) => p.status === "active" && p.letter === null },
+          { id: "invalid", label: "Invalid", test: (p) => p.status === "invalid" },
+        ];
   const visible = problems.filter(filters.find((f) => f.id === filter)?.test ?? (() => true));
 
   const fetchedAt = Date.parse(round.server_now);

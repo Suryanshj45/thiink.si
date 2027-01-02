@@ -28,14 +28,14 @@ export default function NotFound() {
           </h1>
           <span aria-hidden="true" className="hero-rule mx-auto" />
           <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-fog text-pretty">
-            It doesn&apos;t exist, or it moved. Today&apos;s puzzle is still waiting, though.
+            It doesn&apos;t exist, or it moved. The Arena and the Companies questions are still waiting, though.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-              href="/#daily"
+              href="/arena/"
               className="btn btn-primary btn-shine px-6 py-3"
             >
-              Play today&apos;s puzzle
+              Go to the Arena
             </Link>
             <Link
               href="/"

@@ -31,6 +31,10 @@ export function SignUpForm() {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
+  const handleCaptchaToken = (token: string | null) => {
+    setCaptchaToken(token);
+    if (token) setError(null);
+  };
   const afterConfirm = withNext("/onboarding/", next);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -157,7 +161,7 @@ export function SignUpForm() {
           </Notice>
         )}
         {error && <div id={`${id}-form-error`}><Notice tone="error">{error}</Notice></div>}
-        <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
+        <Turnstile ref={turnstileRef} onToken={handleCaptchaToken} />
         <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured || (turnstileConfigured && !captchaToken)}>
           {busy ? "Creating account…" : "Create account"}
         </PrimaryButton>
@@ -180,6 +184,10 @@ function CheckInbox({
   const [resend, setResend] = useState<{ state: "idle" | "busy" | "sent" } | { state: "error"; message: string }>({
     state: "idle",
   });
+  const handleCaptchaToken = (token: string | null) => {
+    setCaptchaToken(token);
+    if (token) setResend((r) => (r.state === "error" ? { state: "idle" } : r));
+  };
 
   async function onResend() {
     setResend({ state: "busy" });
@@ -222,7 +230,7 @@ function CheckInbox({
           <Notice tone="success">Sent again. Use the newest email: links in older ones stop working.</Notice>
         )}
         {resend.state === "error" && <Notice tone="error">{resend.message}</Notice>}
-        <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
+        <Turnstile ref={turnstileRef} onToken={handleCaptchaToken} />
         <SecondaryButton type="button" onClick={onResend} disabled={resend.state === "busy" || (turnstileConfigured && !captchaToken)}>
           {resend.state === "busy" ? "Sending…" : resend.state === "error" ? "Try resending again" : "Resend the email"}
         </SecondaryButton>

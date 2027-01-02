@@ -38,7 +38,7 @@ function wholeNumber(raw: string, min: number, max: number): number | null {
 /** Creates a round (as a draft) or, given `round`, edits its details. Kind can't change after creation. */
 export function RoundForm({ round, onSaved }: { round?: EditableRound; onSaved: (id: number) => void }) {
   const id = useId();
-  const [kind, setKind] = useState<RoundKind>(round?.kind ?? "round_zero");
+  const [kind, setKind] = useState<RoundKind>(round?.kind ?? "rated");
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -146,7 +146,7 @@ export function RoundForm({ round, onSaved }: { round?: EditableRound; onSaved: 
           defaultValue={round?.title}
           maxLength={120}
           autoComplete="off"
-          placeholder="Round zero"
+          placeholder="New rated round"
           onChange={() => clear("title")}
           className={inputClass}
         />
@@ -168,8 +168,8 @@ export function RoundForm({ round, onSaved }: { round?: EditableRound; onSaved: 
             }}
             className={`${inputClass} appearance-none`}
           >
-            <option value="round_zero">Round zero (human-checked)</option>
             <option value="rated">Rated (timed solve round)</option>
+            <option value="round_zero">Round zero (retired, human-checked)</option>
           </select>
         </Field>
       )}

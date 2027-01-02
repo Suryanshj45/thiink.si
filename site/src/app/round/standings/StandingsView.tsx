@@ -57,10 +57,10 @@ export function StandingsView() {
         lead={<>
           {round.solve_starts_at
             ? `Solve round ${formatWhen(round.solve_starts_at)}${round.solve_ends_at ? ` to ${formatWhen(round.solve_ends_at)}` : ""}.`
-            : "The solve date is announced once problem review finishes."}{" "}
+            : "The solve date is announced by the organizers."}{" "}
           {round.ai_allowed
-            ? "AI tools are allowed; final scoring is offline: tasks plus decision log and defence."
-            : "Every problem here already beat the machines; this board is humans only."}
+            ? "AI tools are allowed. This board is provisional — in-platform verdicts are not final scores. Final scoring is offline: tasks plus decision log and live defence, published after defences."
+            : "Classic round: no AI tools, instant verdicts. Penalty is minutes to each first accept, plus 10 per wrong try."}
         </>}
       >
         {adminPreview && (

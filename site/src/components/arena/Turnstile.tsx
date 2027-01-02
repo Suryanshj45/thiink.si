@@ -90,7 +90,10 @@ export const Turnstile = forwardRef<TurnstileHandle, { onToken: (token: string |
             sitekey: turnstileSiteKey,
             theme: "dark",
             size: "flexible",
-            callback: (token) => onTokenRef.current(token),
+            callback: (token) => {
+              setFailed(false);
+              onTokenRef.current(token);
+            },
             "expired-callback": () => onTokenRef.current(null),
             "error-callback": () => {
               onTokenRef.current(null);
