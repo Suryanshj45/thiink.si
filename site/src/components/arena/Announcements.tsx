@@ -51,7 +51,7 @@ export function Announcements({ roundId, compact = false }: { roundId: number; c
         }
         // Admins receive drafts/scheduled rows too; this is the participant
         // view, so only published, due items ever render here.
-        setItems((data ?? []).filter(
+        setItems((Array.isArray(data) ? data : []).filter(
           (a) => (a.status === undefined || a.status === "published") &&
             (!a.publish_at || Date.parse(a.publish_at) <= Date.now()),
         ));

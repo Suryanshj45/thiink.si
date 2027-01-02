@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { Loading, Notice, SecondaryButton, Skeleton } from "@/components/arena/form";
-import { plural, unwrap, useLoad, type Standing } from "@/lib/rounds";
+import { asArray, plural, unwrap, useLoad, type Standing } from "@/lib/rounds";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -13,7 +13,7 @@ import { supabase } from "@/lib/supabase";
  */
 export function StandingsTable({ roundId, myUserId, compact = false }: { roundId: number; myUserId: string | null; compact?: boolean }) {
   const load = useCallback(
-    () => unwrap(supabase().rpc("get_standings", { p_round_id: roundId })) as Promise<Standing[]>,
+    async () => asArray<Standing>(await unwrap(supabase().rpc("get_standings", { p_round_id: roundId }))),
     [roundId],
   );
   const { state, reload, reloading } = useLoad(`standings:${roundId}`, load);

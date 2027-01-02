@@ -33,6 +33,7 @@ import {
   formatWhen,
   parseRoundId,
   plural,
+  asArray,
   roundPath,
   serverTime,
   solvePath,
@@ -234,7 +235,7 @@ function useEditorialState(roundId: number, needed: boolean) {
           if (rpcError) {
             setError(true);
           } else {
-            setRows(data ?? []);
+            setRows(Array.isArray(data) ? data : []);
             setError(false);
           }
         },
@@ -373,7 +374,7 @@ function Problems({
   myUserId: string | null;
 }) {
   const load = useCallback(
-    () => unwrap(supabase().rpc("get_round_problems", { p_round_id: round.id })) as Promise<SolveProblem[]>,
+    async () => asArray<SolveProblem>(await unwrap(supabase().rpc("get_round_problems", { p_round_id: round.id }))),
     [round.id],
   );
   const { state, reload } = useLoad(`problems:${round.id}`, load);
@@ -763,7 +764,7 @@ function SubmitPanel({
 
 function FinishedStats({ roundId }: { roundId: number }) {
   const load = useCallback(
-    () => unwrap(supabase().rpc("get_problem_stats", { p_round_id: roundId })) as Promise<ProblemStat[]>,
+    async () => asArray<ProblemStat>(await unwrap(supabase().rpc("get_problem_stats", { p_round_id: roundId }))),
     [roundId],
   );
   const { state } = useLoad(`stats:${roundId}`, load);

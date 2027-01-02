@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { newsletter, site } from "@/content/site";
+import { AuthCtaText } from "./AuthCta";
 
 type Status = "idle" | "loading" | "done" | "error";
 
@@ -24,9 +24,7 @@ export function WaitlistForm({ cta = "Get the brief" }: { cta?: string }) {
     return (
       <div className="rounded-[1.75rem] border border-white/15 bg-white/[0.04] px-6 py-4 text-center text-fog sm:rounded-full">
         Newsletter signups aren&apos;t open yet.{" "}
-        <Link href="/signup/" className="font-medium text-snow underline underline-offset-4">
-          Create an Arena account
-        </Link>{" "}
+        <AuthCtaText />{" "}
         or follow {site.handle} for the launch.
       </div>
     );

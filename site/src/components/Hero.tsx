@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { HeroObjectPhoto } from "./landing/HeroObjectPhoto";
+import { AuthCta } from "./AuthCta";
 
 const faculties = [
   ["Judgment", "Choosing what to build, what to measure and what to refuse."],
@@ -84,9 +85,7 @@ export function Hero() {
               thiink.si is a research company working on the problems of the superintelligence era. The Arena is how we build the community for that work.
             </p>
             <div className="hero-rise mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 [animation-delay:240ms] sm:mt-9">
-              <Link href="/signup/?next=%2Farena%2F" className="btn btn-primary btn-shine min-h-13 px-8 text-base">
-                Create account for Round 1
-              </Link>
+              <AuthCta signedOutLabel="Create account for Round 1" signedInLabel="Open Round 1" signedInHref="/round/?id=2" />
             </div>
           </div>
         </div>

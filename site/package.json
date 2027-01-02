@@ -26,7 +26,8 @@
     "check:setter-console": "node scripts/check-setter-console.mjs",
     "check:companies": "node scripts/check-companies.mjs",
     "check:no-ai-benchmarking": "node scripts/check-no-ai-benchmarking.mjs",
-    "check:turnstile": "node scripts/check-turnstile.mjs"
+    "check:turnstile": "node scripts/check-turnstile.mjs",
+    "check:auth-states": "node scripts/check-auth-states.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

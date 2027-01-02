@@ -210,6 +210,11 @@ export function errorMessage(e: unknown): string {
   return e instanceof RpcError ? e.message : "Something went wrong. Try again in a moment.";
 }
 
+/** RPC list results are arrays; anything else (null, object) is empty, never a crash. */
+export function asArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
 /** Unwraps a Supabase `{ data, error }` result, throwing an RpcError on failure. */
 export async function unwrap<T>(
   query: PromiseLike<{ data: T | null; error: { code?: string; message?: string } | null }>,
