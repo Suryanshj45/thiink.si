@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Reveal } from "./Reveal";
 import { WaitlistForm } from "./WaitlistForm";
 import { SplitWords } from "./landing/Motion";
+import { AuthCta } from "./AuthCta";
 
 export function FinalCta() {
   return (
@@ -17,9 +18,7 @@ export function FinalCta() {
             from ML-1.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link href="/signup/?next=%2Farena%2F" className="btn btn-primary btn-shine min-h-13 px-8 text-base">
-              Create Arena account
-            </Link>
+            <AuthCta signedOutLabel="Create Arena account" />
             <Link href="/manifesto/" className="btn btn-secondary min-h-13 px-8 text-base">
               Why thiink.si exists
             </Link>

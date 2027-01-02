@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { Wordmark } from "./Wordmark";
+import { useSession } from "@/lib/session";
 
 const linkClass =
   "nav-link inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-fog transition-colors hover:bg-white/[0.05] hover:text-snow";
@@ -12,6 +13,10 @@ const linkClass =
 export function Nav({ overlay = false }: { overlay?: boolean } = {}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const session = useSession();
+  const signedIn = session.status === "signed_in" || session.status === "error";
+  const handle = session.status === "signed_in" ? session.profile?.handle : null;
+  const isAdmin = session.status === "signed_in" && !!session.profile?.is_admin;
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -48,19 +53,32 @@ export function Nav({ overlay = false }: { overlay?: boolean } = {}) {
             ))}
           </ul>
           <div className="flex shrink-0 items-center gap-1">
-            <Link
-              href="/signin/?next=%2Farena%2F"
-              aria-current={pathname === "/signin/" ? "page" : undefined}
-              className={`${linkClass} hidden aria-[current=page]:bg-white/[0.06] aria-[current=page]:text-snow sm:inline-flex`}
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/signup/?next=%2Farena%2F"
-              className={`btn btn-primary btn-shine min-h-11 px-4 text-sm ${overlay ? "max-sm:hidden" : ""}`}
-            >
-              Join free
-            </Link>
+            {signedIn ? (
+              <Link
+                href={isAdmin ? "/admin/" : "/arena/"}
+                className={`btn btn-primary btn-shine min-h-11 px-4 text-sm ${overlay ? "max-sm:hidden" : ""}`}
+              >
+                {handle ? `@${handle}` : "Enter the Arena"}
+              </Link>
+            ) : session.status === "signed_out" ? (
+              <>
+                <Link
+                  href="/signin/?next=%2Farena%2F"
+                  aria-current={pathname === "/signin/" ? "page" : undefined}
+                  className={`${linkClass} hidden aria-[current=page]:bg-white/[0.06] aria-[current=page]:text-snow sm:inline-flex`}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/signup/?next=%2Farena%2F"
+                  className={`btn btn-primary btn-shine min-h-11 px-4 text-sm ${overlay ? "max-sm:hidden" : ""}`}
+                >
+                  Join free
+                </Link>
+              </>
+            ) : (
+              <span aria-hidden="true" className="h-9 w-24 rounded-full bg-white/[0.06]" />
+            )}
             <button
               ref={buttonRef}
               type="button"
@@ -90,24 +108,38 @@ export function Nav({ overlay = false }: { overlay?: boolean } = {}) {
                 </Link>
               </li>
             ))}
-            <li className="sm:hidden">
-              <Link
-                href="/signup/?next=%2Farena%2F"
-                onClick={() => setOpen(false)}
-                className="btn btn-primary btn-shine my-1 flex min-h-11 items-center justify-center px-3 text-base"
-              >
-                Join free
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/signin/?next=%2Farena%2F"
-                onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center rounded-xl px-3 text-base text-snow transition hover:bg-white/[0.06] sm:hidden"
-              >
-                Sign in
-              </Link>
-            </li>
+            {signedIn ? (
+              <li className="sm:hidden">
+                <Link
+                  href={isAdmin ? "/admin/" : "/arena/"}
+                  onClick={() => setOpen(false)}
+                  className="btn btn-primary btn-shine my-1 flex min-h-11 items-center justify-center px-3 text-base"
+                >
+                  {handle ? `@${handle}` : "Enter the Arena"}
+                </Link>
+              </li>
+            ) : session.status === "signed_out" ? (
+              <>
+                <li className="sm:hidden">
+                  <Link
+                    href="/signup/?next=%2Farena%2F"
+                    onClick={() => setOpen(false)}
+                    className="btn btn-primary btn-shine my-1 flex min-h-11 items-center justify-center px-3 text-base"
+                  >
+                    Join free
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/signin/?next=%2Farena%2F"
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-11 items-center rounded-xl px-3 text-base text-snow transition hover:bg-white/[0.06] sm:hidden"
+                  >
+                    Sign in
+                  </Link>
+                </li>
+              </>
+            ) : null}
           </ul>
         )}
       </nav>

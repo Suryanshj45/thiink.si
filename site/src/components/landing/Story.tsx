@@ -5,6 +5,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { useScrollScene } from "./useScrollScene";
 import { Reveal } from "../Reveal";
 import { CountUp, SplitWords } from "./Motion";
+import { AuthCta } from "../AuthCta";
 
 const scoring = [
   ["Tasks A–E", "7,500", "Counterexamples, evals, verifier gaming, spec audits."],
@@ -53,9 +54,7 @@ export function RoundBeat() {
             ))}
           </ol>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href="/signup/?next=%2Farena%2F" className="btn btn-primary min-h-13 px-8 text-base">
-              Create account
-            </Link>
+            <AuthCta signedOutLabel="Create account" className="btn btn-primary min-h-13 px-8 text-base" />
             <Link href="/arena/" className="btn btn-secondary min-h-13 px-8 text-base">
               See how rounds work
             </Link>

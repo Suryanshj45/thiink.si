@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
+import { AuthCta } from "./AuthCta";
 
 const steps = [
   {
@@ -45,12 +46,7 @@ export function ArenaPromo() {
                 standings in-platform; final standings published with an editorial after checking.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/signup/?next=%2Farena%2F"
-                  className="btn btn-primary min-h-12 px-6"
-                >
-                  Create account
-                </Link>
+                <AuthCta signedOutLabel="Create account" className="btn btn-primary min-h-12 px-6" />
                 <Link
                   href="/arena/"
                   className="btn btn-secondary min-h-12 px-6"

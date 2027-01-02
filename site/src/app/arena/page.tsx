@@ -7,6 +7,7 @@ import { primaryLinkClass, secondaryLinkClass } from "@/components/arena/form";
 import { CompanyTracks, CurriculumList } from "@/components/MLCurriculum";
 import { site } from "@/content/site";
 import { ArenaHome } from "./ArenaHome";
+import { AuthCta } from "@/components/AuthCta";
 
 const description =
   "thiink.si Arena — the community training ground of a research company working on the superintelligence era: creative rated contests in ML and core mathematics for college students, realistic company decisions, teaching editorials and live defence. Round 1 Foundations of Judgment, registration 7 January 2027.";
@@ -71,9 +72,7 @@ function StaticRoundOne() {
         </>}
       >
         <div className="flex flex-wrap gap-3 pt-7">
-          <Link href="/signup/?next=%2Farena%2F" className={primaryLinkClass}>
-            Create account for Round 1
-          </Link>
+          <AuthCta signedOutLabel="Create account for Round 1" signedInLabel="Open Round 1" signedInHref="/round/?id=2" className={primaryLinkClass} />
           <Link href="/manifesto/" className={secondaryLinkClass}>
             Why this round exists
           </Link>

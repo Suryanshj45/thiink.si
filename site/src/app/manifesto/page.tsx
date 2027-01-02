@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthCta } from "@/components/AuthCta";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
@@ -171,12 +172,7 @@ export default function ManifestoPage() {
             >
               Enter the Arena
             </Link>
-            <Link
-              href="/signup/"
-              className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-snow transition hover:border-white/40"
-            >
-              Create an account
-            </Link>
+            <AuthCta signedOutLabel="Create an account" signedInLabel="Companies" signedInHref="/companies/" className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-snow transition hover:border-white/40" />
           </div>
           <p className="mt-8 font-serif text-xl italic text-fog">— Suryansh, founder</p>
         </div></Reveal>
