@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import {
   AuthCard,
   Field,
@@ -14,6 +14,7 @@ import {
   describedBy,
   inputClass,
 } from "@/components/arena/form";
+import { Turnstile, turnstileConfigured, type TurnstileHandle } from "@/components/arena/Turnstile";
 import { safeNext, withNext } from "@/lib/arena";
 import { useLeaveWhenSignedIn } from "@/lib/session";
 import { authErrorMessage, authRedirectUrl, supabase, supabaseConfigured } from "@/lib/supabase";
@@ -28,6 +29,8 @@ export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
   const afterConfirm = withNext("/onboarding/", next);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -46,8 +49,9 @@ export function SignUpForm() {
       const { data, error } = await supabase().auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: authRedirectUrl(afterConfirm) },
+        options: { emailRedirectTo: authRedirectUrl(afterConfirm), captchaToken: captchaToken ?? undefined },
       });
+      turnstileRef.current?.reset();
       if (error) {
         setBusy(false);
         if (error.code === "weak_password") setPasswordError(authErrorMessage(error));
@@ -60,6 +64,7 @@ export function SignUpForm() {
         setSentTo(email);
       }
     } catch {
+      turnstileRef.current?.reset();
       setBusy(false);
       setError("Couldn't reach the server. Check your connection and try again.");
     }
@@ -152,7 +157,8 @@ export function SignUpForm() {
           </Notice>
         )}
         {error && <div id={`${id}-form-error`}><Notice tone="error">{error}</Notice></div>}
-        <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured}>
+        <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
+        <PrimaryButton type="submit" busy={busy} disabled={!supabaseConfigured || (turnstileConfigured && !captchaToken)}>
           {busy ? "Creating account…" : "Create account"}
         </PrimaryButton>
       </form>
@@ -169,6 +175,8 @@ function CheckInbox({
   afterConfirm: string;
   onRestart: () => void;
 }) {
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
   const [resend, setResend] = useState<{ state: "idle" | "busy" | "sent" } | { state: "error"; message: string }>({
     state: "idle",
   });
@@ -179,10 +187,12 @@ function CheckInbox({
       const { error } = await supabase().auth.resend({
         type: "signup",
         email,
-        options: { emailRedirectTo: authRedirectUrl(afterConfirm) },
+        options: { emailRedirectTo: authRedirectUrl(afterConfirm), captchaToken: captchaToken ?? undefined },
       });
+      turnstileRef.current?.reset();
       setResend(error ? { state: "error", message: authErrorMessage(error) } : { state: "sent" });
     } catch {
+      turnstileRef.current?.reset();
       setResend({ state: "error", message: "Couldn't reach the server. Check your connection and try again." });
     }
   }
@@ -212,7 +222,8 @@ function CheckInbox({
           <Notice tone="success">Sent again. Use the newest email: links in older ones stop working.</Notice>
         )}
         {resend.state === "error" && <Notice tone="error">{resend.message}</Notice>}
-        <SecondaryButton type="button" onClick={onResend} disabled={resend.state === "busy"}>
+        <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
+        <SecondaryButton type="button" onClick={onResend} disabled={resend.state === "busy" || (turnstileConfigured && !captchaToken)}>
           {resend.state === "busy" ? "Sending…" : resend.state === "error" ? "Try resending again" : "Resend the email"}
         </SecondaryButton>
       </div>
